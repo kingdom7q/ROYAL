@@ -96,8 +96,8 @@
     <div id="add-contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
         <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-blue-500/30 shadow-2xl">
             <h3 class="text-lg font-bold mb-2 text-blue-400">إضافة مستخدم جديد</h3>
-            <p class="text-gray-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك:</p>
-            <input type="text" id="search-id-input" placeholder="مثلاً: A-001" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <p class="text-gray-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك (4 خانات على الأقل):</p>
+            <input type="text" id="search-id-input" placeholder="مثلاً: A001" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <button onclick="searchAndStartChat()" class="bg-blue-600 hover:bg-blue-700 text-white w-full p-2.5 rounded font-bold transition">بحث ومراسلة</button>
             <button onclick="closeAddContactModal()" class="mt-3 text-gray-400 text-sm hover:text-white">إلغاء</button>
         </div>
@@ -111,12 +111,11 @@
                 <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded font-bold text-sm transition">إغلاق</button>
             </div>
             
-            <!-- قسم إنشاء مجموعة -->
             <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
                 <h2 class="text-lg mb-3 font-semibold text-yellow-400">إنشاء مجموعة جديدة</h2>
                 <div class="space-y-3">
                     <input type="text" id="group-name-input" placeholder="اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
-                    <input type="text" id="group-members-input" placeholder="اكتب الـ IDs مفصولة بفواصل (مثلاً: A-001, A-002)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <input type="text" id="group-members-input" placeholder="اكتب الـ IDs مفصولة بفواصل (مثلاً: A001, A002)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
                     <button onclick="createGroup()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm transition">إنشاء المجموعة وإضافة الأعضاء</button>
                 </div>
             </div>
@@ -182,7 +181,7 @@
             db.ref('users/' + requestId).on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
-                    alert('تم حذف حسابك من قبل الأدمن!');
+                    alert('تم إيقاف وحذف حسابك من قبل الأدمن!');
                     localStorage.clear();
                     location.reload();
                     return;
@@ -262,12 +261,13 @@
             listenToAccountDeletion();
         }
 
+        // إيقاف الحساب فوراً إذا تم حذفه
         function listenToAccountDeletion() {
             const myKey = localStorage.getItem('user_key');
             if (myKey && myKey !== 'admin_key') {
                 db.ref('users/' + myKey).on('value', (snapshot) => {
                     if (!snapshot.exists()) {
-                        alert('تم حذف حسابك بواسطة الأدمن.');
+                        alert('تم إيقاف حسابك بواسطة الأدمن.');
                         localStorage.clear();
                         location.reload();
                     }
@@ -290,7 +290,6 @@
             }
         }
 
-        // إنشاء مجموعة جديدة من قبل الأدمن
         function createGroup() {
             const groupName = document.getElementById('group-name-input').value.trim();
             const membersInput = document.getElementById('group-members-input').value.trim();
@@ -299,11 +298,10 @@
                 return alert('الرجاء إدخال اسم المجموعة والـ IDs الخاصة بالأعضاء.');
             }
 
-            // تحويل الـ IDs المدخلة إلى مصفوفة وإزالة المسافات
             const targetIds = membersInput.split(',').map(id => id.trim());
 
             db.ref('users').once('value', (snapshot) => {
-                let memberKeys = ['admin_key']; // الأدمن موجود تلقائياً في كل مجموعة
+                let memberKeys = ['admin_key'];
 
                 snapshot.forEach((child) => {
                     const uData = child.val();
@@ -319,7 +317,6 @@
                     createdBy: 'العرّاب'
                 });
 
-                // إضافة المجموعة لكل عضو تم إضافته
                 memberKeys.forEach(mKey => {
                     db.ref('group_chats/' + mKey + '/' + groupId).set({
                         name: groupName,
@@ -329,7 +326,7 @@
 
                 document.getElementById('group-name-input').value = '';
                 document.getElementById('group-members-input').value = '';
-                alert('تم إنشاء المجموعة بنجاح وإضافة الأعضاء!');
+                alert('تم إنشاء المجموعة بنجاح!');
             });
         }
 
@@ -339,12 +336,10 @@
 
             db.ref('group_chats/' + myKey).on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
-                // لا نمسح المحادثات الفردية، بل نضيف المجموعات
                 if (snapshot.exists()) {
                     snapshot.forEach((child) => {
                         const gId = child.key;
                         const gData = child.val();
-                        // منع تكرار العرض
                         if (!document.getElementById('g_item_' + gId)) {
                             listDiv.innerHTML += `
                                 <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}')" class="p-2 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded cursor-pointer transition flex items-center space-x-2 space-x-reverse">
@@ -398,7 +393,7 @@
                             <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
                                 <span class="font-bold">${user.username}</span>
                                 <div class="flex space-x-2 space-x-reverse">
-                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID" class="p-1.5 bg-gray-800 rounded text-white text-xs w-28">
+                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID (4 خانات فأكثر)" class="p-1.5 bg-gray-800 rounded text-white text-xs w-36">
                                     <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded font-bold text-xs">تفعيل</button>
                                     <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
                                 </div>
@@ -412,7 +407,7 @@
                                     <img src="${user.avatar || 'https://via.placeholder.com/40'}" class="w-8 h-8 rounded-full object-cover">
                                     <span>${user.username} <span class="text-xs text-yellow-400">(ID: ${user.custom_id})</span></span>
                                 </div>
-                                <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف المستخدم</button>
+                                <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف وإيقاف الحساب</button>
                             </div>
                         `;
                     }
@@ -423,14 +418,17 @@
             });
         }
 
+        // فحص شرط أن الـ ID يتكون من 4 خانات على الأقل
         function approveUser(key) {
             const assignedId = document.getElementById('id_for_' + key).value.trim();
-            if (!assignedId) return alert('الرجاء كتابة الـ ID أولاً!');
+            if (assignedId.length < 4) {
+                return alert('خطأ: يجب ألا يقل الـ ID عن 4 خانات/أحرف!');
+            }
             db.ref('users/' + key).update({ custom_id: assignedId, status: 'active' });
         }
 
         function deleteUser(key) {
-            if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟')) {
+            if (confirm('هل أنت متأكد من حذف وإيقاف هذا المستخدم نهائياً؟')) {
                 db.ref('users/' + key).remove();
             }
         }
@@ -659,7 +657,13 @@
             } else if (savedUser && savedId) {
                 db.ref('users/' + localStorage.getItem('user_key')).once('value', (snap) => {
                     const data = snap.val();
-                    activateChatScreen(false, savedId, data ? data.avatar : null);
+                    if (!data) {
+                        alert('تم إيقاف حسابك.');
+                        localStorage.clear();
+                        location.reload();
+                    } else {
+                        activateChatScreen(false, savedId, data.avatar);
+                    }
                 });
             } else if (reqId) {
                 showPendingAndListen(reqId);
