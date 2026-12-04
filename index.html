@@ -87,7 +87,7 @@
             <div id="chats-list-view" class="flex-1 p-4 overflow-y-auto">
                 <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات النشطة</h3>
                 <div id="saved-chats-list" class="flex flex-col space-y-2">
-                    <p class="text-xs text-gray-500 text-center mt-10">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID.</p>
+                    <p class="text-xs text-gray-500 text-center mt-10" id="no-chats-placeholder">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID.</p>
                 </div>
             </div>
 
@@ -725,6 +725,9 @@
 
                     if (!document.getElementById('g_item_' + gId)) {
                         const listDiv = document.getElementById('saved-chats-list');
+                        const placeholder = document.getElementById('no-chats-placeholder');
+                        if (placeholder) placeholder.style.display = 'none';
+
                         if (listDiv) {
                             const groupElemHTML = `
                                 <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/45 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
@@ -927,7 +930,7 @@
 
             let myKey = localStorage.getItem('user_key');
             if (myKey) {
-                db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl, lastMessageTime: Date.now() });
+                db.ref('chats_list/' + myKey + '/' + userKey).update({ username, custom_id: customId, avatar: avatarUrl, lastMessageTime: Date.now() });
             }
 
             markMessagesAsRead(userKey);
@@ -938,23 +941,37 @@
             let myKey = localStorage.getItem('user_key');
             if (!myKey) return;
 
-            db.ref('chats_list/' + myKey).orderByChild('lastMessageTime').on('value', (snapshot) => {
+            db.ref('chats_list/' + myKey).on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
                 if (!listDiv) return;
-                
+
+                if (!snapshot.exists()) {
+                    const placeholder = document.getElementById('no-chats-placeholder');
+                    if (placeholder) placeholder.style.display = 'block';
+                    return;
+                } else {
+                    const placeholder = document.getElementById('no-chats-placeholder');
+                    if (placeholder) placeholder.style.display = 'none';
+                }
+
                 let chatsArray = [];
                 snapshot.forEach((child) => {
                     chatsArray.push({ userKey: child.key, data: child.val() });
                 });
 
-                chatsArray.reverse();
+                // ترتيب تصاعدي حسب الوقت القديم إلى الحديث لضمان وضع الأحدث في الأعلى باستخدام prepend
+                chatsArray.sort((a, b) => (a.data.lastMessageTime || 0) - (b.data.lastMessageTime || 0));
+
+                // مسح العناصر القديمة تماماً لإعادة إنشائها بالترتيب الجديد الصحيح
+                const existingItems = listDiv.querySelectorAll('[id^="chat_item_"]');
+                existingItems.forEach(el => el.remove());
 
                 chatsArray.forEach((chat) => {
                     const userKey = chat.userKey;
                     const data = chat.data;
                     const chatId = [myKey, userKey].sort().join('_');
 
-                    db.ref('messages/' + chatId).on('value', (msgSnap) => {
+                    db.ref('messages/' + chatId).once('value', (msgSnap) => {
                         let unreadCount = 0;
                         msgSnap.forEach((mChild) => {
                             const mData = mChild.val();
@@ -971,28 +988,20 @@
 
                             let badgeHTML = unreadCount > 0 ? `<span class="bg-orange-500 text-black font-extrabold text-xs px-2 py-0.5 rounded-full shadow">${unreadCount}</span>` : '';
 
-                            let itemElem = document.getElementById('chat_item_' + userKey);
-                            if (itemElem) {
-                                const imgEl = itemElem.querySelector('img');
-                                const badgeEl = itemElem.querySelector('.badge-container');
-                                if (imgEl) imgEl.src = latestAvatar;
-                                if (badgeEl) badgeEl.innerHTML = badgeHTML;
-                                listDiv.prepend(itemElem);
-                            } else {
-                                const chatItemHTML = `
-                                    <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center justify-between shadow-sm">
-                                        <div class="flex items-center space-x-3 space-x-reverse truncate flex-1">
-                                            <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
-                                            <div class="flex-1 truncate">
-                                                <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
-                                                <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
-                                            </div>
+                            const chatItemHTML = `
+                                <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center justify-between shadow-sm">
+                                    <div class="flex items-center space-x-3 space-x-reverse truncate flex-1">
+                                        <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
+                                        <div class="flex-1 truncate">
+                                            <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
+                                            <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
                                         </div>
-                                        <div class="badge-container">${badgeHTML}</div>
                                     </div>
-                                `;
-                                listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
-                            }
+                                    <div class="badge-container">${badgeHTML}</div>
+                                </div>
+                            `;
+                            // وضع العنصر الأحدث في أعلى القائمة تماماً
+                            listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
                         }).catch(() => {});
                     });
                 });
@@ -1048,6 +1057,7 @@
                     });
                 }).catch(() => {});
 
+                // تحديث وقت آخر رسالة للطرفين لتصعد المحادثة فوراً للأعلى
                 db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: nowTime });
                 db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: nowTime });
 
@@ -1058,7 +1068,8 @@
                                 db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({
                                     username: mySnap.val().username,
                                     custom_id: mySnap.val().custom_id,
-                                    avatar: mySnap.val().avatar
+                                    avatar: mySnap.val().avatar,
+                                    lastMessageTime: nowTime
                                 });
                             }
                         }).catch(() => {});
