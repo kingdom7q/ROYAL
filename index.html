@@ -257,22 +257,28 @@
             updateManifest(currentAppName, null);
         });
 
-        document.getElementById('app-logo-file').addEventListener('change', function(e) {
-            if (e.target.files && e.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(evt) {
-                    const logoBase64 = evt.target.result;
-                    db.ref('app_settings/logo').set(logoBase64);
-                    document.getElementById('app-logo-status').innerText = 'تم تحديث شعار التطبيق بنجاح!';
-                };
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        });
+        const appLogoFileInput = document.getElementById('app-logo-file');
+        if (appLogoFileInput) {
+            appLogoFileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const logoBase64 = evt.target.result;
+                        db.ref('app_settings/logo').set(logoBase64);
+                        const statusEl = document.getElementById('app-logo-status');
+                        if (statusEl) statusEl.innerText = 'تم تحديث شعار التطبيق بنجاح!';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
 
         db.ref('app_settings/logo').on('value', (snap) => {
             const logoUrl = snap.val() || 'https://via.placeholder.com/60';
-            document.getElementById('app-logo-register').src = logoUrl;
-            document.getElementById('app-logo-header').src = logoUrl;
+            const regLogo = document.getElementById('app-logo-register');
+            const headerLogo = document.getElementById('app-logo-header');
+            if (regLogo) regLogo.src = logoUrl;
+            if (headerLogo) headerLogo.src = logoUrl;
             
             updateManifest(currentAppName, logoUrl);
         });
@@ -298,31 +304,40 @@
                 const stringManifest = JSON.stringify(manifestData);
                 const blob = new Blob([stringManifest], {type: 'application/manifest+json'});
                 const manifestURL = URL.createObjectURL(blob);
-                document.getElementById('manifest-link').setAttribute('href', manifestURL);
+                const manifestLink = document.getElementById('manifest-link');
+                if (manifestLink) manifestLink.setAttribute('href', manifestURL);
+            }).catch(() => {});
+        }
+
+        const groupAvatarFileElem = document.getElementById('group-avatar-file');
+        if (groupAvatarFileElem) {
+            groupAvatarFileElem.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        groupAvatarBase64 = evt.target.result;
+                        const avatarNameElem = document.getElementById('group-avatar-name');
+                        if (avatarNameElem) avatarNameElem.innerText = 'تم اختيار الصورة بنجاح';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
             });
         }
 
-        document.getElementById('group-avatar-file').addEventListener('change', function(e) {
-            if (e.target.files && e.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(evt) {
-                    groupAvatarBase64 = evt.target.result;
-                    document.getElementById('group-avatar-name').innerText = 'تم اختيار الصورة بنجاح';
-                };
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        });
-
-        document.getElementById('edit-group-avatar-file').addEventListener('change', function(e) {
-            if (e.target.files && e.target.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(evt) {
-                    editGroupAvatarBase64 = evt.target.result;
-                    document.getElementById('edit-group-avatar-status').innerText = 'تم اختيار الصورة الجديدة';
-                };
-                reader.readAsDataURL(e.target.files[0]);
-            }
-        });
+        const editGroupAvatarFileElem = document.getElementById('edit-group-avatar-file');
+        if (editGroupAvatarFileElem) {
+            editGroupAvatarFileElem.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        editGroupAvatarBase64 = evt.target.result;
+                        const statusElem = document.getElementById('edit-group-avatar-status');
+                        if (statusElem) statusElem.innerText = 'تم اختيار الصورة الجديدة';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
 
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
@@ -362,9 +377,9 @@
             db.ref('users/' + requestId).on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
-                    alert('تم إيقاف وحذف حسابك من قبل الأدمن!');
                     localStorage.clear();
-                    location.reload();
+                    document.getElementById('pending-screen').classList.add('hidden');
+                    document.getElementById('register-screen').classList.remove('hidden');
                     return;
                 }
                 if (data.status === 'active') {
@@ -413,18 +428,21 @@
 
             const username = localStorage.getItem('chat_username');
             const nameDisplay = document.getElementById('my-name-display');
-            nameDisplay.innerText = username;
-            document.getElementById('my-id-display').innerText = 'ID: ' + customId;
+            if (nameDisplay) nameDisplay.innerText = username;
+            
+            const idDisplay = document.getElementById('my-id-display');
+            if (idDisplay) idDisplay.innerText = 'ID: ' + customId;
             
             const myKey = localStorage.getItem('user_key');
             if (myKey) {
                 db.ref('users/' + myKey).once('value', (snap) => {
-                    if (snap.exists() && snap.val().avatar) {
-                        document.getElementById('my-avatar-preview').src = snap.val().avatar;
-                    } else if (avatarUrl) {
-                        document.getElementById('my-avatar-preview').src = avatarUrl;
+                    const avatarPrev = document.getElementById('my-avatar-preview');
+                    if (snap.exists() && snap.val().avatar && avatarPrev) {
+                        avatarPrev.src = snap.val().avatar;
+                    } else if (avatarUrl && avatarPrev) {
+                        avatarPrev.src = avatarUrl;
                     }
-                });
+                }).catch(() => {});
 
                 const userRef = db.ref('users/' + myKey);
                 userRef.update({ online: true, lastSeen: Date.now() });
@@ -439,10 +457,12 @@
                 }, 10000);
             }
 
-            if (isAdmin) {
+            if (isAdmin && nameDisplay) {
                 nameDisplay.classList.add('gold-text');
-                document.getElementById('admin-badge').classList.remove('hidden');
-                document.getElementById('admin-btn').classList.remove('hidden');
+                const adminBadge = document.getElementById('admin-badge');
+                const adminBtn = document.getElementById('admin-btn');
+                if (adminBadge) adminBadge.classList.remove('hidden');
+                if (adminBtn) adminBtn.classList.remove('hidden');
                 loadAdminData();
             }
 
@@ -483,6 +503,7 @@
 
         function showTopNotification(senderName, text) {
             const container = document.getElementById('notifications-container');
+            if (!container) return;
             const notif = document.createElement('div');
             notif.className = 'bg-gray-800 border border-yellow-500/50 text-white p-3 rounded-lg shadow-2xl flex items-center space-x-3 space-x-reverse animate-slide-down pointer-events-auto';
             notif.innerHTML = `
@@ -508,9 +529,9 @@
 
             globalAuthListener = db.ref('users/' + myKey).on('value', (snapshot) => {
                 if (!snapshot.exists()) {
-                    alert('تم حذف وإيقاف حسابك من قبل الأدمن.');
                     localStorage.clear();
-                    location.reload();
+                    document.getElementById('chat-screen').classList.add('hidden');
+                    document.getElementById('register-screen').classList.remove('hidden');
                 }
             });
         }
@@ -520,7 +541,8 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     const base64Image = e.target.result;
-                    document.getElementById('my-avatar-preview').src = base64Image;
+                    const avatarPreview = document.getElementById('my-avatar-preview');
+                    if (avatarPreview) avatarPreview.src = base64Image;
                     const myKey = localStorage.getItem('user_key');
                     if (myKey) {
                         db.ref('users/' + myKey).update({ avatar: base64Image });
@@ -531,7 +553,7 @@
                                     db.ref('chats_list/' + userNode.key + '/' + myKey).update({ avatar: base64Image });
                                 }
                             });
-                        });
+                        }).catch(() => {});
                     }
                 }
                 reader.readAsDataURL(input.files[0]);
@@ -539,8 +561,12 @@
         }
 
         function createGroup() {
-            const groupName = document.getElementById('group-name-input').value.trim();
-            const membersInput = document.getElementById('group-members-input').value.trim();
+            const groupNameInput = document.getElementById('group-name-input');
+            const membersInputElem = document.getElementById('group-members-input');
+            if (!groupNameInput || !membersInputElem) return;
+
+            const groupName = groupNameInput.value.trim();
+            const membersInput = membersInputElem.value.trim();
 
             if (!groupName || !membersInput) {
                 return alert('الرجاء إدخال اسم المجموعة والـ IDs الخاصة بالأعضاء.');
@@ -574,33 +600,40 @@
                     });
                 });
 
-                document.getElementById('group-name-input').value = '';
-                document.getElementById('group-members-input').value = '';
-                document.getElementById('group-avatar-name').innerText = 'لم يتم اختيار صورة';
+                groupNameInput.value = '';
+                membersInputElem.value = '';
+                const avatarNameElem = document.getElementById('group-avatar-name');
+                if (avatarNameElem) avatarNameElem.innerText = 'لم يتم اختيار صورة';
                 groupAvatarBase64 = 'https://via.placeholder.com/150';
                 alert('تم إنشاء المجموعة بنجاح!');
-            });
+            }).catch(() => {});
         }
 
         function onAdminGroupSelect() {
-            selectedAdminGroupId = document.getElementById('admin-groups-select').value;
+            const selectElem = document.getElementById('admin-groups-select');
+            if (!selectElem) return;
+            selectedAdminGroupId = selectElem.value;
             if (!selectedAdminGroupId) return;
 
             db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
                 if (snap.exists()) {
                     const gData = snap.val();
-                    document.getElementById('edit-group-name-input').value = gData.name || '';
+                    const editNameElem = document.getElementById('edit-group-name-input');
+                    if (editNameElem) editNameElem.value = gData.name || '';
                     editGroupAvatarBase64 = gData.avatar || null;
-                    document.getElementById('edit-group-avatar-status').innerText = gData.avatar ? 'الصورة الحالية محملة' : 'لا توجد صورة';
+                    const statusElem = document.getElementById('edit-group-avatar-status');
+                    if (statusElem) statusElem.innerText = gData.avatar ? 'الصورة الحالية محملة' : 'لا توجد صورة';
                 }
-            });
+            }).catch(() => {});
         }
 
         function updateGroupInfo() {
             if (!selectedAdminGroupId) return alert('الرجاء اختيار مجموعة أولاً من القائمة.');
 
-            const newName = document.getElementById('edit-group-name-input').value.trim();
-            const newIdInput = document.getElementById('add-more-members-input').value.trim();
+            const editNameElem = document.getElementById('edit-group-name-input');
+            const addMemberElem = document.getElementById('add-more-members-input');
+            const newName = editNameElem ? editNameElem.value.trim() : '';
+            const newIdInput = addMemberElem ? addMemberElem.value.trim() : '';
 
             db.ref('groups/' + selectedAdminGroupId).once('value', (gSnap) => {
                 if (!gSnap.exists()) return alert('المجموعة غير موجودة.');
@@ -622,12 +655,12 @@
                         if (!members.includes(targetKey)) members.push(targetKey);
 
                         saveGroupUpdates(selectedAdminGroupId, updatedName, updatedAvatar, members);
-                        document.getElementById('add-more-members-input').value = '';
-                    });
+                        if (addMemberElem) addMemberElem.value = '';
+                    }).catch(() => {});
                 } else {
                     saveGroupUpdates(selectedAdminGroupId, updatedName, updatedAvatar, members);
                 }
-            });
+            }).catch(() => {});
         }
 
         function saveGroupUpdates(groupId, name, avatar, members) {
@@ -662,9 +695,11 @@
                 db.ref('groups/' + selectedAdminGroupId).remove();
                 db.ref('group_messages/' + selectedAdminGroupId).remove();
                 alert('تم حذف المجموعة بنجاح.');
-                document.getElementById('admin-groups-select').value = '';
-                document.getElementById('edit-group-name-input').value = '';
-            });
+                const adminSelect = document.getElementById('admin-groups-select');
+                const editName = document.getElementById('edit-group-name-input');
+                if (adminSelect) adminSelect.value = '';
+                if (editName) editName.value = '';
+            }).catch(() => {});
         }
 
         function loadMyGroups() {
@@ -690,16 +725,18 @@
 
                     if (!document.getElementById('g_item_' + gId)) {
                         const listDiv = document.getElementById('saved-chats-list');
-                        const groupElemHTML = `
-                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/45 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
-                                <img src="${gData.avatar || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover border border-yellow-500">
-                                <div class="flex-1 truncate">
-                                    <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
-                                    <p class="text-xs text-gray-400">مجموعة رسمية</p>
+                        if (listDiv) {
+                            const groupElemHTML = `
+                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/45 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
+                                    <img src="${gData.avatar || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover border border-yellow-500">
+                                    <div class="flex-1 truncate">
+                                        <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
+                                        <p class="text-xs text-gray-400">مجموعة رسمية</p>
+                                    </div>
                                 </div>
-                            </div>
-                        `;
-                        listDiv.insertAdjacentHTML('afterbegin', groupElemHTML);
+                            `;
+                            listDiv.insertAdjacentHTML('afterbegin', groupElemHTML);
+                        }
                     }
                 });
             });
@@ -709,22 +746,27 @@
             currentActiveChatUser = groupId;
             isGroupChat = true;
             
-            document.getElementById('active-chat-view').classList.remove('hidden');
+            const activeChatView = document.getElementById('active-chat-view');
+            if (activeChatView) activeChatView.classList.remove('hidden');
 
-            document.getElementById('chat-header-info').innerHTML = `
-                <img src="${groupAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
-                <div class="truncate">
-                    <p class="font-bold text-yellow-400 text-sm truncate">${groupName}</p>
-                    <p class="text-xs text-gray-400">مجموعة رسمية</p>
-                </div>
-            `;
+            const chatHeaderInfo = document.getElementById('chat-header-info');
+            if (chatHeaderInfo) {
+                chatHeaderInfo.innerHTML = `
+                    <img src="${groupAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
+                    <div class="truncate">
+                        <p class="font-bold text-yellow-400 text-sm truncate">${groupName}</p>
+                        <p class="text-xs text-gray-400">مجموعة رسمية</p>
+                    </div>
+                `;
+            }
 
             loadGroupMessages(groupId);
         }
 
         function closeActiveChat() {
             currentActiveChatUser = null;
-            document.getElementById('active-chat-view').classList.add('hidden');
+            const activeChatView = document.getElementById('active-chat-view');
+            if (activeChatView) activeChatView.classList.add('hidden');
         }
 
         function loadAdminData() {
@@ -788,7 +830,9 @@
         }
 
         function approveUser(key) {
-            const assignedId = document.getElementById('id_for_' + key).value.trim();
+            const inputEl = document.getElementById('id_for_' + key);
+            if (!inputEl) return;
+            const assignedId = inputEl.value.trim();
             if (assignedId.length < 4) {
                 return alert('خطأ: يجب ألا يقل الـ ID عن 4 خانات/أحرف!');
             }
@@ -802,15 +846,25 @@
                     snap.forEach((userNode) => {
                         db.ref('chats_list/' + userNode.key + '/' + key).remove();
                     });
-                });
+                }).catch(() => {});
             }
         }
 
-        function openAddContactModal() { document.getElementById('add-contact-modal').classList.remove('hidden'); }
-        function closeAddContactModal() { document.getElementById('add-contact-modal').classList.add('hidden'); document.getElementById('search-id-input').value = ''; }
+        function openAddContactModal() {
+            const modal = document.getElementById('add-contact-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeAddContactModal() {
+            const modal = document.getElementById('add-contact-modal');
+            const searchInput = document.getElementById('search-id-input');
+            if (modal) modal.classList.add('hidden');
+            if (searchInput) searchInput.value = '';
+        }
 
         function searchAndStartChat() {
-            const searchId = document.getElementById('search-id-input').value.trim();
+            const searchInput = document.getElementById('search-id-input');
+            if (!searchInput) return;
+            const searchId = searchInput.value.trim();
             if (!searchId) return alert('أدخل الـ ID أولاً');
 
             db.ref('users').once('value', (snapshot) => {
@@ -829,14 +883,15 @@
                 } else {
                     alert('لم يتم العثور على مستخدم بهذا الـ ID.');
                 }
-            });
+            }).catch(() => {});
         }
 
         function openChatWithUser(userKey, username, customId, avatarUrl) {
             currentActiveChatUser = userKey;
             isGroupChat = false;
             
-            document.getElementById('active-chat-view').classList.remove('hidden');
+            const activeChatView = document.getElementById('active-chat-view');
+            if (activeChatView) activeChatView.classList.remove('hidden');
             closeAdminDashboard();
 
             db.ref('users/' + userKey).on('value', (snap) => {
@@ -858,17 +913,22 @@
                     }
                 }
 
-                document.getElementById('chat-header-info').innerHTML = `
-                    <img src="${currentAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
-                    <div class="truncate">
-                        <p class="font-bold text-yellow-400 text-sm truncate">${username} <span class="text-xs text-gray-400 font-normal">(${customId})</span></p>
-                        <p class="text-xs ${statusColor}">${statusText}</p>
-                    </div>
-                `;
+                const chatHeaderInfo = document.getElementById('chat-header-info');
+                if (chatHeaderInfo) {
+                    chatHeaderInfo.innerHTML = `
+                        <img src="${currentAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
+                        <div class="truncate">
+                            <p class="font-bold text-yellow-400 text-sm truncate">${username} <span class="text-xs text-gray-400 font-normal">(${customId})</span></p>
+                            <p class="text-xs ${statusColor}">${statusText}</p>
+                        </div>
+                    `;
+                }
             });
 
             let myKey = localStorage.getItem('user_key');
-            db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl, lastMessageTime: Date.now() });
+            if (myKey) {
+                db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl, lastMessageTime: Date.now() });
+            }
 
             markMessagesAsRead(userKey);
             loadMessages(userKey);
@@ -880,6 +940,7 @@
 
             db.ref('chats_list/' + myKey).orderByChild('lastMessageTime').on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
+                if (!listDiv) return;
                 
                 let chatsArray = [];
                 snapshot.forEach((child) => {
@@ -912,8 +973,10 @@
 
                             let itemElem = document.getElementById('chat_item_' + userKey);
                             if (itemElem) {
-                                itemElem.querySelector('img').src = latestAvatar;
-                                itemElem.querySelector('.badge-container').innerHTML = badgeHTML;
+                                const imgEl = itemElem.querySelector('img');
+                                const badgeEl = itemElem.querySelector('.badge-container');
+                                if (imgEl) imgEl.src = latestAvatar;
+                                if (badgeEl) badgeEl.innerHTML = badgeHTML;
                                 listDiv.prepend(itemElem);
                             } else {
                                 const chatItemHTML = `
@@ -930,17 +993,19 @@
                                 `;
                                 listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
                             }
-                        });
+                        }).catch(() => {});
                     });
                 });
             });
         }
 
         function sendMessage() {
-            const text = document.getElementById('message-input').value.trim();
+            const msgInput = document.getElementById('message-input');
+            if (!msgInput) return;
+            const text = msgInput.value.trim();
             if (!text || !currentActiveChatUser) return;
             saveMessageToDB({ text: text, type: 'text' });
-            document.getElementById('message-input').value = '';
+            msgInput.value = '';
         }
 
         function sendImageMessage(input) {
@@ -981,7 +1046,7 @@
                         read: false,
                         delivered: isTargetOnline
                     });
-                });
+                }).catch(() => {});
 
                 db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: nowTime });
                 db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: nowTime });
@@ -996,9 +1061,9 @@
                                     avatar: mySnap.val().avatar
                                 });
                             }
-                        });
+                        }).catch(() => {});
                     }
-                });
+                }).catch(() => {});
             }
         }
 
@@ -1015,7 +1080,7 @@
                         }
                     });
                 }
-            });
+            }).catch(() => {});
         }
 
         function loadMessages(targetUserKey) {
@@ -1027,6 +1092,7 @@
             db.ref('messages/' + chatId).on('value', (snapshot) => {
                 if (isGroupChat) return;
                 const container = document.getElementById('messages-container');
+                if (!container) return;
                 container.innerHTML = '';
                 if (!snapshot.exists()) {
                     container.innerHTML = '<p class="text-gray-500 text-sm text-center my-auto">ابدأ المراسلة الآن!</p>';
@@ -1067,6 +1133,7 @@
             db.ref('group_messages/' + groupId).on('value', (snapshot) => {
                 if (!isGroupChat) return;
                 const container = document.getElementById('messages-container');
+                if (!container) return;
                 container.innerHTML = '';
                 if (!snapshot.exists()) {
                     container.innerHTML = '<p class="text-gray-500 text-sm text-center my-auto">مجموعة جديدة. ابدأوا النقاش!</p>';
@@ -1094,40 +1161,58 @@
         }
 
         function openImageModal(src) {
-            document.getElementById('modal-img').src = src;
-            document.getElementById('image-modal').classList.remove('hidden');
+            const modalImg = document.getElementById('modal-img');
+            const imageModal = document.getElementById('image-modal');
+            if (modalImg) modalImg.src = src;
+            if (imageModal) imageModal.classList.remove('hidden');
         }
         function closeImageModal() {
-            document.getElementById('image-modal').classList.add('hidden');
+            const imageModal = document.getElementById('image-modal');
+            if (imageModal) imageModal.classList.add('hidden');
         }
 
-        function openAdminDashboard() { document.getElementById('admin-dashboard').classList.remove('hidden'); }
-        function closeAdminDashboard() { document.getElementById('admin-dashboard').classList.add('hidden'); }
+        function openAdminDashboard() {
+            const adminDash = document.getElementById('admin-dashboard');
+            if (adminDash) adminDash.classList.remove('hidden');
+        }
+        function closeAdminDashboard() {
+            const adminDash = document.getElementById('admin-dashboard');
+            if (adminDash) adminDash.classList.add('hidden');
+        }
 
         window.onload = function() {
-            const savedUser = localStorage.getItem('chat_username');
-            const isAdmin = localStorage.getItem('is_admin') === 'true';
-            const reqId = localStorage.getItem('royal_req_id');
-            const savedId = localStorage.getItem('custom_id');
-            const myKey = localStorage.getItem('user_key');
+            try {
+                const savedUser = localStorage.getItem('chat_username');
+                const isAdmin = localStorage.getItem('is_admin') === 'true';
+                const reqId = localStorage.getItem('royal_req_id');
+                const savedId = localStorage.getItem('custom_id');
+                const myKey = localStorage.getItem('user_key');
 
-            if (isAdmin) {
-                activateChatScreen(true, '1', 'https://via.placeholder.com/150');
-            } else if (savedUser && savedId && myKey) {
-                db.ref('users/' + myKey).once('value', (snap) => {
-                    const data = snap.val();
-                    if (!data) {
-                        alert('تم إيقاف وحذف حسابك من قبل الأدمن.');
-                        localStorage.clear();
-                        location.reload();
-                    } else {
-                        activateChatScreen(false, savedId, data.avatar);
-                    }
-                });
-            } else if (reqId) {
-                showPendingAndListen(reqId);
-            } else {
-                document.getElementById('register-screen').classList.remove('hidden');
+                if (isAdmin) {
+                    activateChatScreen(true, '1', 'https://via.placeholder.com/150');
+                } else if (savedUser && savedId && myKey) {
+                    db.ref('users/' + myKey).once('value', (snap) => {
+                        const data = snap.val();
+                        if (!data) {
+                            localStorage.clear();
+                            const regScreen = document.getElementById('register-screen');
+                            if (regScreen) regScreen.classList.remove('hidden');
+                        } else {
+                            activateChatScreen(false, savedId, data.avatar);
+                        }
+                    }).catch(() => {
+                        const regScreen = document.getElementById('register-screen');
+                        if (regScreen) regScreen.classList.remove('hidden');
+                    });
+                } else if (reqId) {
+                    showPendingAndListen(reqId);
+                } else {
+                    const regScreen = document.getElementById('register-screen');
+                    if (regScreen) regScreen.classList.remove('hidden');
+                }
+            } catch (e) {
+                const regScreen = document.getElementById('register-screen');
+                if (regScreen) regScreen.classList.remove('hidden');
             }
         };
     </script>
