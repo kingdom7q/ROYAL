@@ -17,7 +17,18 @@
         <h1 class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
         <p class="text-gray-400 text-sm mb-6">تطبيق المحادثة الخاص</p>
         <input type="text" id="username-input" placeholder="أدخل اسمك (أحرف فقط)" class="w-full p-3 bg-gray-700 rounded mb-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
-        <button onclick="submitRequest()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3 rounded font-bold transition">قدم طلب تفعيل الحساب</button>
+        <button onclick="checkUsername()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3 rounded font-bold transition">قدم طلب تفعيل الحساب</button>
+    </div>
+
+    <!-- نافذة إدخال الرمز السري الفوري عند كتابة اسم العرّاب -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
+        <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-yellow-500/30 shadow-2xl">
+            <h3 class="text-lg font-bold mb-2 text-yellow-400">حساب الأدمن (العرّاب)</h3>
+            <p class="text-gray-400 text-xs mb-4">هذا الاسم محمي. أدخل الرمز السري للمتابعة:</p>
+            <input type="password" id="admin-secret-pin" placeholder="أدخل رمز الـ PIN" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            <button onclick="verifyAdminLogin()" class="bg-yellow-500 hover:bg-yellow-600 text-black w-full p-2.5 rounded font-bold transition">دخول الأدمن</button>
+            <button onclick="closeAdminLoginModal()" class="mt-3 text-gray-400 text-sm hover:text-white">إلغاء</button>
+        </div>
     </div>
 
     <!-- 2. شاشة الانتظار -->
@@ -38,22 +49,12 @@
                 <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-1 rounded border border-yellow-500/30">★ الأدمن</span>
             </div>
             <!-- زر الأدمن السري (يظهر حصرياً للعرّاب) -->
-            <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminPinModal()">لوحة التحكم</button>
+            <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
         </div>
         <!-- محتوى الدردشة -->
         <div class="flex-1 p-6 overflow-y-auto flex flex-col justify-center items-center text-center">
             <h2 class="text-2xl font-bold text-yellow-500 mb-2">أهلاً بك في ROYAL</h2>
             <p class="text-gray-400 text-sm">تواصل آمن ومباشر — بدون مكالمات أو قصص مزعجة.</p>
-        </div>
-    </div>
-
-    <!-- 4. نافذة إدخال الـ PIN السري للأدمن -->
-    <div id="pin-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
-        <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-yellow-500/30 shadow-2xl">
-            <h3 class="text-lg font-bold mb-4 text-yellow-400">دخول لوحة التحكم</h3>
-            <input type="password" id="pin-input" placeholder="أدخل رمز الـ PIN" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
-            <button onclick="verifyAdminPin()" class="bg-yellow-500 hover:bg-yellow-600 text-black w-full p-2.5 rounded font-bold transition">دخول</button>
-            <button onclick="closePinModal()" class="mt-3 text-gray-400 text-sm hover:text-white">إلغاء</button>
         </div>
     </div>
 
@@ -72,7 +73,7 @@
     </div>
 
     <script>
-        function submitRequest() {
+        function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
             
             if (!usernameInput) {
@@ -80,12 +81,9 @@
                 return;
             }
 
-            // فحص هل هو حساب الأدمن "العرّاب"
+            // إذا حاول شخص كتابة اسم "العرّاب"، يظهر له طلب الرمز السري فوراً
             if (usernameInput === 'العرّاب') {
-                localStorage.setItem('chat_username', 'العرّاب');
-                localStorage.setItem('is_admin', 'true');
-                localStorage.setItem('custom_id', '1');
-                activateChatScreen(true);
+                document.getElementById('admin-login-modal').classList.remove('hidden');
                 return;
             }
 
@@ -104,6 +102,26 @@
             document.getElementById('pending-screen').classList.remove('hidden');
         }
 
+        function closeAdminLoginModal() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+            document.getElementById('admin-secret-pin').value = '';
+        }
+
+        function verifyAdminLogin() {
+            const pin = document.getElementById('admin-secret-pin').value;
+            const correctPin = '2009Qq@2009'; // الرمز السري الجديد الذي طلبته
+
+            if (pin === correctPin) {
+                closeAdminLoginModal();
+                localStorage.setItem('chat_username', 'العرّاب');
+                localStorage.setItem('is_admin', 'true');
+                localStorage.setItem('custom_id', '1');
+                activateChatScreen(true);
+            } else {
+                alert('الرمز السري غير صحيح! لا يمكنك الدخول بهذا الاسم.');
+            }
+        }
+
         function activateChatScreen(isAdmin) {
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
@@ -120,26 +138,8 @@
             }
         }
 
-        // نافذة الـ PIN السري للأدمن
-        function openAdminPinModal() {
-            document.getElementById('pin-modal').classList.remove('hidden');
-        }
-
-        function closePinModal() {
-            document.getElementById('pin-modal').classList.add('hidden');
-            document.getElementById('pin-input').value = '';
-        }
-
-        function verifyAdminPin() {
-            const pin = document.getElementById('pin-input').value;
-            const correctPin = '1996Q@Q1996'; // الرمز السري الخاص بك
-
-            if (pin === correctPin) {
-                closePinModal();
-                document.getElementById('admin-dashboard').classList.remove('hidden');
-            } else {
-                alert('الرمز السري غير صحيح!');
-            }
+        function openAdminDashboard() {
+            document.getElementById('admin-dashboard').classList.remove('hidden');
         }
 
         function closeAdminDashboard() {
@@ -157,3 +157,4 @@
     </script>
 </body>
 </html>
+l
