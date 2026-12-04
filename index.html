@@ -23,16 +23,6 @@
     <!-- حاوية الإشعارات العلوية الفورية -->
     <div id="notifications-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col space-y-2 w-full max-w-sm px-4 pointer-events-none"></div>
 
-    <!-- 0. نافذة التحقق من التثبيت (منع المتابعة حتى التثبيت) -->
-    <div id="install-required-modal" class="hidden fixed inset-0 bg-gray-900 z-50 flex flex-col justify-center items-center p-6 text-center">
-        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl border border-yellow-500 max-w-sm w-full">
-            <h2 class="text-2xl font-bold text-yellow-400 mb-3">تنبيه أمني هام</h2>
-            <p class="text-gray-300 text-sm mb-6">لا يمكنك استخدام تطبيق ROYAL أو إدخال اسمك حتى تقوم **بتثبيت التطبيق** على هاتفك (إضافة إلى الشاشة الرئيسية).</p>
-            <button id="install-app-btn" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3 rounded-lg font-bold transition mb-3">تثبيت التطبيق الآن</button>
-            <p class="text-xs text-gray-500">إذا لم يظهر زر التثبيت، افتح قائمة المتصفح (⋮) واضغط على "إضافة إلى الشاشة الرئيسية".</p>
-        </div>
-    </div>
-
     <!-- 1. شاشة التسجيل -->
     <div id="register-screen" class="hidden w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
         <div class="flex justify-center mb-3">
@@ -239,34 +229,6 @@
         let groupAvatarBase64 = 'https://via.placeholder.com/150';
         let editGroupAvatarBase64 = null;
         let selectedAdminGroupId = null;
-        let deferredPrompt = null;
-
-        // التحقق من تثبيت التطبيق (PWA Install Prompt)
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            document.getElementById('install-app-btn').onclick = () => {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('install-required-modal').classList.add('hidden');
-                        checkUserSession();
-                    }
-                    deferredPrompt = null;
-                });
-            };
-        });
-
-        function checkInstallationStatus() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-            if (!isStandalone) {
-                // إذا لم يكن مثبتاً، اعرض نافذة منع الاستخدام وتثبيت التطبيق
-                document.getElementById('install-required-modal').classList.remove('hidden');
-            } else {
-                document.getElementById('install-required-modal').classList.add('hidden');
-                checkUserSession();
-            }
-        }
 
         function requestNotificationPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
@@ -371,7 +333,7 @@
                 return;
             }
 
-            const cleanRegex = /^[\u0600-\u06FFa-zA-Z\s]+$;/;
+            const cleanRegex = /^[\u0600-\u06FFa-zA-Z\s]+$/;
             if (!cleanRegex.test(usernameInput)) {
                 return alert('الرجاء إدخال أحرف فقط بدون رموز أو أرقام.');
             }
@@ -1117,7 +1079,7 @@
         function openAdminDashboard() { document.getElementById('admin-dashboard').classList.remove('hidden'); }
         function closeAdminDashboard() { document.getElementById('admin-dashboard').classList.add('hidden'); }
 
-        function checkUserSession() {
+        window.onload = function() {
             const savedUser = localStorage.getItem('chat_username');
             const isAdmin = localStorage.getItem('is_admin') === 'true';
             const reqId = localStorage.getItem('royal_req_id');
@@ -1142,11 +1104,6 @@
             } else {
                 document.getElementById('register-screen').classList.remove('hidden');
             }
-        }
-
-        window.onload = function() {
-            // التحقق من التثبيت أولاً لمنع الاستخدام قبل تثبيت التطبيق
-            checkInstallationStatus();
         };
     </script>
 </body>
