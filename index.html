@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق ROYAL الخاص</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .gold-text { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+    </style>
+</head>
+<body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center">
+
+    <!-- 1. شاشة التسجيل للمستخدمين الجدد -->
+    <div id="register-screen" class="w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
+        <h1 class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
+        <p class="text-gray-400 text-sm mb-6">تطبيق المحادثة الخاص</p>
+        <input type="text" id="username-input" placeholder="أدخل اسمك (أحرف فقط)" class="w-full p-3 bg-gray-700 rounded mb-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+        <button onclick="submitRequest()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3 rounded font-bold transition">قدم طلب تفعيل الحساب</button>
+    </div>
+
+    <!-- 2. شاشة الانتظار -->
+    <div id="pending-screen" class="hidden w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
+        <h1 class="text-2xl font-bold mb-2 text-yellow-500">ROYAL</h1>
+        <h2 class="text-lg font-bold mb-2 text-gray-200">طلبك قيد المراجعة</h2>
+        <p class="text-gray-400 text-sm">بانتظار موافقة الأدمن (العرّاب) ومنحك الـ ID الخاص بك...</p>
+    </div>
+
+    <!-- 3. الشاشة الرئيسية للدردشة -->
+    <div id="chat-screen" class="hidden w-full max-w-2xl h-[90vh] bg-gray-800 rounded-lg shadow-lg flex flex-col overflow-hidden border border-gray-700">
+        <!-- الشريط العلوي -->
+        <div class="bg-gray-700 p-4 flex justify-between items-center border-b border-gray-600">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <span class="text-xl font-extrabold text-yellow-500 tracking-wider ml-2">ROYAL</span>
+                <span class="text-gray-400">|</span>
+                <span id="my-name-display" class="font-bold text-lg mr-2">اسم المستخدم</span>
+                <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-1 rounded border border-yellow-500/30">★ الأدمن</span>
+            </div>
+            <!-- زر الأدمن السري (يظهر حصرياً للعرّاب) -->
+            <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminPinModal()">لوحة التحكم</button>
+        </div>
+        <!-- محتوى الدردشة -->
+        <div class="flex-1 p-6 overflow-y-auto flex flex-col justify-center items-center text-center">
+            <h2 class="text-2xl font-bold text-yellow-500 mb-2">أهلاً بك في ROYAL</h2>
+            <p class="text-gray-400 text-sm">تواصل آمن ومباشر — بدون مكالمات أو قصص مزعجة.</p>
+        </div>
+    </div>
+
+    <!-- 4. نافذة إدخال الـ PIN السري للأدمن -->
+    <div id="pin-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
+        <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-yellow-500/30 shadow-2xl">
+            <h3 class="text-lg font-bold mb-4 text-yellow-400">دخول لوحة التحكم</h3>
+            <input type="password" id="pin-input" placeholder="أدخل رمز الـ PIN" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+            <button onclick="verifyAdminPin()" class="bg-yellow-500 hover:bg-yellow-600 text-black w-full p-2.5 rounded font-bold transition">دخول</button>
+            <button onclick="closePinModal()" class="mt-3 text-gray-400 text-sm hover:text-white">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- 5. لوحة تحكم الأدمن -->
+    <div id="admin-dashboard" class="hidden fixed inset-0 bg-gray-900 z-50 p-6 overflow-y-auto">
+        <div class="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-2xl border border-yellow-500/50">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+                <h1 class="text-2xl font-bold text-yellow-400">لوحة تحكم ROYAL — (العرّاب)</h1>
+                <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded font-bold text-sm transition">إغلاق لوحة التحكم</button>
+            </div>
+            <h2 class="text-xl mb-4 font-semibold text-gray-200">طلبات التسجيل المعلقة:</h2>
+            <div id="pending-users-list" class="space-y-3">
+                <p class="text-gray-400">لا توجد طلبات معلقة حالياً.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function submitRequest() {
+            const usernameInput = document.getElementById('username-input').value.trim();
+            
+            if (!usernameInput) {
+                alert('الرجاء إدخال اسم المستخدم.');
+                return;
+            }
+
+            // فحص هل هو حساب الأدمن "العرّاب"
+            if (usernameInput === 'العرّاب') {
+                localStorage.setItem('chat_username', 'العرّاب');
+                localStorage.setItem('is_admin', 'true');
+                localStorage.setItem('custom_id', '1');
+                activateChatScreen(true);
+                return;
+            }
+
+            // للمستخدم العادي (أحرف عربية أو إنجليزية أو مسافات فقط)
+            const cleanRegex = /^[\u0600-\u06FFa-zA-Z\s]+$/;
+            if (!cleanRegex.test(usernameInput)) {
+                alert('الرجاء إدخال أحرف فقط بدون رموز أو أرقام.');
+                return;
+            }
+
+            localStorage.setItem('chat_username', usernameInput);
+            localStorage.setItem('is_admin', 'false');
+            
+            // الانتقال لشاشة الانتظار
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('pending-screen').classList.remove('hidden');
+        }
+
+        function activateChatScreen(isAdmin) {
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('pending-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+
+            const username = localStorage.getItem('chat_username');
+            const nameDisplay = document.getElementById('my-name-display');
+            nameDisplay.innerText = username;
+
+            if (isAdmin) {
+                nameDisplay.classList.add('gold-text'); // تلوين اسم العرّاب بالذهبي
+                document.getElementById('admin-badge').classList.remove('hidden');
+                document.getElementById('admin-btn').classList.remove('hidden'); // إظهار زر لوحة التحكم حصرياً
+            }
+        }
+
+        // نافذة الـ PIN السري للأدمن
+        function openAdminPinModal() {
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            document.getElementById('pin-input').value = '';
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('pin-input').value;
+            const correctPin = '1996Q@Q1996'; // الرمز السري الخاص بك
+
+            if (pin === correctPin) {
+                closePinModal();
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+            } else {
+                alert('الرمز السري غير صحيح!');
+            }
+        }
+
+        function closeAdminDashboard() {
+            document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+
+        // التحقق عند فتح التطبيق (جلسة دائمة)
+        window.onload = function() {
+            const savedUser = localStorage.getItem('chat_username');
+            const isAdmin = localStorage.getItem('is_admin') === 'true';
+            if (savedUser) {
+                activateChatScreen(isAdmin);
+            }
+        };
+    </script>
+</body>
+</html>
