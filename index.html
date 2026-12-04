@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">تطبيق ROYAL الخاص</title>
-    <!-- ربط ملف البيان الخاص بظهور الأيقونة والاسم على شاشة الهاتف الخارجية -->
     <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ROYAL%22%2C%22short_name%22%3A%22ROYAL%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -167,15 +166,26 @@
                 </div>
             </div>
 
-            <!-- إدارة المجموعات الحالية (إضافة أعضاء) -->
+            <!-- إدارة وتعديل/حذف المجموعات الحالية -->
             <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-blue-500/30">
-                <h2 class="text-lg mb-3 font-semibold text-blue-400">إدارة المجموعات (إضافة أعضاء جدد)</h2>
+                <h2 class="text-lg mb-3 font-semibold text-blue-400">إدارة المجموعات (تعديل، إضافة أعضاء، أو حذف)</h2>
                 <div class="space-y-3">
-                    <select id="admin-groups-select" class="w-full p-2 bg-gray-700 rounded text-white text-sm focus:outline-none">
+                    <select id="admin-groups-select" onchange="onAdminGroupSelect()" class="w-full p-2 bg-gray-700 rounded text-white text-sm focus:outline-none">
                         <option value="">اختر المجموعة...</option>
                     </select>
+                    <input type="text" id="edit-group-name-input" placeholder="تعديل اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <label class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-xs cursor-pointer text-yellow-400">
+                            تعديل صورة المجموعة
+                            <input type="file" id="edit-group-avatar-file" accept="image/*" class="hidden">
+                        </label>
+                        <span id="edit-group-avatar-status" class="text-xs text-gray-400">الحالية مستخدمة</span>
+                    </div>
                     <input type="text" id="add-more-members-input" placeholder="أدخل الـ ID الإضافي (مثلاً: A003)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
-                    <button onclick="addGroupMember()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold text-sm transition">إضافة العضو للمجموعة</button>
+                    <div class="flex space-x-2 space-x-reverse">
+                        <button onclick="updateGroupInfo()" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black p-2 rounded font-bold text-sm transition">حفظ التعديلات وإضافة العضو</button>
+                        <button onclick="deleteCurrentGroup()" class="bg-red-600 hover:bg-red-700 text-white px-4 p-2 rounded font-bold text-sm transition">حذف المجموعة</button>
+                    </div>
                 </div>
             </div>
 
@@ -191,9 +201,10 @@
         </div>
     </div>
 
-    <!-- نافذة تكبير الصورة (LightBox) -->
-    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 p-4" onclick="closeImageModal()">
-        <img id="modal-img" class="max-w-full max-h-full rounded-lg shadow-2xl object-contain">
+    <!-- نافذة تكبير الصورة (LightBox) مع زر إغلاق واضح -->
+    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex flex-col justify-center items-center z-50 p-4">
+        <button onclick="closeImageModal()" class="absolute top-5 left-5 bg-red-600 hover:bg-red-700 text-white w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center shadow-lg transition z-50" title="إغلاق">✖</button>
+        <img id="modal-img" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl object-contain">
     </div>
 
     <script>
@@ -208,6 +219,8 @@
         let statusInterval = null;
         let globalAuthListener = null;
         let groupAvatarBase64 = 'https://via.placeholder.com/150';
+        let editGroupAvatarBase64 = null;
+        let selectedAdminGroupId = null;
 
         function updateAppName() {
             const newName = document.getElementById('new-app-name-input').value.trim();
@@ -217,7 +230,6 @@
             alert('تم تغيير اسم التطبيق بنجاح!');
         }
 
-        // تحديث اسم التطبيق (بما فيها الشاشة الخارجية للموبايل عبر manifest)
         db.ref('app_settings/name').on('value', (snap) => {
             const appName = snap.val() || 'ROYAL';
             document.getElementById('page-title').innerText = `تطبيق ${appName} الخاص`;
@@ -242,7 +254,6 @@
             }
         });
 
-        // تحديث شعار التطبيق (بما فيها الأيقونة الخارجية للموبايل عبر manifest)
         db.ref('app_settings/logo').on('value', (snap) => {
             const logoUrl = snap.val() || 'https://via.placeholder.com/60';
             document.getElementById('app-logo-register').src = logoUrl;
@@ -283,6 +294,17 @@
                 reader.onload = function(evt) {
                     groupAvatarBase64 = evt.target.result;
                     document.getElementById('group-avatar-name').innerText = 'تم اختيار الصورة بنجاح';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        document.getElementById('edit-group-avatar-file').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    editGroupAvatarBase64 = evt.target.result;
+                    document.getElementById('edit-group-avatar-status').innerText = 'تم اختيار الصورة الجديدة';
                 };
                 reader.readAsDataURL(e.target.files[0]);
             }
@@ -482,49 +504,88 @@
             });
         }
 
-        function addGroupMember() {
-            const selectElem = document.getElementById('admin-groups-select');
-            const groupId = selectElem.value;
+        function onAdminGroupSelect() {
+            selectedAdminGroupId = document.getElementById('admin-groups-select').value;
+            if (!selectedAdminGroupId) return;
+
+            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
+                if (snap.exists()) {
+                    const gData = snap.val();
+                    document.getElementById('edit-group-name-input').value = gData.name || '';
+                    editGroupAvatarBase64 = gData.avatar || null;
+                    document.getElementById('edit-group-avatar-status').innerText = gData.avatar ? 'الصورة الحالية محملة' : 'لا توجد صورة';
+                }
+            });
+        }
+
+        function updateGroupInfo() {
+            if (!selectedAdminGroupId) return alert('الرجاء اختيار مجموعة أولاً من القائمة.');
+
+            const newName = document.getElementById('edit-group-name-input').value.trim();
             const newIdInput = document.getElementById('add-more-members-input').value.trim();
 
-            if (!groupId || !newIdInput) {
-                return alert('الرجاء اختيار المجموعة وإدخال الـ ID العضو الجديد.');
-            }
+            db.ref('groups/' + selectedAdminGroupId).once('value', (gSnap) => {
+                if (!gSnap.exists()) return alert('المجموعة غير موجودة.');
+                let gData = gSnap.val();
+                let members = gData.members || ['admin_key'];
+                let updatedName = newName || gData.name;
+                let updatedAvatar = editGroupAvatarBase64 || gData.avatar;
 
-            db.ref('users').once('value', (snapshot) => {
-                let targetUserKey = null;
-                let targetUserData = null;
-
-                snapshot.forEach((child) => {
-                    if (child.val().custom_id === newIdInput && child.val().status === 'active') {
-                        targetUserKey = child.key;
-                        targetUserData = child.val();
-                    }
-                });
-
-                if (!targetUserKey) {
-                    return alert('لم يتم العثور على مستخدم مفعل بهذا الـ ID.');
-                }
-
-                db.ref('groups/' + groupId).once('value', (gSnap) => {
-                    if (gSnap.exists()) {
-                        const gData = gSnap.val();
-                        let members = gData.members || [];
-                        if (!members.includes(targetUserKey)) {
-                            members.push(targetUserKey);
-                            db.ref('groups/' + groupId).update({ members: members });
-                        }
-
-                        db.ref('group_chats/' + targetUserKey + '/' + groupId).set({
-                            name: gData.name,
-                            avatar: gData.avatar,
-                            type: 'group'
+                if (newIdInput) {
+                    db.ref('users').once('value', (uSnap) => {
+                        let targetKey = null;
+                        uSnap.forEach((child) => {
+                            if (child.val().custom_id === newIdInput && child.val().status === 'active') {
+                                targetKey = child.key;
+                            }
                         });
 
+                        if (!targetKey) return alert('لم يتم العثور على مستخدم مفعل بهذا الـ ID.');
+                        if (!members.includes(targetKey)) members.push(targetKey);
+
+                        saveGroupUpdates(selectedAdminGroupId, updatedName, updatedAvatar, members);
                         document.getElementById('add-more-members-input').value = '';
-                        alert('تمت إضافة العضو إلى المجموعة بنجاح!');
-                    }
+                    });
+                } else {
+                    saveGroupUpdates(selectedAdminGroupId, updatedName, updatedAvatar, members);
+                }
+            });
+        }
+
+        function saveGroupUpdates(groupId, name, avatar, members) {
+            db.ref('groups/' + groupId).update({
+                name: name,
+                avatar: avatar,
+                members: members
+            });
+
+            members.forEach(mKey => {
+                db.ref('group_chats/' + mKey + '/' + groupId).set({
+                    name: name,
+                    avatar: avatar,
+                    type: 'group'
                 });
+            });
+
+            alert('تم تحديث المجموعة وإضافة العضو بنجاح!');
+        }
+
+        function deleteCurrentGroup() {
+            if (!selectedAdminGroupId) return alert('الرجاء اختيار مجموعة أولاً.');
+            if (!confirm('هل أنت متأكد من حذف هذه المجموعة نهائياً؟')) return;
+
+            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
+                if (snap.exists()) {
+                    const members = snap.val().members || [];
+                    members.forEach(mKey => {
+                        db.ref('group_chats/' + mKey + '/' + selectedAdminGroupId).remove();
+                    });
+                }
+                db.ref('groups/' + selectedAdminGroupId).remove();
+                db.ref('group_messages/' + selectedAdminGroupId).remove();
+                alert('تم حذف المجموعة بنجاح.');
+                document.getElementById('admin-groups-select').value = '';
+                document.getElementById('edit-group-name-input').value = '';
             });
         }
 
@@ -536,17 +597,20 @@
                 const listDiv = document.getElementById('saved-chats-list');
                 const adminSelect = document.getElementById('admin-groups-select');
                 if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
+                    const currentSelected = adminSelect.value;
                     adminSelect.innerHTML = '<option value="">اختر المجموعة...</option>';
+                    
+                    snapshot.forEach((child) => {
+                        const gId = child.key;
+                        const gData = child.val();
+                        adminSelect.innerHTML += `<option value="${gId}" ${gId === currentSelected ? 'selected' : ''}>${gData.name}</option>`;
+                    });
                 }
 
                 if (snapshot.exists()) {
                     snapshot.forEach((child) => {
                         const gId = child.key;
                         const gData = child.val();
-
-                        if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
-                            adminSelect.innerHTML += `<option value="${gId}">${gData.name}</option>`;
-                        }
 
                         if (!document.getElementById('g_item_' + gId)) {
                             listDiv.innerHTML += `
@@ -622,7 +686,7 @@
                                 </div>
                                 <div class="flex space-x-2 space-x-reverse">
                                     <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded font-bold text-xs">مراسلة</button>
-                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف وإخفاء</button>
                                 </div>
                             </div>
                         `;
@@ -643,8 +707,13 @@
         }
 
         function deleteUser(key) {
-            if (confirm('هل أنت متأكد من حذف وإيقاف هذا المستخدم نهائياً؟')) {
+            if (confirm('هل أنت متأكد من حذف وإيقاف هذا المستخدم نهائياً وإخفائه من عند الجميع؟')) {
                 db.ref('users/' + key).remove();
+                db.ref('chats_list').once('value', (snap) => {
+                    snap.forEach((userNode) => {
+                        db.ref('chats_list/' + userNode.key + '/' + key).remove();
+                    });
+                });
             }
         }
 
