@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق ROYAL الخاص</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبات Firebase للربط السحابي الفوري -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .gold-text { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
@@ -12,7 +15,7 @@
 </head>
 <body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center">
 
-    <!-- 1. شاشة التسجيل للمستخدمين الجدد -->
+    <!-- 1. شاشة التسجيل -->
     <div id="register-screen" class="w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
         <h1 class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
         <p class="text-gray-400 text-sm mb-6">تطبيق المحادثة الخاص</p>
@@ -20,7 +23,7 @@
         <button onclick="checkUsername()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3 rounded font-bold transition">قدم طلب تفعيل الحساب</button>
     </div>
 
-    <!-- نافذة إدخال الرمز السري الفوري عند كتابة اسم العرّاب -->
+    <!-- نافذة الرمز السري للعرّاب -->
     <div id="admin-login-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
         <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-yellow-500/30 shadow-2xl">
             <h3 class="text-lg font-bold mb-2 text-yellow-400">حساب الأدمن (العرّاب)</h3>
@@ -40,25 +43,23 @@
 
     <!-- 3. الشاشة الرئيسية للدردشة -->
     <div id="chat-screen" class="hidden w-full max-w-2xl h-[90vh] bg-gray-800 rounded-lg shadow-lg flex flex-col overflow-hidden border border-gray-700">
-        <!-- الشريط العلوي -->
         <div class="bg-gray-700 p-4 flex justify-between items-center border-b border-gray-600">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <span class="text-xl font-extrabold text-yellow-500 tracking-wider ml-2">ROYAL</span>
                 <span class="text-gray-400">|</span>
                 <span id="my-name-display" class="font-bold text-lg mr-2">اسم المستخدم</span>
+                <span id="my-id-display" class="text-xs bg-gray-600 px-2 py-0.5 rounded text-gray-300"></span>
                 <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-1 rounded border border-yellow-500/30">★ الأدمن</span>
             </div>
-            <!-- زر الأدمن السري (يظهر حصرياً للعرّاب) -->
             <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
         </div>
-        <!-- محتوى الدردشة -->
         <div class="flex-1 p-6 overflow-y-auto flex flex-col justify-center items-center text-center">
             <h2 class="text-2xl font-bold text-yellow-500 mb-2">أهلاً بك في ROYAL</h2>
-            <p class="text-gray-400 text-sm">تواصل آمن ومباشر — بدون مكالمات أو قصص مزعجة.</p>
+            <p class="text-gray-400 text-sm">تم تفعيل حسابك بنجاح!</p>
         </div>
     </div>
 
-    <!-- 5. لوحة تحكم الأدمن -->
+    <!-- 4. لوحة تحكم الأدمن -->
     <div id="admin-dashboard" class="hidden fixed inset-0 bg-gray-900 z-50 p-6 overflow-y-auto">
         <div class="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-2xl border border-yellow-500/50">
             <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
@@ -67,39 +68,58 @@
             </div>
             <h2 class="text-xl mb-4 font-semibold text-gray-200">طلبات التسجيل المعلقة:</h2>
             <div id="pending-users-list" class="space-y-3">
-                <p class="text-gray-400">لا توجد طلبات معلقة حالياً.</p>
+                <p class="text-gray-400">جاري تحميل الطلبات...</p>
             </div>
         </div>
     </div>
 
     <script>
+        // إعدادات Firebase مع الرابط الخاص بك
+        const firebaseConfig = {
+            databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
-            
-            if (!usernameInput) {
-                alert('الرجاء إدخال اسم المستخدم.');
-                return;
-            }
+            if (!usernameInput) return alert('الرجاء إدخال اسم المستخدم.');
 
-            // إذا حاول شخص كتابة اسم "العرّاب"، يظهر له طلب الرمز السري فوراً
             if (usernameInput === 'العرّاب') {
                 document.getElementById('admin-login-modal').classList.remove('hidden');
                 return;
             }
 
-            // للمستخدم العادي (أحرف عربية أو إنجليزية أو مسافات فقط)
             const cleanRegex = /^[\u0600-\u06FFa-zA-Z\s]+$/;
             if (!cleanRegex.test(usernameInput)) {
-                alert('الرجاء إدخال أحرف فقط بدون رموز أو أرقام.');
-                return;
+                return alert('الرجاء إدخال أحرف فقط بدون رموز أو أرقام.');
             }
 
+            const requestId = 'req_' + Date.now();
+            db.ref('users/' + requestId).set({
+                username: usernameInput,
+                status: 'pending',
+                custom_id: ''
+            });
+
+            localStorage.setItem('royal_req_id', requestId);
             localStorage.setItem('chat_username', usernameInput);
             localStorage.setItem('is_admin', 'false');
-            
-            // الانتقال لشاشة الانتظار
+
+            showPendingAndListen(requestId);
+        }
+
+        function showPendingAndListen(requestId) {
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.remove('hidden');
+
+            db.ref('users/' + requestId).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.status === 'active') {
+                    localStorage.setItem('custom_id', data.custom_id);
+                    activateChatScreen(false, data.custom_id);
+                }
+            });
         }
 
         function closeAdminLoginModal() {
@@ -109,20 +129,18 @@
 
         function verifyAdminLogin() {
             const pin = document.getElementById('admin-secret-pin').value;
-            const correctPin = '2009Qq@2009'; // الرمز السري الجديد الذي طلبته
-
-            if (pin === correctPin) {
+            if (pin === '2009Qq@2009') {
                 closeAdminLoginModal();
                 localStorage.setItem('chat_username', 'العرّاب');
                 localStorage.setItem('is_admin', 'true');
                 localStorage.setItem('custom_id', '1');
-                activateChatScreen(true);
+                activateChatScreen(true, '1');
             } else {
-                alert('الرمز السري غير صحيح! لا يمكنك الدخول بهذا الاسم.');
+                alert('الرمز السري غير صحيح!');
             }
         }
 
-        function activateChatScreen(isAdmin) {
+        function activateChatScreen(isAdmin, customId) {
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('chat-screen').classList.remove('hidden');
@@ -130,31 +148,72 @@
             const username = localStorage.getItem('chat_username');
             const nameDisplay = document.getElementById('my-name-display');
             nameDisplay.innerText = username;
+            document.getElementById('my-id-display').innerText = 'ID: ' + (customId || localStorage.getItem('custom_id'));
 
             if (isAdmin) {
-                nameDisplay.classList.add('gold-text'); // تلوين اسم العرّاب بالذهبي
+                nameDisplay.classList.add('gold-text');
                 document.getElementById('admin-badge').classList.remove('hidden');
-                document.getElementById('admin-btn').classList.remove('hidden'); // إظهار زر لوحة التحكم حصرياً
+                document.getElementById('admin-btn').classList.remove('hidden');
+                loadPendingRequests();
             }
         }
 
-        function openAdminDashboard() {
-            document.getElementById('admin-dashboard').classList.remove('hidden');
+        function loadPendingRequests() {
+            db.ref('users').on('value', (snapshot) => {
+                const listDiv = document.getElementById('pending-users-list');
+                listDiv.innerHTML = '';
+                let hasPending = false;
+
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const user = child.val();
+                    if (user.status === 'pending') {
+                        hasPending = true;
+                        listDiv.innerHTML += `
+                            <div class="bg-gray-700 p-4 rounded flex justify-between items-center">
+                                <span class="font-bold text-lg">${user.username}</span>
+                                <div class="flex space-x-2 space-x-reverse">
+                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID هنا" class="p-2 bg-gray-800 rounded text-white text-sm w-32">
+                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded font-bold text-sm">تفعيل</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (!hasPending) {
+                    listDiv.innerHTML = '<p class="text-gray-400">لا توجد طلبات معلقة حالياً.</p>';
+                }
+            });
         }
 
-        function closeAdminDashboard() {
-            document.getElementById('admin-dashboard').classList.add('hidden');
+        function approveUser(key) {
+            const assignedId = document.getElementById('id_for_' + key).value.trim();
+            if (!assignedId) return alert('الرجاء كتابة الـ ID أولاً!');
+
+            db.ref('users/' + key).update({
+                custom_id: assignedId,
+                status: 'active'
+            });
         }
 
-        // التحقق عند فتح التطبيق (جلسة دائمة)
+        function openAdminDashboard() { document.getElementById('admin-dashboard').classList.remove('hidden'); }
+        function closeAdminDashboard() { document.getElementById('admin-dashboard').classList.add('hidden'); }
+
         window.onload = function() {
             const savedUser = localStorage.getItem('chat_username');
             const isAdmin = localStorage.getItem('is_admin') === 'true';
-            if (savedUser) {
-                activateChatScreen(isAdmin);
+            const reqId = localStorage.getItem('royal_req_id');
+            const savedId = localStorage.getItem('custom_id');
+
+            if (isAdmin) {
+                activateChatScreen(true, '1');
+            } else if (savedUser && savedId) {
+                activateChatScreen(false, savedId);
+            } else if (reqId) {
+                showPendingAndListen(reqId);
             }
         };
     </script>
 </body>
 </html>
-l
