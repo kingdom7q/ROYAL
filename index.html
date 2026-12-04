@@ -959,10 +959,8 @@
                     chatsArray.push({ userKey: child.key, data: child.val() });
                 });
 
-                // فرز المصفوفة تنازلياً: الأحدث (الذي لديه lastMessageTime أكبر) يكون في مقدمة المصفوفة
                 chatsArray.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
 
-                // تفريغ العناصر القديمة بالكامل لإعادة إنشائها بالترتيب الجديد السليم
                 const existingItems = listDiv.querySelectorAll('[id^="chat_item_"]');
                 existingItems.forEach(el => el.remove());
 
@@ -971,7 +969,6 @@
                     const data = chat.data;
                     const chatId = [myKey, userKey].sort().join('_');
 
-                    // فحص الرسائل غير المقروءة وأحدث صورة بروفایل بشكل متزامن
                     db.ref('messages/' + chatId).once('value', (msgSnap) => {
                         let unreadCount = 0;
                         msgSnap.forEach((mChild) => {
@@ -1001,7 +998,6 @@
                                     <div class="badge-container">${badgeHTML}</div>
                                 </div>
                             `;
-                            // إدراج العنصر بالتسلسل الصحيح (Append) ليحافظ على الصعود للأعلى
                             listDiv.insertAdjacentHTML('beforeend', chatItemHTML);
                         }).catch(() => {});
                     });
@@ -1058,7 +1054,6 @@
                     });
                 }).catch(() => {});
 
-                // تحديث وقت آخر رسالة للطرفين فوراً لتصعد المحادثة للأعلى تلقائياً
                 db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: nowTime });
                 db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: nowTime });
 
@@ -1195,7 +1190,7 @@
         window.onload = function() {
             try {
                 const savedUser = localStorage.getItem('chat_username');
-                const isAdmin = localStorage.getItem('is_admin'] === 'true';
+                const isAdmin = localStorage.getItem('is_admin') === 'true';
                 const reqId = localStorage.getItem('royal_req_id');
                 const savedId = localStorage.getItem('custom_id');
                 const myKey = localStorage.getItem('user_key');
