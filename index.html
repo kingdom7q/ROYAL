@@ -484,7 +484,6 @@
                     const msg = msgSnap.val();
                     if (msg && msg.sender !== myKey && !msg.read) {
                         if (currentActiveChatUser !== partnerKey) {
-                            // جلب اسم المرسل الحقيقي من جدول المستخدمين لمنع ظهور كلمة undefined
                             db.ref('users/' + partnerKey).once('value', (uSnap) => {
                                 const senderData = uSnap.val();
                                 const senderName = (senderData && senderData.username) ? senderData.username : (chatSnap.val() ? chatSnap.val().username : 'مستخدم');
@@ -778,10 +777,12 @@
         }
 
         function loadAdminData() {
+            // الاستماع المباشر والمستقر لجدول المستخدمين لتحديث الطلبات المعلقة فوراً
             db.ref('users').on('value', (snapshot) => {
                 const pendingDiv = document.getElementById('pending-users-list');
                 const allUsersDiv = document.getElementById('all-users-list');
                 if (!pendingDiv || !allUsersDiv) return;
+                
                 pendingDiv.innerHTML = '';
                 allUsersDiv.innerHTML = '';
                 let hasPending = false, hasUsers = false;
@@ -791,37 +792,37 @@
                     const user = child.val();
                     if (key === 'admin_key') return;
 
-                    if (user.status === 'pending') {
+                    if (user && user.status === 'pending') {
                         hasPending = true;
                         pendingDiv.innerHTML += `
-                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
-                                <span class="font-bold">${user.username}</span>
+                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm mb-2">
+                                <span class="font-bold text-yellow-300">${user.username || 'مستخدم جديد'}</span>
                                 <div class="flex space-x-2 space-x-reverse">
-                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID (4 خانات)" class="p-1.5 bg-gray-800 rounded text-white text-xs w-32">
-                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded font-bold text-xs">تفعيل</button>
-                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
+                                    <input type="text" id="id_for_${key}" placeholder="أدخل ID (4 خانات)" class="p-1.5 bg-gray-800 rounded text-white text-xs w-32 border border-gray-600">
+                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded font-bold text-xs transition">تفعيل</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs transition">حذف</button>
                                 </div>
                             </div>
                         `;
-                    } else if (user.status === 'active') {
+                    } else if (user && user.status === 'active') {
                         hasUsers = true;
                         allUsersDiv.innerHTML += `
-                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
+                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm mb-2">
                                 <div class="flex items-center space-x-3 space-x-reverse">
                                     <img src="${user.avatar || 'https://via.placeholder.com/40'}" class="w-8 h-8 rounded-full object-cover">
                                     <span>${user.username} <span class="text-xs text-yellow-400">(ID: ${user.custom_id})</span></span>
                                 </div>
                                 <div class="flex space-x-2 space-x-reverse">
-                                    <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded font-bold text-xs">مراسلة</button>
-                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded font-bold text-xs" title="حذف محادثته نهائياً">حذف المحادثة</button>
-                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف الحساب</button>
+                                    <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded font-bold text-xs transition">مراسلة</button>
+                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded font-bold text-xs transition" title="حذف محادثته نهائياً">حذف المحادثة</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs transition">حذف الحساب</button>
                                 </div>
                             </div>
                         `;
                     }
                 });
 
-                if (!hasPending) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة.</p>';
+                if (!hasPending) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة حالياً.</p>';
                 if (!hasUsers) allUsersDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات مفعلة أخرى.</p>';
             });
         }
