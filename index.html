@@ -959,7 +959,8 @@
                     chatsArray.push({ userKey: child.key, data: child.val() });
                 });
 
-                chatsArray.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
+                // ترتيب تصاعدي حسب الوقت لضمان وضع الأحدث في الأعلى باستخدام prepend
+                chatsArray.sort((a, b) => (a.data.lastMessageTime || 0) - (b.data.lastMessageTime || 0));
 
                 const existingItems = listDiv.querySelectorAll('[id^="chat_item_"]');
                 existingItems.forEach(el => el.remove());
@@ -998,7 +999,7 @@
                                     <div class="badge-container">${badgeHTML}</div>
                                 </div>
                             `;
-                            listDiv.insertAdjacentHTML('beforeend', chatItemHTML);
+                            listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
                         }).catch(() => {});
                     });
                 });
@@ -1208,8 +1209,7 @@
                             activateChatScreen(false, savedId, data.avatar);
                         }
                     }).catch(() => {
-                        const regScreen = document.getElementById('register-screen');
-                        if (regScreen) regScreen.classList.remove('hidden');
+                        activateChatScreen(false, savedId, 'https://via.placeholder.com/150');
                     });
                 } else if (reqId) {
                     showPendingAndListen(reqId);
