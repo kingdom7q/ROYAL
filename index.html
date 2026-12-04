@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">تطبيق ROYAL الخاص</title>
+    <title id="page-title">ROYAL</title>
     <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ROYAL%22%2C%22short_name%22%3A%22ROYAL%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -86,7 +86,7 @@
             <!-- قائمة المحادثات والمجموعات -->
             <div id="chats-list-view" class="flex-1 p-4 overflow-y-auto">
                 <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات النشطة</h3>
-                <div id="saved-chats-list" class="space-y-2">
+                <div id="saved-chats-list" class="flex flex-col space-y-2">
                     <p class="text-xs text-gray-500 text-center mt-10">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID.</p>
                 </div>
             </div>
@@ -229,6 +229,7 @@
         let groupAvatarBase64 = 'https://via.placeholder.com/150';
         let editGroupAvatarBase64 = null;
         let selectedAdminGroupId = null;
+        let currentAppName = 'ROYAL';
 
         function requestNotificationPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
@@ -245,15 +246,15 @@
         }
 
         db.ref('app_settings/name').on('value', (snap) => {
-            const appName = snap.val() || 'ROYAL';
-            document.getElementById('page-title').innerText = `تطبيق ${appName} الخاص`;
-            document.getElementById('app-title-register').innerText = appName;
-            document.getElementById('app-title-pending').innerText = appName;
-            document.getElementById('app-title-header').innerText = appName;
+            currentAppName = snap.val() || 'ROYAL';
+            document.getElementById('page-title').innerText = currentAppName;
+            document.getElementById('app-title-register').innerText = currentAppName;
+            document.getElementById('app-title-pending').innerText = currentAppName;
+            document.getElementById('app-title-header').innerText = currentAppName;
             const adminPanelTitle = document.getElementById('admin-panel-title');
-            if (adminPanelTitle) adminPanelTitle.innerText = `لوحة تحكم ${appName} — (العرّاب)`;
+            if (adminPanelTitle) adminPanelTitle.innerText = `لوحة تحكم ${currentAppName} — (العرّاب)`;
             
-            updateManifest(appName, null);
+            updateManifest(currentAppName, null);
         });
 
         document.getElementById('app-logo-file').addEventListener('change', function(e) {
@@ -273,8 +274,7 @@
             document.getElementById('app-logo-register').src = logoUrl;
             document.getElementById('app-logo-header').src = logoUrl;
             
-            const currentName = document.getElementById('app-title-header').innerText || 'ROYAL';
-            updateManifest(currentName, logoUrl);
+            updateManifest(currentAppName, logoUrl);
         });
 
         function updateManifest(appName, iconUrl) {
@@ -486,7 +486,7 @@
             const notif = document.createElement('div');
             notif.className = 'bg-gray-800 border border-yellow-500/50 text-white p-3 rounded-lg shadow-2xl flex items-center space-x-3 space-x-reverse animate-slide-down pointer-events-auto';
             notif.innerHTML = `
-                <div class="bg-yellow-500 text-black font-bold p-2 rounded-full text-xs">ROYAL</div>
+                <div class="bg-yellow-500 text-black font-bold p-2 rounded-full text-xs">${currentAppName}</div>
                 <div class="flex-1 truncate">
                     <p class="font-bold text-yellow-400 text-xs">${senderName}</p>
                     <p class="text-xs text-gray-300 truncate">${text}</p>
@@ -672,7 +672,6 @@
             if (!myKey) return;
 
             db.ref('group_chats/' + myKey).on('value', (snapshot) => {
-                const listDiv = document.getElementById('saved-chats-list');
                 const adminSelect = document.getElementById('admin-groups-select');
                 if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
                     const currentSelected = adminSelect.value;
@@ -685,24 +684,24 @@
                     });
                 }
 
-                if (snapshot.exists()) {
-                    snapshot.forEach((child) => {
-                        const gId = child.key;
-                        const gData = child.val();
+                snapshot.forEach((child) => {
+                    const gId = child.key;
+                    const gData = child.val();
 
-                        if (!document.getElementById('g_item_' + gId)) {
-                            listDiv.innerHTML += `
-                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
-                                    <img src="${gData.avatar || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover border border-yellow-500">
-                                    <div class="flex-1 truncate">
-                                        <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
-                                        <p class="text-xs text-gray-400">مجموعة رسمية</p>
-                                    </div>
+                    if (!document.getElementById('g_item_' + gId)) {
+                        const listDiv = document.getElementById('saved-chats-list');
+                        const groupElemHTML = `
+                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/45 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
+                                <img src="${gData.avatar || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover border border-yellow-500">
+                                <div class="flex-1 truncate">
+                                    <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
+                                    <p class="text-xs text-gray-400">مجموعة رسمية</p>
                                 </div>
-                            `;
-                        }
-                    });
-                }
+                            </div>
+                        `;
+                        listDiv.insertAdjacentHTML('afterbegin', groupElemHTML);
+                    }
+                });
             });
         }
 
@@ -764,7 +763,8 @@
                                 </div>
                                 <div class="flex space-x-2 space-x-reverse">
                                     <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded font-bold text-xs">مراسلة</button>
-                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف وإخفاء</button>
+                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-3 py-1.5 rounded font-bold text-xs" title="حذف محادثته نهائياً">حذف المحادثة</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف الحساب</button>
                                 </div>
                             </div>
                         `;
@@ -774,6 +774,17 @@
                 if (!hasPending) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة.</p>';
                 if (!hasUsers) allUsersDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات مفعلة أخرى.</p>';
             });
+        }
+
+        function adminDeleteUserChat(userKey) {
+            if (confirm('هل أنت متأكد من حذف هذه المحادثة من قائمتك؟')) {
+                const myKey = localStorage.getItem('user_key');
+                db.ref('chats_list/' + myKey + '/' + userKey).remove();
+                const chatId = [myKey, userKey].sort().join('_');
+                db.ref('messages/' + chatId).remove();
+                alert('تم حذف المحادثة بنجاح.');
+                location.reload();
+            }
         }
 
         function approveUser(key) {
@@ -857,7 +868,7 @@
             });
 
             let myKey = localStorage.getItem('user_key');
-            db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl });
+            db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl, lastMessageTime: Date.now() });
 
             markMessagesAsRead(userKey);
             loadMessages(userKey);
@@ -867,11 +878,19 @@
             let myKey = localStorage.getItem('user_key');
             if (!myKey) return;
 
-            db.ref('chats_list/' + myKey).on('value', (snapshot) => {
+            db.ref('chats_list/' + myKey).orderByChild('lastMessageTime').on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
+                
+                let chatsArray = [];
                 snapshot.forEach((child) => {
-                    const userKey = child.key;
-                    const data = child.val();
+                    chatsArray.push({ userKey: child.key, data: child.val() });
+                });
+
+                chatsArray.reverse();
+
+                chatsArray.forEach((chat) => {
+                    const userKey = chat.userKey;
+                    const data = chat.data;
                     const chatId = [myKey, userKey].sort().join('_');
 
                     db.ref('messages/' + chatId).on('value', (msgSnap) => {
@@ -895,8 +914,9 @@
                             if (itemElem) {
                                 itemElem.querySelector('img').src = latestAvatar;
                                 itemElem.querySelector('.badge-container').innerHTML = badgeHTML;
+                                listDiv.prepend(itemElem);
                             } else {
-                                listDiv.innerHTML += `
+                                const chatItemHTML = `
                                     <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center justify-between shadow-sm">
                                         <div class="flex items-center space-x-3 space-x-reverse truncate flex-1">
                                             <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
@@ -908,6 +928,7 @@
                                         <div class="badge-container">${badgeHTML}</div>
                                     </div>
                                 `;
+                                listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
                             }
                         });
                     });
@@ -935,6 +956,7 @@
         function saveMessageToDB(msgData) {
             const myKey = localStorage.getItem('user_key');
             const messageId = 'msg_' + Date.now();
+            const nowTime = Date.now();
             
             if (isGroupChat) {
                 db.ref('group_messages/' + currentActiveChatUser + '/' + messageId).set({
@@ -942,7 +964,7 @@
                     senderName: localStorage.getItem('chat_username'),
                     content: msgData.text,
                     type: msgData.type,
-                    timestamp: Date.now()
+                    timestamp: nowTime
                 });
             } else {
                 const chatId = [myKey, currentActiveChatUser].sort().join('_');
@@ -955,17 +977,20 @@
                         sender: myKey,
                         content: msgData.text,
                         type: msgData.type,
-                        timestamp: Date.now(),
+                        timestamp: nowTime,
                         read: false,
                         delivered: isTargetOnline
                     });
                 });
 
+                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: nowTime });
+                db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: nowTime });
+
                 db.ref('users/' + currentActiveChatUser).once('value', (snap) => {
                     if (snap.exists() && myKey !== 'admin_key') {
                         db.ref('users/' + myKey).once('value', (mySnap) => {
                             if (mySnap.exists()) {
-                                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).set({
+                                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({
                                     username: mySnap.val().username,
                                     custom_id: mySnap.val().custom_id,
                                     avatar: mySnap.val().avatar
@@ -1081,7 +1106,7 @@
 
         window.onload = function() {
             const savedUser = localStorage.getItem('chat_username');
-            const isAdmin = localStorage.getItem('is_admin') === 'true';
+            const isAdmin = localStorage.getItem('is_admin'] === 'true';
             const reqId = localStorage.getItem('royal_req_id');
             const savedId = localStorage.getItem('custom_id');
             const myKey = localStorage.getItem('user_key');
