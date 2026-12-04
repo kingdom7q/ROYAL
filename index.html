@@ -16,6 +16,9 @@
 
     <!-- 1. شاشة التسجيل -->
     <div id="register-screen" class="w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
+        <div class="flex justify-center mb-3">
+            <img id="app-logo-register" src="https://via.placeholder.com/60" class="w-16 h-16 rounded-full object-cover border-2 border-yellow-500 shadow-md">
+        </div>
         <h1 class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
         <p class="text-gray-400 text-sm mb-6">تطبيق المحادثة الخاص</p>
         <input type="text" id="username-input" placeholder="أدخل اسمك (أحرف فقط)" class="w-full p-3 bg-gray-700 rounded mb-4 text-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
@@ -40,12 +43,13 @@
         <p class="text-gray-400 text-sm">بانتظار موافقة الأدمن (العرّاب) ومنحك الـ ID الخاص بك...</p>
     </div>
 
-    <!-- 3. الشاشة الرئيسية للتطبيق (شاشة كاملة Full Screen) -->
+    <!-- 3. الشاشة الرئيسية للتطبيق (شاشة كاملة) -->
     <div id="chat-screen" class="hidden w-full max-w-xl h-screen bg-gray-800 flex flex-col justify-between shadow-2xl border-x border-gray-700">
         
         <!-- الشريط العلوي الثابت -->
         <div class="bg-gray-750 p-4 flex justify-between items-center border-b border-gray-700 shadow-md">
             <div class="flex items-center space-x-3 space-x-reverse">
+                <img id="app-logo-header" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 shadow-sm">
                 <div class="relative">
                     <img id="my-avatar-preview" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 cursor-pointer" onclick="document.getElementById('avatar-input').click()" title="تغيير الصورة الشخصية">
                     <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
@@ -67,10 +71,10 @@
             </div>
         </div>
 
-        <!-- منطقة العرض المتغيرة (إما قائمة المحادثات أو غرفة المحادثة بداخلها) -->
+        <!-- منطقة العرض المتغيرة -->
         <div id="app-view-container" class="flex-1 flex flex-col overflow-hidden relative">
             
-            <!-- عرض أولي: قائمة المحادثات والمجموعات -->
+            <!-- قائمة المحادثات والمجموعات -->
             <div id="chats-list-view" class="flex-1 p-4 overflow-y-auto">
                 <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات النشطة</h3>
                 <div id="saved-chats-list" class="space-y-2">
@@ -78,27 +82,19 @@
                 </div>
             </div>
 
-            <!-- عرض غرفة المحادثة (تظهر عند اختيار محادثة وتأخذ الشاشة كاملة مع زر رجوع) -->
+            <!-- غرفة المحادثة بملء الشاشة مع زر رجوع -->
             <div id="active-chat-view" class="hidden absolute inset-0 bg-gray-800 flex flex-col z-10">
-                <!-- رأس المحادثة ويحتوي على زر الخروج/الرجوع للخلف -->
                 <div class="p-3 bg-gray-750 border-b border-gray-700 flex items-center justify-between shadow">
                     <div class="flex items-center space-x-3 space-x-reverse">
-                        <!-- زر الرجوع لقائمة المحادثات -->
-                        <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-sm transition flex items-center shadow" title="الرجوع للقائمة">
+                        <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-sm transition flex items-center shadow">
                             ➔ رجوع
                         </button>
-                        <div id="chat-header-info" class="flex items-center space-x-2 space-x-reverse truncate">
-                            <!-- معلومات الطرف الآخر أو المجموعة -->
-                        </div>
+                        <div id="chat-header-info" class="flex items-center space-x-2 space-x-reverse truncate"></div>
                     </div>
                 </div>
 
-                <!-- صندوق الرسائل -->
-                <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col text-gray-300">
-                    <!-- الرسائل -->
-                </div>
+                <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col text-gray-300"></div>
 
-                <!-- شريط إرسال الرسائل والصور -->
                 <div id="message-input-area" class="p-3 bg-gray-750 border-t border-gray-700 flex items-center space-x-2 space-x-reverse">
                     <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400 transition" title="إرسال صورة">
                         📷
@@ -131,12 +127,44 @@
                 <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded font-bold text-sm transition">إغلاق</button>
             </div>
             
+            <!-- قسم تخصيص صورة التطبيق العامة -->
+            <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
+                <h2 class="text-lg mb-3 font-semibold text-yellow-400">تغيير صورة شعار التطبيق العامة</h2>
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <label class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-xs cursor-pointer transition">
+                        اختر صورة جديدة للتطبيق
+                        <input type="file" id="app-logo-file" accept="image/*" class="hidden">
+                    </label>
+                    <span id="app-logo-status" class="text-xs text-gray-400">سيتم تطبيقها فوراً على واجهة التطبيق لكل الهواتف</span>
+                </div>
+            </div>
+
+            <!-- قسم إنشاء مجموعة -->
             <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
                 <h2 class="text-lg mb-3 font-semibold text-yellow-400">إنشاء مجموعة جديدة</h2>
                 <div class="space-y-3">
                     <input type="text" id="group-name-input" placeholder="اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <label class="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded text-xs cursor-pointer text-yellow-400">
+                            اختر صورة المجموعة
+                            <input type="file" id="group-avatar-file" accept="image/*" class="hidden">
+                        </label>
+                        <span id="group-avatar-name" class="text-xs text-gray-400">لم يتم اختيار صورة</span>
+                    </div>
                     <input type="text" id="group-members-input" placeholder="اكتب الـ IDs مفصولة بفواصل (مثلاً: A001, A002)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
                     <button onclick="createGroup()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm transition">إنشاء المجموعة وإضافة الأعضاء</button>
+                </div>
+            </div>
+
+            <!-- إدارة المجموعات الحالية (إضافة أعضاء) -->
+            <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-blue-500/30">
+                <h2 class="text-lg mb-3 font-semibold text-blue-400">إدارة المجموعات (إضافة أعضاء جدد)</h2>
+                <div class="space-y-3">
+                    <select id="admin-groups-select" class="w-full p-2 bg-gray-700 rounded text-white text-sm focus:outline-none">
+                        <option value="">اختر المجموعة...</option>
+                    </select>
+                    <input type="text" id="add-more-members-input" placeholder="أدخل الـ ID الإضافي (مثلاً: A003)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <button onclick="addGroupMember()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-bold text-sm transition">إضافة العضو للمجموعة</button>
                 </div>
             </div>
 
@@ -152,6 +180,11 @@
         </div>
     </div>
 
+    <!-- نافذة تكبير الصورة (LightBox) -->
+    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 p-4" onclick="closeImageModal()">
+        <img id="modal-img" class="max-w-full max-h-full rounded-lg shadow-2xl object-contain">
+    </div>
+
     <script>
         const firebaseConfig = {
             databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
@@ -163,6 +196,38 @@
         let isGroupChat = false;
         let statusInterval = null;
         let globalAuthListener = null;
+        let groupAvatarBase64 = 'https://via.placeholder.com/150';
+
+        // الاستماع لتغيير شعار التطبيق العام من الأدمن وحفظه في السيرفر
+        document.getElementById('app-logo-file').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    const logoBase64 = evt.target.result;
+                    db.ref('app_settings/logo').set(logoBase64);
+                    document.getElementById('app-logo-status').innerText = 'تم تحديث شعار التطبيق بنجاح!';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        // مزامنة شعار التطبيق لجميع المستخدمين في الوقت الفعلي عبر الهواتف
+        db.ref('app_settings/logo').on('value', (snap) => {
+            const logoUrl = snap.val() || 'https://via.placeholder.com/60';
+            document.getElementById('app-logo-register').src = logoUrl;
+            document.getElementById('app-logo-header').src = logoUrl;
+        });
+
+        document.getElementById('group-avatar-file').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    groupAvatarBase64 = evt.target.result;
+                    document.getElementById('group-avatar-name').innerText = 'تم اختيار الصورة بنجاح';
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
 
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
@@ -337,6 +402,7 @@
                 const groupId = 'group_' + Date.now();
                 db.ref('groups/' + groupId).set({
                     name: groupName,
+                    avatar: groupAvatarBase64,
                     members: memberKeys,
                     createdBy: 'العرّاب'
                 });
@@ -344,13 +410,62 @@
                 memberKeys.forEach(mKey => {
                     db.ref('group_chats/' + mKey + '/' + groupId).set({
                         name: groupName,
+                        avatar: groupAvatarBase64,
                         type: 'group'
                     });
                 });
 
                 document.getElementById('group-name-input').value = '';
                 document.getElementById('group-members-input').value = '';
+                document.getElementById('group-avatar-name').innerText = 'لم يتم اختيار صورة';
+                groupAvatarBase64 = 'https://via.placeholder.com/150';
                 alert('تم إنشاء المجموعة بنجاح!');
+            });
+        }
+
+        function addGroupMember() {
+            const selectElem = document.getElementById('admin-groups-select');
+            const groupId = selectElem.value;
+            const newIdInput = document.getElementById('add-more-members-input').value.trim();
+
+            if (!groupId || !newIdInput) {
+                return alert('الرجاء اختيار المجموعة وإدخال الـ ID العضو الجديد.');
+            }
+
+            db.ref('users').once('value', (snapshot) => {
+                let targetUserKey = null;
+                let targetUserData = null;
+
+                snapshot.forEach((child) => {
+                    if (child.val().custom_id === newIdInput && child.val().status === 'active') {
+                        targetUserKey = child.key;
+                        targetUserData = child.val();
+                    }
+                });
+
+                if (!targetUserKey) {
+                    return alert('لم يتم العثور على مستخدم مفعل بهذا الـ ID.');
+                }
+
+                db.ref('groups/' + groupId).once('value', (gSnap) => {
+                    if (gSnap.exists()) {
+                        const gData = gSnap.val();
+                        let members = gData.members || [];
+                        if (!members.includes(targetUserKey)) {
+                            members.push(targetUserKey);
+                            db.ref('groups/' + groupId).update({ members: members });
+                        }
+
+                        db.ref('group_chats/' + targetUserKey + '/' + groupId).set({
+                            name: gData.name,
+                            avatar: gData.avatar,
+                            type: 'group'
+                        });
+
+                        document.getElementById('add-more-members-input').value = '';
+                        alert('تمت إضافة العضو إلى المجموعة بنجاح!');
+                    }
+                });
             });
         }
 
@@ -360,17 +475,27 @@
 
             db.ref('group_chats/' + myKey).on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
+                const adminSelect = document.getElementById('admin-groups-select');
+                if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
+                    adminSelect.innerHTML = '<option value="">اختر المجموعة...</option>';
+                }
+
                 if (snapshot.exists()) {
                     snapshot.forEach((child) => {
                         const gId = child.key;
                         const gData = child.val();
+
+                        if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
+                            adminSelect.innerHTML += `<option value="${gId}">${gData.name}</option>`;
+                        }
+
                         if (!document.getElementById('g_item_' + gId)) {
                             listDiv.innerHTML += `
-                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}')" class="p-3 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse">
-                                    <div class="w-10 h-10 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-sm">👥</div>
+                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
+                                    <img src="${gData.avatar || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover border border-yellow-500">
                                     <div class="flex-1 truncate">
                                         <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
-                                        <p class="text-xs text-gray-400">مجموعة إدارية</p>
+                                        <p class="text-xs text-gray-400">مجموعة رسمية</p>
                                     </div>
                                 </div>
                             `;
@@ -380,15 +505,14 @@
             });
         }
 
-        function openGroupChat(groupId, groupName) {
+        function openGroupChat(groupId, groupName, groupAvatar) {
             currentActiveChatUser = groupId;
             isGroupChat = true;
             
-            // إظهار شاشة المحادثة الكاملة وإخفاء القائمة
             document.getElementById('active-chat-view').classList.remove('hidden');
 
             document.getElementById('chat-header-info').innerHTML = `
-                <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
+                <img src="${groupAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
                 <div class="truncate">
                     <p class="font-bold text-yellow-400 text-sm truncate">${groupName}</p>
                     <p class="text-xs text-gray-400">مجموعة رسمية</p>
@@ -398,7 +522,6 @@
             loadGroupMessages(groupId);
         }
 
-        // إغلاق المحادثة الحالية والعودة لقائمة المحادثات (دون الخروج من التطبيق)
         function closeActiveChat() {
             currentActiveChatUser = null;
             document.getElementById('active-chat-view').classList.add('hidden');
@@ -408,6 +531,7 @@
             db.ref('users').on('value', (snapshot) => {
                 const pendingDiv = document.getElementById('pending-users-list');
                 const allUsersDiv = document.getElementById('all-users-list');
+                if (!pendingDiv || !allUsersDiv) return;
                 pendingDiv.innerHTML = '';
                 allUsersDiv.innerHTML = '';
                 let hasPending = false, hasUsers = false;
@@ -423,7 +547,7 @@
                             <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
                                 <span class="font-bold">${user.username}</span>
                                 <div class="flex space-x-2 space-x-reverse">
-                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID (4 خانات فأكثر)" class="p-1.5 bg-gray-800 rounded text-white text-xs w-36">
+                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID (4 خانات)" class="p-1.5 bg-gray-800 rounded text-white text-xs w-32">
                                     <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded font-bold text-xs">تفعيل</button>
                                     <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
                                 </div>
@@ -437,7 +561,10 @@
                                     <img src="${user.avatar || 'https://via.placeholder.com/40'}" class="w-8 h-8 rounded-full object-cover">
                                     <span>${user.username} <span class="text-xs text-yellow-400">(ID: ${user.custom_id})</span></span>
                                 </div>
-                                <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف وإيقاف الحساب</button>
+                                <div class="flex space-x-2 space-x-reverse">
+                                    <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded font-bold text-xs">مراسلة</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
+                                </div>
                             </div>
                         `;
                     }
@@ -492,7 +619,6 @@
             currentActiveChatUser = userKey;
             isGroupChat = false;
             
-            // إظهار شاشة المحادثة الكاملة
             document.getElementById('active-chat-view').classList.remove('hidden');
 
             db.ref('users/' + userKey).on('value', (snap) => {
@@ -513,7 +639,7 @@
                 }
 
                 document.getElementById('chat-header-info').innerHTML = `
-                    <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover">
+                    <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
                     <div class="truncate">
                         <p class="font-bold text-yellow-400 text-sm truncate">${username} <span class="text-xs text-gray-400 font-normal">(${customId})</span></p>
                         <p class="text-xs ${statusColor}">${statusText}</p>
@@ -540,7 +666,7 @@
                     if (!document.getElementById('chat_item_' + userKey)) {
                         listDiv.innerHTML += `
                             <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${data.avatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
-                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover">
+                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
                                 <div class="flex-1 truncate">
                                     <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
                                     <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
@@ -626,7 +752,7 @@
                     const msg = child.val();
                     const isMe = msg.sender === myKey;
                     
-                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="max-w-xs rounded-lg cursor-pointer" onclick="window.open(this.src)">` : `<span>${msg.content}</span>`;
+                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">` : `<span>${msg.content}</span>`;
                     let readTicks = isMe ? `<span class="text-xs ${msg.read ? 'text-blue-400 font-bold' : 'text-gray-400'} mr-1">✓✓</span>` : '';
 
                     container.innerHTML += `
@@ -657,7 +783,7 @@
                     const msg = child.val();
                     const isMe = msg.sender === myKey;
                     
-                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="max-w-xs rounded-lg cursor-pointer" onclick="window.open(this.src)">` : `<span>${msg.content}</span>`;
+                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">` : `<span>${msg.content}</span>`;
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
@@ -670,6 +796,14 @@
                 });
                 container.scrollTop = container.scrollHeight;
             });
+        }
+
+        function openImageModal(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('image-modal').classList.remove('hidden');
+        }
+        function closeImageModal() {
+            document.getElementById('image-modal').classList.add('hidden');
         }
 
         function openAdminDashboard() { document.getElementById('admin-dashboard').classList.remove('hidden'); }
