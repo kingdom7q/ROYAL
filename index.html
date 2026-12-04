@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق ROYAL الخاص</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- مكتبات Firebase للربط السحابي الفوري -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <style>
@@ -42,44 +41,108 @@
     </div>
 
     <!-- 3. الشاشة الرئيسية للدردشة -->
-    <div id="chat-screen" class="hidden w-full max-w-2xl h-[90vh] bg-gray-800 rounded-lg shadow-lg flex flex-col overflow-hidden border border-gray-700">
+    <div id="chat-screen" class="hidden w-full max-w-3xl h-[92vh] bg-gray-800 rounded-lg shadow-lg flex flex-col overflow-hidden border border-gray-700">
+        <!-- الشريط العلوي -->
         <div class="bg-gray-700 p-4 flex justify-between items-center border-b border-gray-600">
             <div class="flex items-center space-x-3 space-x-reverse">
-                <span class="text-xl font-extrabold text-yellow-500 tracking-wider ml-2">ROYAL</span>
-                <span class="text-gray-400">|</span>
-                <span id="my-name-display" class="font-bold text-lg mr-2">اسم المستخدم</span>
-                <span id="my-id-display" class="text-xs bg-gray-600 px-2 py-0.5 rounded text-gray-300"></span>
-                <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-1 rounded border border-yellow-500/30">★ الأدمن</span>
+                <div class="relative">
+                    <img id="my-avatar-preview" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 cursor-pointer" onclick="document.getElementById('avatar-input').click()" title="تغيير الصورة الشخصية">
+                    <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold text-yellow-500 tracking-wider ml-1">ROYAL</span>
+                    <span id="my-name-display" class="font-bold text-base mr-1">اسم المستخدم</span>
+                    <span id="my-id-display" class="text-xs bg-gray-600 px-2 py-0.5 rounded text-gray-300 mr-2"></span>
+                    <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-0.5 rounded border border-yellow-500/30">★ الأدمن</span>
+                </div>
             </div>
-            <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
+            <div class="flex space-x-2 space-x-reverse">
+                <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded font-bold text-sm transition" title="إضافة صديق بالـ ID">+</button>
+                <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
+            </div>
         </div>
-        <div class="flex-1 p-6 overflow-y-auto flex flex-col justify-center items-center text-center">
-            <h2 class="text-2xl font-bold text-yellow-500 mb-2">أهلاً بك في ROYAL</h2>
-            <p class="text-gray-400 text-sm">تم تفعيل حسابك بنجاح!</p>
+
+        <!-- محتوى التطبيق -->
+        <div class="flex-1 flex overflow-hidden">
+            <!-- قائمة المحادثات -->
+            <div class="w-1/3 bg-gray-850 border-l border-gray-700 p-3 overflow-y-auto">
+                <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات</h3>
+                <div id="saved-chats-list" class="space-y-2">
+                    <p class="text-xs text-gray-500 text-center mt-4">لا توجد محادثات.</p>
+                </div>
+            </div>
+
+            <!-- صندوق المحادثة -->
+            <div class="flex-1 flex flex-col bg-gray-800">
+                <div id="chat-header" class="p-3 bg-gray-750 border-b border-gray-700 text-sm flex flex-col">
+                    <span class="font-bold text-yellow-400">اختر محادثة أو مجموعة لبدء الدردشة</span>
+                </div>
+                <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col text-gray-300">
+                    <p class="text-center text-gray-500 my-auto">أهلاً بك في ROYAL.</p>
+                </div>
+                <div id="message-input-area" class="p-3 bg-gray-750 border-t border-gray-700 flex items-center hidden space-x-2 space-x-reverse">
+                    <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400" title="إرسال صورة">
+                        📷
+                        <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
+                    </label>
+                    <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2 bg-gray-700 rounded text-white focus:outline-none text-sm">
+                    <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm">إرسال</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- 4. لوحة تحكم الأدمن -->
+    <!-- نافذة إضافة شخص بالـ ID -->
+    <div id="add-contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50">
+        <div class="bg-gray-800 p-6 rounded-lg w-80 text-center border border-blue-500/30 shadow-2xl">
+            <h3 class="text-lg font-bold mb-2 text-blue-400">إضافة مستخدم جديد</h3>
+            <p class="text-gray-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك:</p>
+            <input type="text" id="search-id-input" placeholder="مثلاً: A-001" class="w-full p-2.5 bg-gray-700 rounded mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button onclick="searchAndStartChat()" class="bg-blue-600 hover:bg-blue-700 text-white w-full p-2.5 rounded font-bold transition">بحث ومراسلة</button>
+            <button onclick="closeAddContactModal()" class="mt-3 text-gray-400 text-sm hover:text-white">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم الأدمن -->
     <div id="admin-dashboard" class="hidden fixed inset-0 bg-gray-900 z-50 p-6 overflow-y-auto">
         <div class="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-2xl border border-yellow-500/50">
             <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
                 <h1 class="text-2xl font-bold text-yellow-400">لوحة تحكم ROYAL — (العرّاب)</h1>
-                <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded font-bold text-sm transition">إغلاق لوحة التحكم</button>
+                <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded font-bold text-sm transition">إغلاق</button>
             </div>
-            <h2 class="text-xl mb-4 font-semibold text-gray-200">طلبات التسجيل المعلقة:</h2>
-            <div id="pending-users-list" class="space-y-3">
-                <p class="text-gray-400">جاري تحميل الطلبات...</p>
+            
+            <!-- قسم إنشاء مجموعة -->
+            <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
+                <h2 class="text-lg mb-3 font-semibold text-yellow-400">إنشاء مجموعة جديدة</h2>
+                <div class="space-y-3">
+                    <input type="text" id="group-name-input" placeholder="اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <input type="text" id="group-members-input" placeholder="اكتب الـ IDs مفصولة بفواصل (مثلاً: A-001, A-002)" class="w-full p-2 bg-gray-700 rounded text-white text-sm">
+                    <button onclick="createGroup()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm transition">إنشاء المجموعة وإضافة الأعضاء</button>
+                </div>
+            </div>
+
+            <h2 class="text-lg mb-3 font-semibold text-gray-200">طلبات التسجيل المعلقة:</h2>
+            <div id="pending-users-list" class="space-y-3 mb-8">
+                <p class="text-gray-400 text-xs">لا توجد طلبات معلقة.</p>
+            </div>
+
+            <h2 class="text-lg mb-3 font-semibold text-gray-200">جميع المستخدمين (إدارة وحذف):</h2>
+            <div id="all-users-list" class="space-y-3">
+                <p class="text-gray-400 text-xs">جاري تحميل المستخدمين...</p>
             </div>
         </div>
     </div>
 
     <script>
-        // إعدادات Firebase مع الرابط الخاص بك
         const firebaseConfig = {
             databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
+
+        let currentActiveChatUser = null;
+        let isGroupChat = false;
+        let statusInterval = null;
 
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
@@ -99,7 +162,10 @@
             db.ref('users/' + requestId).set({
                 username: usernameInput,
                 status: 'pending',
-                custom_id: ''
+                custom_id: '',
+                avatar: 'https://via.placeholder.com/150',
+                online: true,
+                lastSeen: Date.now()
             });
 
             localStorage.setItem('royal_req_id', requestId);
@@ -115,9 +181,16 @@
 
             db.ref('users/' + requestId).on('value', (snapshot) => {
                 const data = snapshot.val();
-                if (data && data.status === 'active') {
+                if (!data) {
+                    alert('تم حذف حسابك من قبل الأدمن!');
+                    localStorage.clear();
+                    location.reload();
+                    return;
+                }
+                if (data.status === 'active') {
                     localStorage.setItem('custom_id', data.custom_id);
-                    activateChatScreen(false, data.custom_id);
+                    localStorage.setItem('user_key', requestId);
+                    activateChatScreen(false, data.custom_id, data.avatar);
                 }
             });
         }
@@ -134,13 +207,24 @@
                 localStorage.setItem('chat_username', 'العرّاب');
                 localStorage.setItem('is_admin', 'true');
                 localStorage.setItem('custom_id', '1');
-                activateChatScreen(true, '1');
+                localStorage.setItem('user_key', 'admin_key');
+                
+                db.ref('users/admin_key').set({
+                    username: 'العرّاب',
+                    status: 'active',
+                    custom_id: '1',
+                    avatar: 'https://via.placeholder.com/150',
+                    online: true,
+                    lastSeen: Date.now()
+                });
+
+                activateChatScreen(true, '1', 'https://via.placeholder.com/150');
             } else {
                 alert('الرمز السري غير صحيح!');
             }
         }
 
-        function activateChatScreen(isAdmin, customId) {
+        function activateChatScreen(isAdmin, customId, avatarUrl) {
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('chat-screen').classList.remove('hidden');
@@ -148,52 +232,416 @@
             const username = localStorage.getItem('chat_username');
             const nameDisplay = document.getElementById('my-name-display');
             nameDisplay.innerText = username;
-            document.getElementById('my-id-display').innerText = 'ID: ' + (customId || localStorage.getItem('custom_id'));
+            document.getElementById('my-id-display').innerText = 'ID: ' + customId;
+            if (avatarUrl) document.getElementById('my-avatar-preview').src = avatarUrl;
+
+            const myKey = localStorage.getItem('user_key');
+            if (myKey) {
+                const userRef = db.ref('users/' + myKey);
+                userRef.update({ online: true, lastSeen: Date.now() });
+                
+                window.addEventListener('beforeunload', () => {
+                    userRef.update({ online: false, lastSeen: Date.now() });
+                });
+
+                if (statusInterval) clearInterval(statusInterval);
+                statusInterval = setInterval(() => {
+                    userRef.update({ online: true, lastSeen: Date.now() });
+                }, 10000);
+            }
 
             if (isAdmin) {
                 nameDisplay.classList.add('gold-text');
                 document.getElementById('admin-badge').classList.remove('hidden');
                 document.getElementById('admin-btn').classList.remove('hidden');
-                loadPendingRequests();
+                loadAdminData();
+            }
+
+            loadSavedChats();
+            loadMyGroups();
+            listenToAccountDeletion();
+        }
+
+        function listenToAccountDeletion() {
+            const myKey = localStorage.getItem('user_key');
+            if (myKey && myKey !== 'admin_key') {
+                db.ref('users/' + myKey).on('value', (snapshot) => {
+                    if (!snapshot.exists()) {
+                        alert('تم حذف حسابك بواسطة الأدمن.');
+                        localStorage.clear();
+                        location.reload();
+                    }
+                });
             }
         }
 
-        function loadPendingRequests() {
+        function updateProfileAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    document.getElementById('my-avatar-preview').src = base64Image;
+                    const myKey = localStorage.getItem('user_key');
+                    if (myKey) {
+                        db.ref('users/' + myKey).update({ avatar: base64Image });
+                    }
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // إنشاء مجموعة جديدة من قبل الأدمن
+        function createGroup() {
+            const groupName = document.getElementById('group-name-input').value.trim();
+            const membersInput = document.getElementById('group-members-input').value.trim();
+
+            if (!groupName || !membersInput) {
+                return alert('الرجاء إدخال اسم المجموعة والـ IDs الخاصة بالأعضاء.');
+            }
+
+            // تحويل الـ IDs المدخلة إلى مصفوفة وإزالة المسافات
+            const targetIds = membersInput.split(',').map(id => id.trim());
+
+            db.ref('users').once('value', (snapshot) => {
+                let memberKeys = ['admin_key']; // الأدمن موجود تلقائياً في كل مجموعة
+
+                snapshot.forEach((child) => {
+                    const uData = child.val();
+                    if (targetIds.includes(uData.custom_id)) {
+                        memberKeys.push(child.key);
+                    }
+                });
+
+                const groupId = 'group_' + Date.now();
+                db.ref('groups/' + groupId).set({
+                    name: groupName,
+                    members: memberKeys,
+                    createdBy: 'العرّاب'
+                });
+
+                // إضافة المجموعة لكل عضو تم إضافته
+                memberKeys.forEach(mKey => {
+                    db.ref('group_chats/' + mKey + '/' + groupId).set({
+                        name: groupName,
+                        type: 'group'
+                    });
+                });
+
+                document.getElementById('group-name-input').value = '';
+                document.getElementById('group-members-input').value = '';
+                alert('تم إنشاء المجموعة بنجاح وإضافة الأعضاء!');
+            });
+        }
+
+        function loadMyGroups() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('group_chats/' + myKey).on('value', (snapshot) => {
+                const listDiv = document.getElementById('saved-chats-list');
+                // لا نمسح المحادثات الفردية، بل نضيف المجموعات
+                if (snapshot.exists()) {
+                    snapshot.forEach((child) => {
+                        const gId = child.key;
+                        const gData = child.val();
+                        // منع تكرار العرض
+                        if (!document.getElementById('g_item_' + gId)) {
+                            listDiv.innerHTML += `
+                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}')" class="p-2 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded cursor-pointer transition flex items-center space-x-2 space-x-reverse">
+                                    <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
+                                    <div class="flex-1 truncate">
+                                        <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
+                                        <p class="text-xs text-gray-400">مجموعة إدارية</p>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+            });
+        }
+
+        function openGroupChat(groupId, groupName) {
+            currentActiveChatUser = groupId;
+            isGroupChat = true;
+            document.getElementById('message-input-area').classList.remove('hidden');
+
+            document.getElementById('chat-header').innerHTML = `
+                <div class="flex items-center space-x-2 space-x-reverse">
+                    <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
+                    <div>
+                        <p class="font-bold text-yellow-400 text-sm">مجموعة: ${groupName}</p>
+                        <p class="text-xs text-gray-400">محادثة جماعية رسمية</p>
+                    </div>
+                </div>
+            `;
+
+            loadGroupMessages(groupId);
+        }
+
+        function loadAdminData() {
             db.ref('users').on('value', (snapshot) => {
-                const listDiv = document.getElementById('pending-users-list');
-                listDiv.innerHTML = '';
-                let hasPending = false;
+                const pendingDiv = document.getElementById('pending-users-list');
+                const allUsersDiv = document.getElementById('all-users-list');
+                pendingDiv.innerHTML = '';
+                allUsersDiv.innerHTML = '';
+                let hasPending = false, hasUsers = false;
 
                 snapshot.forEach((child) => {
                     const key = child.key;
                     const user = child.val();
+                    if (key === 'admin_key') return;
+
                     if (user.status === 'pending') {
                         hasPending = true;
-                        listDiv.innerHTML += `
-                            <div class="bg-gray-700 p-4 rounded flex justify-between items-center">
-                                <span class="font-bold text-lg">${user.username}</span>
+                        pendingDiv.innerHTML += `
+                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
+                                <span class="font-bold">${user.username}</span>
                                 <div class="flex space-x-2 space-x-reverse">
-                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID هنا" class="p-2 bg-gray-800 rounded text-white text-sm w-32">
-                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded font-bold text-sm">تفعيل</button>
+                                    <input type="text" id="id_for_${key}" placeholder="اكتب الـ ID" class="p-1.5 bg-gray-800 rounded text-white text-xs w-28">
+                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded font-bold text-xs">تفعيل</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف</button>
                                 </div>
+                            </div>
+                        `;
+                    } else if (user.status === 'active') {
+                        hasUsers = true;
+                        allUsersDiv.innerHTML += `
+                            <div class="bg-gray-700 p-3 rounded flex justify-between items-center text-sm">
+                                <div class="flex items-center space-x-3 space-x-reverse">
+                                    <img src="${user.avatar || 'https://via.placeholder.com/40'}" class="w-8 h-8 rounded-full object-cover">
+                                    <span>${user.username} <span class="text-xs text-yellow-400">(ID: ${user.custom_id})</span></span>
+                                </div>
+                                <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded font-bold text-xs">حذف المستخدم</button>
                             </div>
                         `;
                     }
                 });
 
-                if (!hasPending) {
-                    listDiv.innerHTML = '<p class="text-gray-400">لا توجد طلبات معلقة حالياً.</p>';
-                }
+                if (!hasPending) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة.</p>';
+                if (!hasUsers) allUsersDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات مفعلة أخرى.</p>';
             });
         }
 
         function approveUser(key) {
             const assignedId = document.getElementById('id_for_' + key).value.trim();
             if (!assignedId) return alert('الرجاء كتابة الـ ID أولاً!');
+            db.ref('users/' + key).update({ custom_id: assignedId, status: 'active' });
+        }
 
-            db.ref('users/' + key).update({
-                custom_id: assignedId,
-                status: 'active'
+        function deleteUser(key) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟')) {
+                db.ref('users/' + key).remove();
+            }
+        }
+
+        function openAddContactModal() { document.getElementById('add-contact-modal').classList.remove('hidden'); }
+        function closeAddContactModal() { document.getElementById('add-contact-modal').classList.add('hidden'); document.getElementById('search-id-input').value = ''; }
+
+        function searchAndStartChat() {
+            const searchId = document.getElementById('search-id-input').value.trim();
+            if (!searchId) return alert('أدخل الـ ID أولاً');
+
+            db.ref('users').once('value', (snapshot) => {
+                let foundKey = null, foundData = null;
+                snapshot.forEach((child) => {
+                    if (child.val().custom_id === searchId && child.val().status === 'active') {
+                        foundKey = child.key;
+                        foundData = child.val();
+                    }
+                });
+
+                if (foundData) {
+                    closeAddContactModal();
+                    isGroupChat = false;
+                    openChatWithUser(foundKey, foundData.username, searchId, foundData.avatar);
+                } else {
+                    alert('لم يتم العثور على مستخدم بهذا الـ ID.');
+                }
+            });
+        }
+
+        function openChatWithUser(userKey, username, customId, avatarUrl) {
+            currentActiveChatUser = userKey;
+            isGroupChat = false;
+            document.getElementById('message-input-area').classList.remove('hidden');
+
+            db.ref('users/' + userKey).on('value', (snap) => {
+                if (isGroupChat) return;
+                const uData = snap.val();
+                let statusText = 'غير متصل';
+                let statusColor = 'text-gray-400';
+
+                if (uData) {
+                    const isOnline = uData.online && (Date.now() - uData.lastSeen < 15000);
+                    if (isOnline) {
+                        statusText = 'متصل الان';
+                        statusColor = 'text-green-400';
+                    } else if (uData.lastSeen) {
+                        const date = new Date(uData.lastSeen);
+                        statusText = 'آخر ظهور: ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    }
+                }
+
+                document.getElementById('chat-header').innerHTML = `
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover">
+                        <div>
+                            <p class="font-bold text-yellow-400 text-sm">${username} (ID: ${customId})</p>
+                            <p class="text-xs ${statusColor}">${statusText}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            let myKey = localStorage.getItem('user_key');
+            db.ref('chats_list/' + myKey + '/' + userKey).set({ username, custom_id: customId, avatar: avatarUrl });
+
+            markMessagesAsRead(userKey);
+            loadMessages(userKey);
+        }
+
+        function loadSavedChats() {
+            let myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('chats_list/' + myKey).on('value', (snapshot) => {
+                const listDiv = document.getElementById('saved-chats-list');
+                snapshot.forEach((child) => {
+                    const userKey = child.key;
+                    const data = child.val();
+                    if (!document.getElementById('chat_item_' + userKey)) {
+                        listDiv.innerHTML += `
+                            <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${data.avatar}')" class="p-2 bg-gray-800 hover:bg-gray-750 rounded cursor-pointer transition flex items-center space-x-2 space-x-reverse">
+                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover">
+                                <div class="flex-1 truncate">
+                                    <p class="font-bold text-sm truncate">${data.username}</p>
+                                    <p class="text-xs text-gray-500">ID: ${data.custom_id}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        function sendMessage() {
+            const text = document.getElementById('message-input').value.trim();
+            if (!text || !currentActiveChatUser) return;
+            saveMessageToDB({ text: text, type: 'text' });
+            document.getElementById('message-input').value = '';
+        }
+
+        function sendImageMessage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveMessageToDB({ text: e.target.result, type: 'image' });
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveMessageToDB(msgData) {
+            const myKey = localStorage.getItem('user_key');
+            const messageId = 'msg_' + Date.now();
+            
+            if (isGroupChat) {
+                db.ref('group_messages/' + currentActiveChatUser + '/' + messageId).set({
+                    sender: myKey,
+                    senderName: localStorage.getItem('chat_username'),
+                    content: msgData.text,
+                    type: msgData.type,
+                    timestamp: Date.now()
+                });
+            } else {
+                const chatId = [myKey, currentActiveChatUser].sort().join('_');
+                db.ref('messages/' + chatId + '/' + messageId).set({
+                    sender: myKey,
+                    content: msgData.text,
+                    type: msgData.type,
+                    timestamp: Date.now(),
+                    read: false
+                });
+            }
+        }
+
+        function markMessagesAsRead(targetUserKey) {
+            const myKey = localStorage.getItem('user_key');
+            const chatId = [myKey, targetUserKey].sort().join('_');
+
+            db.ref('messages/' + chatId).once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    snapshot.forEach((child) => {
+                        const msg = child.val();
+                        if (msg.sender !== myKey && !msg.read) {
+                            db.ref('messages/' + chatId + '/' + child.key).update({ read: true });
+                        }
+                    });
+                }
+            });
+        }
+
+        function loadMessages(targetUserKey) {
+            const myKey = localStorage.getItem('user_key');
+            const chatId = [myKey, targetUserKey].sort().join('_');
+
+            db.ref('messages/' + chatId).on('value', (snapshot) => {
+                if (isGroupChat) return;
+                const container = document.getElementById('messages-container');
+                container.innerHTML = '';
+                if (!snapshot.exists()) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm text-center my-auto">ابدأ المراسلة الآن!</p>';
+                    return;
+                }
+
+                snapshot.forEach((child) => {
+                    const msg = child.val();
+                    const isMe = msg.sender === myKey;
+                    
+                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="max-w-xs rounded-lg cursor-pointer" onclick="window.open(this.src)">` : `<span>${msg.content}</span>`;
+                    let readTicks = isMe ? `<span class="text-xs ${msg.read ? 'text-blue-400 font-bold' : 'text-gray-400'} mr-1">✓✓</span>` : '';
+
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
+                            <div class="p-2 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'} flex flex-col items-end">
+                                <div class="w-full">${messageBody}</div>
+                                <div class="flex items-center mt-1">${readTicks}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function loadGroupMessages(groupId) {
+            db.ref('group_messages/' + groupId).on('value', (snapshot) => {
+                if (!isGroupChat) return;
+                const container = document.getElementById('messages-container');
+                container.innerHTML = '';
+                if (!snapshot.exists()) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm text-center my-auto">مجموعة جديدة. ابدأوا النقاش!</p>';
+                    return;
+                }
+
+                const myKey = localStorage.getItem('user_key');
+                snapshot.forEach((child) => {
+                    const msg = child.val();
+                    const isMe = msg.sender === myKey;
+                    
+                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="max-w-xs rounded-lg cursor-pointer" onclick="window.open(this.src)">` : `<span>${msg.content}</span>`;
+
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
+                            <span class="text-xs text-yellow-500 mb-1">${msg.senderName}</span>
+                            <div class="p-2 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'}">
+                                ${messageBody}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
             });
         }
 
@@ -207,9 +655,12 @@
             const savedId = localStorage.getItem('custom_id');
 
             if (isAdmin) {
-                activateChatScreen(true, '1');
+                activateChatScreen(true, '1', 'https://via.placeholder.com/150');
             } else if (savedUser && savedId) {
-                activateChatScreen(false, savedId);
+                db.ref('users/' + localStorage.getItem('user_key')).once('value', (snap) => {
+                    const data = snap.val();
+                    activateChatScreen(false, savedId, data ? data.avatar : null);
+                });
             } else if (reqId) {
                 showPendingAndListen(reqId);
             }
