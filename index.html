@@ -399,10 +399,18 @@
             const nameDisplay = document.getElementById('my-name-display');
             nameDisplay.innerText = username;
             document.getElementById('my-id-display').innerText = 'ID: ' + customId;
-            if (avatarUrl) document.getElementById('my-avatar-preview').src = avatarUrl;
-
+            
             const myKey = localStorage.getItem('user_key');
             if (myKey) {
+                // جلب ومزامنة الصورة الشخصية الحالية من قاعدة البيانات مباشرة
+                db.ref('users/' + myKey).once('value', (snap) => {
+                    if (snap.exists() && snap.val().avatar) {
+                        document.getElementById('my-avatar-preview').src = snap.val().avatar;
+                    } else if (avatarUrl) {
+                        document.getElementById('my-avatar-preview').src = avatarUrl;
+                    }
+                });
+
                 const userRef = db.ref('users/' + myKey);
                 userRef.update({ online: true, lastSeen: Date.now() });
                 
@@ -453,7 +461,17 @@
                     document.getElementById('my-avatar-preview').src = base64Image;
                     const myKey = localStorage.getItem('user_key');
                     if (myKey) {
+                        // تحديث الصورة في جدول المستخدمين الرئيسي
                         db.ref('users/' + myKey).update({ avatar: base64Image });
+
+                        // تحديث الصورة في قوائم محادثات الآخرين لضمان المزامنة الفورية
+                        db.ref('chats_list').once('value', (snap) => {
+                            snap.forEach((userNode) => {
+                                if (userNode.child(myKey).exists()) {
+                                    db.ref('chats_list/' + userNode.key + '/' + myKey).update({ avatar: base64Image });
+                                }
+                            });
+                        });
                     }
                 }
                 reader.readAsDataURL(input.files[0]);
@@ -748,14 +766,18 @@
             isGroupChat = false;
             
             document.getElementById('active-chat-view').classList.remove('hidden');
+            closeAdminDashboard(); // إغلاق لوحة التحكم عند النقر على مراسلة للأدمن
 
+            // الاستماع الحي لتحديثات المستخدم (مثل تغيير الصورة الشخصية وحالة الاتصال)
             db.ref('users/' + userKey).on('value', (snap) => {
                 if (isGroupChat) return;
                 const uData = snap.val();
                 let statusText = 'غير متصل';
                 let statusColor = 'text-gray-400';
+                let currentAvatar = avatarUrl;
 
                 if (uData) {
+                    if (uData.avatar) currentAvatar = uData.avatar;
                     const isOnline = uData.online && (Date.now() - uData.lastSeen < 15000);
                     if (isOnline) {
                         statusText = 'متصل الان';
@@ -767,7 +789,7 @@
                 }
 
                 document.getElementById('chat-header-info').innerHTML = `
-                    <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
+                    <img src="${currentAvatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover border border-yellow-500">
                     <div class="truncate">
                         <p class="font-bold text-yellow-400 text-sm truncate">${username} <span class="text-xs text-gray-400 font-normal">(${customId})</span></p>
                         <p class="text-xs ${statusColor}">${statusText}</p>
@@ -791,17 +813,29 @@
                 snapshot.forEach((child) => {
                     const userKey = child.key;
                     const data = child.val();
-                    if (!document.getElementById('chat_item_' + userKey)) {
-                        listDiv.innerHTML += `
-                            <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${data.avatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
-                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
-                                <div class="flex-1 truncate">
-                                    <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
-                                    <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
+                    
+                    // الاستماع لتحديثات الصورة الشخصية للعضو في القائمة بشكل مباشر
+                    db.ref('users/' + userKey).on('value', (uSnap) => {
+                        let latestAvatar = data.avatar;
+                        if (uSnap.exists() && uSnap.val().avatar) {
+                            latestAvatar = uSnap.val().avatar;
+                        }
+
+                        let itemElem = document.getElementById('chat_item_' + userKey);
+                        if (itemElem) {
+                            itemElem.querySelector('img').src = latestAvatar;
+                        } else {
+                            listDiv.innerHTML += `
+                                <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
+                                    <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
+                                    <div class="flex-1 truncate">
+                                        <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
+                                        <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        `;
-                    }
+                            `;
+                        }
+                    });
                 });
             });
         }
@@ -843,6 +877,21 @@
                     type: msgData.type,
                     timestamp: Date.now(),
                     read: false
+                });
+
+                // ضمان إضافة الدردشة للطرف الآخر أيضاً لكي يراها فوراً
+                db.ref('users/' + currentActiveChatUser).once('value', (snap) => {
+                    if (snap.exists() && myKey !== 'admin_key') {
+                        db.ref('users/' + myKey).once('value', (mySnap) => {
+                            if (mySnap.exists()) {
+                                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).set({
+                                    username: mySnap.val().username,
+                                    custom_id: mySnap.val().custom_id,
+                                    avatar: mySnap.val().avatar
+                                });
+                            }
+                        });
+                    }
                 });
             }
         }
