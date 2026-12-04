@@ -11,9 +11,17 @@
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .gold-text { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+        @keyframes slideDown {
+            0% { transform: translateY(-100%); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
     </style>
 </head>
 <body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center overflow-hidden">
+
+    <!-- حاوية الإشعارات العلوية الفورية داخل التطبيق -->
+    <div id="notifications-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col space-y-2 w-full max-w-sm px-4 pointer-events-none"></div>
 
     <!-- 1. شاشة التسجيل -->
     <div id="register-screen" class="hidden w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
@@ -222,6 +230,13 @@
         let editGroupAvatarBase64 = null;
         let selectedAdminGroupId = null;
 
+        // طلب إذن الإشعارات الرسمية من المتصفح عند الدخول
+        function requestNotificationPermission() {
+            if ("Notification" in window && Notification.permission !== "granted") {
+                Notification.requestPermission();
+            }
+        }
+
         function updateAppName() {
             const newName = document.getElementById('new-app-name-input').value.trim();
             if (!newName) return alert('الرجاء إدخال اسم التطبيق الجديد.');
@@ -395,6 +410,8 @@
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('chat-screen').classList.remove('hidden');
 
+            requestNotificationPermission(); // طلب إذن الإشعارات الرسمية
+
             const username = localStorage.getItem('chat_username');
             const nameDisplay = document.getElementById('my-name-display');
             nameDisplay.innerText = username;
@@ -402,7 +419,6 @@
             
             const myKey = localStorage.getItem('user_key');
             if (myKey) {
-                // جلب ومزامنة الصورة الشخصية الحالية من قاعدة البيانات مباشرة
                 db.ref('users/' + myKey).once('value', (snap) => {
                     if (snap.exists() && snap.val().avatar) {
                         document.getElementById('my-avatar-preview').src = snap.val().avatar;
@@ -434,6 +450,56 @@
             loadSavedChats();
             loadMyGroups();
             startGlobalAccountWatch();
+            startGlobalNotificationsListener();
+        }
+
+        // الاستماع للرسائل الجديدة وإظهار الإشعار العلوي وإشعار الهاتف الرسمي (Push)
+        function startGlobalNotificationsListener() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('chats_list/' + myKey).on('child_added', (chatSnap) => {
+                const partnerKey = chatSnap.key;
+                const chatId = [myKey, partnerKey].sort().join('_');
+
+                db.ref('messages/' + chatId).limitToLast(1).on('child_added', (msgSnap) => {
+                    const msg = msgSnap.val();
+                    if (msg && msg.sender !== myKey && !msg.read) {
+                        if (currentActiveChatUser !== partnerKey) {
+                            const senderName = chatSnap.val().username;
+                            const msgText = msg.type === 'image' ? 'أرسل صورة 📷' : msg.content;
+                            
+                            // إشعار داخل التطبيق
+                            showTopNotification(senderName, msgText);
+
+                            // إشعار نظام الهاتف الرسمي (يعمل في خلفية المتصفح)
+                            if ("Notification" in window && Notification.permission === "granted") {
+                                new Notification(senderName, {
+                                    body: msgText,
+                                    icon: chatSnap.val().avatar || "https://via.placeholder.com/128"
+                                });
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function showTopNotification(senderName, text) {
+            const container = document.getElementById('notifications-container');
+            const notif = document.createElement('div');
+            notif.className = 'bg-gray-800 border border-yellow-500/50 text-white p-3 rounded-lg shadow-2xl flex items-center space-x-3 space-x-reverse animate-slide-down pointer-events-auto';
+            notif.innerHTML = `
+                <div class="bg-yellow-500 text-black font-bold p-2 rounded-full text-xs">ROYAL</div>
+                <div class="flex-1 truncate">
+                    <p class="font-bold text-yellow-400 text-xs">${senderName}</p>
+                    <p class="text-xs text-gray-300 truncate">${text}</p>
+                </div>
+            `;
+            container.appendChild(notif);
+            setTimeout(() => {
+                notif.remove();
+            }, 4000);
         }
 
         function startGlobalAccountWatch() {
@@ -461,10 +527,8 @@
                     document.getElementById('my-avatar-preview').src = base64Image;
                     const myKey = localStorage.getItem('user_key');
                     if (myKey) {
-                        // تحديث الصورة في جدول المستخدمين الرئيسي
                         db.ref('users/' + myKey).update({ avatar: base64Image });
 
-                        // تحديث الصورة في قوائم محادثات الآخرين لضمان المزامنة الفورية
                         db.ref('chats_list').once('value', (snap) => {
                             snap.forEach((userNode) => {
                                 if (userNode.child(myKey).exists()) {
@@ -766,9 +830,8 @@
             isGroupChat = false;
             
             document.getElementById('active-chat-view').classList.remove('hidden');
-            closeAdminDashboard(); // إغلاق لوحة التحكم عند النقر على مراسلة للأدمن
+            closeAdminDashboard();
 
-            // الاستماع الحي لتحديثات المستخدم (مثل تغيير الصورة الشخصية وحالة الاتصال)
             db.ref('users/' + userKey).on('value', (snap) => {
                 if (isGroupChat) return;
                 const uData = snap.val();
@@ -813,28 +876,44 @@
                 snapshot.forEach((child) => {
                     const userKey = child.key;
                     const data = child.val();
-                    
-                    // الاستماع لتحديثات الصورة الشخصية للعضو في القائمة بشكل مباشر
-                    db.ref('users/' + userKey).on('value', (uSnap) => {
-                        let latestAvatar = data.avatar;
-                        if (uSnap.exists() && uSnap.val().avatar) {
-                            latestAvatar = uSnap.val().avatar;
-                        }
+                    const chatId = [myKey, userKey].sort().join('_');
 
-                        let itemElem = document.getElementById('chat_item_' + userKey);
-                        if (itemElem) {
-                            itemElem.querySelector('img').src = latestAvatar;
-                        } else {
-                            listDiv.innerHTML += `
-                                <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
-                                    <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
-                                    <div class="flex-1 truncate">
-                                        <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
-                                        <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
+                    db.ref('messages/' + chatId).on('value', (msgSnap) => {
+                        let unreadCount = 0;
+                        msgSnap.forEach((mChild) => {
+                            const mData = mChild.val();
+                            if (mData.sender !== myKey && !mData.read) {
+                                unreadCount++;
+                            }
+                        });
+
+                        db.ref('users/' + userKey).once('value', (uSnap) => {
+                            let latestAvatar = data.avatar;
+                            if (uSnap.exists() && uSnap.val().avatar) {
+                                latestAvatar = uSnap.val().avatar;
+                            }
+
+                            let badgeHTML = unreadCount > 0 ? `<span class="bg-orange-500 text-black font-extrabold text-xs px-2 py-0.5 rounded-full shadow">${unreadCount}</span>` : '';
+
+                            let itemElem = document.getElementById('chat_item_' + userKey);
+                            if (itemElem) {
+                                itemElem.querySelector('img').src = latestAvatar;
+                                itemElem.querySelector('.badge-container').innerHTML = badgeHTML;
+                            } else {
+                                listDiv.innerHTML += `
+                                    <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${latestAvatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center justify-between shadow-sm">
+                                        <div class="flex items-center space-x-3 space-x-reverse truncate flex-1">
+                                            <img src="${latestAvatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover border border-gray-600">
+                                            <div class="flex-1 truncate">
+                                                <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
+                                                <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
+                                            </div>
+                                        </div>
+                                        <div class="badge-container">${badgeHTML}</div>
                                     </div>
-                                </div>
-                            `;
-                        }
+                                `;
+                            }
+                        });
                     });
                 });
             });
@@ -871,15 +950,21 @@
                 });
             } else {
                 const chatId = [myKey, currentActiveChatUser].sort().join('_');
-                db.ref('messages/' + chatId + '/' + messageId).set({
-                    sender: myKey,
-                    content: msgData.text,
-                    type: msgData.type,
-                    timestamp: Date.now(),
-                    read: false
+                
+                db.ref('users/' + currentActiveChatUser).once('value', (snap) => {
+                    const uData = snap.val();
+                    const isTargetOnline = uData && uData.online && (Date.now() - uData.lastSeen < 15000);
+
+                    db.ref('messages/' + chatId + '/' + messageId).set({
+                        sender: myKey,
+                        content: msgData.text,
+                        type: msgData.type,
+                        timestamp: Date.now(),
+                        read: false,
+                        delivered: isTargetOnline
+                    });
                 });
 
-                // ضمان إضافة الدردشة للطرف الآخر أيضاً لكي يراها فوراً
                 db.ref('users/' + currentActiveChatUser).once('value', (snap) => {
                     if (snap.exists() && myKey !== 'admin_key') {
                         db.ref('users/' + myKey).once('value', (mySnap) => {
@@ -905,7 +990,7 @@
                     snapshot.forEach((child) => {
                         const msg = child.val();
                         if (msg.sender !== myKey && !msg.read) {
-                            db.ref('messages/' + chatId + '/' + child.key).update({ read: true });
+                            db.ref('messages/' + chatId + '/' + child.key).update({ read: true, delivered: true });
                         }
                     });
                 }
@@ -915,6 +1000,8 @@
         function loadMessages(targetUserKey) {
             const myKey = localStorage.getItem('user_key');
             const chatId = [myKey, targetUserKey].sort().join('_');
+
+            markMessagesAsRead(targetUserKey);
 
             db.ref('messages/' + chatId).on('value', (snapshot) => {
                 if (isGroupChat) return;
@@ -930,13 +1017,23 @@
                     const isMe = msg.sender === myKey;
                     
                     let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">` : `<span>${msg.content}</span>`;
-                    let readTicks = isMe ? `<span class="text-xs ${msg.read ? 'text-blue-400 font-bold' : 'text-gray-400'} mr-1">✓✓</span>` : '';
+                    
+                    let tickIcon = '';
+                    if (isMe) {
+                        if (msg.read) {
+                            tickIcon = `<span class="text-xs text-blue-400 font-bold mr-1">✓✓</span>`;
+                        } else if (msg.delivered) {
+                            tickIcon = `<span class="text-xs text-gray-400 mr-1">✓</span>`;
+                        } else {
+                            tickIcon = `<span class="text-xs text-gray-500 mr-1"></span>`;
+                        }
+                    }
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
                             <div class="p-2.5 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'} flex flex-col items-end shadow">
                                 <div class="w-full">${messageBody}</div>
-                                <div class="flex items-center mt-1">${readTicks}</div>
+                                <div class="flex items-center mt-1">${tickIcon}</div>
                             </div>
                         </div>
                     `;
