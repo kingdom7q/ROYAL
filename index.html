@@ -484,17 +484,22 @@
                     const msg = msgSnap.val();
                     if (msg && msg.sender !== myKey && !msg.read) {
                         if (currentActiveChatUser !== partnerKey) {
-                            const senderName = chatSnap.val().username;
-                            const msgText = msg.type === 'image' ? 'أرسل صورة 📷' : msg.content;
-                            
-                            showTopNotification(senderName, msgText);
+                            // جلب اسم المرسل الحقيقي من جدول المستخدمين لمنع ظهور كلمة undefined
+                            db.ref('users/' + partnerKey).once('value', (uSnap) => {
+                                const senderData = uSnap.val();
+                                const senderName = (senderData && senderData.username) ? senderData.username : (chatSnap.val() ? chatSnap.val().username : 'مستخدم');
+                                const senderAvatar = (senderData && senderData.avatar) ? senderData.avatar : (chatSnap.val() ? chatSnap.val().avatar : 'https://via.placeholder.com/128');
+                                const msgText = msg.type === 'image' ? 'أرسل صورة 📷' : msg.content;
+                                
+                                showTopNotification(senderName, msgText);
 
-                            if ("Notification" in window && Notification.permission === "granted") {
-                                new Notification(senderName, {
-                                    body: msgText,
-                                    icon: chatSnap.val().avatar || "https://via.placeholder.com/128"
-                                });
-                            }
+                                if ("Notification" in window && Notification.permission === "granted") {
+                                    new Notification(senderName, {
+                                        body: msgText,
+                                        icon: senderAvatar
+                                    });
+                                }
+                            }).catch(() => {});
                         }
                     }
                 });
@@ -959,8 +964,7 @@
                     chatsArray.push({ userKey: child.key, data: child.val() });
                 });
 
-                // ترتيب تصاعدي حسب الوقت لضمان وضع الأحدث في الأعلى باستخدام prepend
-                chatsArray.sort((a, b) => (a.data.lastMessageTime || 0) - (b.data.lastMessageTime || 0));
+                chatsArray.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
 
                 const existingItems = listDiv.querySelectorAll('[id^="chat_item_"]');
                 existingItems.forEach(el => el.remove());
@@ -999,7 +1003,7 @@
                                     <div class="badge-container">${badgeHTML}</div>
                                 </div>
                             `;
-                            listDiv.insertAdjacentHTML('afterbegin', chatItemHTML);
+                            listDiv.insertAdjacentHTML('beforeend', chatItemHTML);
                         }).catch(() => {});
                     });
                 });
