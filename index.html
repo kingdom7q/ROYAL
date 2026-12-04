@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">تطبيق ROYAL الخاص</title>
+    <!-- ربط ملف البيان الخاص بظهور الأيقونة والاسم على شاشة الهاتف الخارجية -->
+    <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ROYAL%22%2C%22short_name%22%3A%22ROYAL%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -15,7 +17,7 @@
 <body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center overflow-hidden">
 
     <!-- 1. شاشة التسجيل -->
-    <div id="register-screen" class="w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
+    <div id="register-screen" class="hidden w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
         <div class="flex justify-center mb-3">
             <img id="app-logo-register" src="https://via.placeholder.com/60" class="w-16 h-16 rounded-full object-cover border-2 border-yellow-500 shadow-md">
         </div>
@@ -129,7 +131,7 @@
             
             <!-- قسم تعديل اسم التطبيق -->
             <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
-                <h2 class="text-lg mb-3 font-semibold text-yellow-400">تعديل اسم التطبيق</h2>
+                <h2 class="text-lg mb-3 font-semibold text-yellow-400">تعديل اسم التطبيق (الداخلي والخارجي)</h2>
                 <div class="flex space-x-2 space-x-reverse">
                     <input type="text" id="new-app-name-input" placeholder="أدخل اسم التطبيق الجديد" class="flex-1 p-2.5 bg-gray-700 rounded text-white text-sm focus:outline-none">
                     <button onclick="updateAppName()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm transition">حفظ الاسم</button>
@@ -138,7 +140,7 @@
 
             <!-- قسم تخصيص صورة التطبيق العامة -->
             <div class="bg-gray-750 p-4 rounded-lg mb-6 border border-yellow-500/30">
-                <h2 class="text-lg mb-3 font-semibold text-yellow-400">تغيير صورة شعار التطبيق العامة</h2>
+                <h2 class="text-lg mb-3 font-semibold text-yellow-400">تغيير صورة شعار التطبيق العامة (الخارجية والداخلية)</h2>
                 <div class="flex items-center space-x-3 space-x-reverse">
                     <label class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-xs cursor-pointer transition">
                         اختر صورة جديدة للتطبيق
@@ -207,7 +209,6 @@
         let globalAuthListener = null;
         let groupAvatarBase64 = 'https://via.placeholder.com/150';
 
-        // وظيفة تغيير اسم التطبيق من الأدمن
         function updateAppName() {
             const newName = document.getElementById('new-app-name-input').value.trim();
             if (!newName) return alert('الرجاء إدخال اسم التطبيق الجديد.');
@@ -216,7 +217,7 @@
             alert('تم تغيير اسم التطبيق بنجاح!');
         }
 
-        // الاستماع لتغيير اسم التطبيق وتحديثه فوراً في كل الهواتف
+        // تحديث اسم التطبيق (بما فيها الشاشة الخارجية للموبايل عبر manifest)
         db.ref('app_settings/name').on('value', (snap) => {
             const appName = snap.val() || 'ROYAL';
             document.getElementById('page-title').innerText = `تطبيق ${appName} الخاص`;
@@ -225,6 +226,8 @@
             document.getElementById('app-title-header').innerText = appName;
             const adminPanelTitle = document.getElementById('admin-panel-title');
             if (adminPanelTitle) adminPanelTitle.innerText = `لوحة تحكم ${appName} — (العرّاب)`;
+            
+            updateManifest(appName, null);
         });
 
         document.getElementById('app-logo-file').addEventListener('change', function(e) {
@@ -239,11 +242,40 @@
             }
         });
 
+        // تحديث شعار التطبيق (بما فيها الأيقونة الخارجية للموبايل عبر manifest)
         db.ref('app_settings/logo').on('value', (snap) => {
             const logoUrl = snap.val() || 'https://via.placeholder.com/60';
             document.getElementById('app-logo-register').src = logoUrl;
             document.getElementById('app-logo-header').src = logoUrl;
+            
+            const currentName = document.getElementById('app-title-header').innerText || 'ROYAL';
+            updateManifest(currentName, logoUrl);
         });
+
+        function updateManifest(appName, iconUrl) {
+            db.ref('app_settings/logo').once('value').then((snap) => {
+                const icon = iconUrl || snap.val() || 'https://via.placeholder.com/192';
+                const manifestData = {
+                    name: appName,
+                    short_name: appName,
+                    start_url: "./",
+                    display: "standalone",
+                    background_color: "#111827",
+                    theme_color: "#111827",
+                    icons: [
+                        {
+                            src: icon,
+                            sizes: "192x192",
+                            type: "image/png"
+                        }
+                    ]
+                };
+                const stringManifest = JSON.stringify(manifestData);
+                const blob = new Blob([stringManifest], {type: 'application/manifest+json'});
+                const manifestURL = URL.createObjectURL(blob);
+                document.getElementById('manifest-link').setAttribute('href', manifestURL);
+            });
+        }
 
         document.getElementById('group-avatar-file').addEventListener('change', function(e) {
             if (e.target.files && e.target.files[0]) {
@@ -858,6 +890,8 @@
                 });
             } else if (reqId) {
                 showPendingAndListen(reqId);
+            } else {
+                document.getElementById('register-screen').classList.remove('hidden');
             }
         };
     </script>
