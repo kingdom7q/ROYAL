@@ -12,7 +12,7 @@
         .gold-text { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
     </style>
 </head>
-<body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center">
+<body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center overflow-hidden">
 
     <!-- 1. شاشة التسجيل -->
     <div id="register-screen" class="w-96 p-6 bg-gray-800 rounded-lg shadow-lg text-center border border-gray-700">
@@ -40,55 +40,75 @@
         <p class="text-gray-400 text-sm">بانتظار موافقة الأدمن (العرّاب) ومنحك الـ ID الخاص بك...</p>
     </div>
 
-    <!-- 3. الشاشة الرئيسية للدردشة -->
-    <div id="chat-screen" class="hidden w-full max-w-3xl h-[92vh] bg-gray-800 rounded-lg shadow-lg flex flex-col overflow-hidden border border-gray-700">
-        <!-- الشريط العلوي -->
-        <div class="bg-gray-700 p-4 flex justify-between items-center border-b border-gray-600">
+    <!-- 3. الشاشة الرئيسية للتطبيق (شاشة كاملة Full Screen) -->
+    <div id="chat-screen" class="hidden w-full max-w-xl h-screen bg-gray-800 flex flex-col justify-between shadow-2xl border-x border-gray-700">
+        
+        <!-- الشريط العلوي الثابت -->
+        <div class="bg-gray-750 p-4 flex justify-between items-center border-b border-gray-700 shadow-md">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <div class="relative">
                     <img id="my-avatar-preview" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 cursor-pointer" onclick="document.getElementById('avatar-input').click()" title="تغيير الصورة الشخصية">
                     <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
                 </div>
                 <div>
-                    <span class="text-xl font-extrabold text-yellow-500 tracking-wider ml-1">ROYAL</span>
-                    <span id="my-name-display" class="font-bold text-base mr-1">اسم المستخدم</span>
-                    <span id="my-id-display" class="text-xs bg-gray-600 px-2 py-0.5 rounded text-gray-300 mr-2"></span>
-                    <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-0.5 rounded border border-yellow-500/30">★ الأدمن</span>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span class="text-lg font-extrabold text-yellow-500 tracking-wider">ROYAL</span>
+                        <span id="admin-badge" class="hidden text-yellow-400 font-bold text-xs bg-yellow-900/60 px-2 py-0.5 rounded border border-yellow-500/30">★ الأدمن</span>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span id="my-name-display" class="font-bold text-sm text-gray-200">اسم المستخدم</span>
+                        <span id="my-id-display" class="text-xs bg-gray-700 px-1.5 py-0.5 rounded text-gray-400"></span>
+                    </div>
                 </div>
             </div>
             <div class="flex space-x-2 space-x-reverse">
-                <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded font-bold text-sm transition" title="إضافة صديق بالـ ID">+</button>
+                <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded font-bold text-sm transition shadow" title="إضافة صديق بالـ ID">+</button>
                 <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-sm transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
             </div>
         </div>
 
-        <!-- محتوى التطبيق -->
-        <div class="flex-1 flex overflow-hidden">
-            <!-- قائمة المحادثات -->
-            <div class="w-1/3 bg-gray-850 border-l border-gray-700 p-3 overflow-y-auto">
-                <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات</h3>
+        <!-- منطقة العرض المتغيرة (إما قائمة المحادثات أو غرفة المحادثة بداخلها) -->
+        <div id="app-view-container" class="flex-1 flex flex-col overflow-hidden relative">
+            
+            <!-- عرض أولي: قائمة المحادثات والمجموعات -->
+            <div id="chats-list-view" class="flex-1 p-4 overflow-y-auto">
+                <h3 class="text-sm font-bold text-gray-400 mb-3">الدردشات والمجموعات النشطة</h3>
                 <div id="saved-chats-list" class="space-y-2">
-                    <p class="text-xs text-gray-500 text-center mt-4">لا توجد محادثات.</p>
+                    <p class="text-xs text-gray-500 text-center mt-10">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID.</p>
                 </div>
             </div>
 
-            <!-- صندوق المحادثة -->
-            <div class="flex-1 flex flex-col bg-gray-800">
-                <div id="chat-header" class="p-3 bg-gray-750 border-b border-gray-700 text-sm flex flex-col">
-                    <span class="font-bold text-yellow-400">اختر محادثة أو مجموعة لبدء الدردشة</span>
+            <!-- عرض غرفة المحادثة (تظهر عند اختيار محادثة وتأخذ الشاشة كاملة مع زر رجوع) -->
+            <div id="active-chat-view" class="hidden absolute inset-0 bg-gray-800 flex flex-col z-10">
+                <!-- رأس المحادثة ويحتوي على زر الخروج/الرجوع للخلف -->
+                <div class="p-3 bg-gray-750 border-b border-gray-700 flex items-center justify-between shadow">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <!-- زر الرجوع لقائمة المحادثات -->
+                        <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-sm transition flex items-center shadow" title="الرجوع للقائمة">
+                            ➔ رجوع
+                        </button>
+                        <div id="chat-header-info" class="flex items-center space-x-2 space-x-reverse truncate">
+                            <!-- معلومات الطرف الآخر أو المجموعة -->
+                        </div>
+                    </div>
                 </div>
+
+                <!-- صندوق الرسائل -->
                 <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 flex flex-col text-gray-300">
-                    <p class="text-center text-gray-500 my-auto">أهلاً بك في ROYAL.</p>
+                    <!-- الرسائل -->
                 </div>
-                <div id="message-input-area" class="p-3 bg-gray-750 border-t border-gray-700 flex items-center hidden space-x-2 space-x-reverse">
-                    <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400" title="إرسال صورة">
+
+                <!-- شريط إرسال الرسائل والصور -->
+                <div id="message-input-area" class="p-3 bg-gray-750 border-t border-gray-700 flex items-center space-x-2 space-x-reverse">
+                    <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400 transition" title="إرسال صورة">
                         📷
                         <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
                     </label>
-                    <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2 bg-gray-700 rounded text-white focus:outline-none text-sm">
-                    <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded font-bold text-sm">إرسال</button>
+                    <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2.5 bg-gray-700 rounded text-white focus:outline-none text-sm">
+                    <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded font-bold text-sm transition">إرسال</button>
                 </div>
             </div>
+
         </div>
     </div>
 
@@ -142,6 +162,7 @@
         let currentActiveChatUser = null;
         let isGroupChat = false;
         let statusInterval = null;
+        let globalAuthListener = null;
 
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
@@ -258,21 +279,24 @@
 
             loadSavedChats();
             loadMyGroups();
-            listenToAccountDeletion();
+            startGlobalAccountWatch();
         }
 
-        // إيقاف الحساب فوراً إذا تم حذفه
-        function listenToAccountDeletion() {
+        function startGlobalAccountWatch() {
             const myKey = localStorage.getItem('user_key');
-            if (myKey && myKey !== 'admin_key') {
-                db.ref('users/' + myKey).on('value', (snapshot) => {
-                    if (!snapshot.exists()) {
-                        alert('تم إيقاف حسابك بواسطة الأدمن.');
-                        localStorage.clear();
-                        location.reload();
-                    }
-                });
+            if (!myKey || myKey === 'admin_key') return;
+
+            if (globalAuthListener) {
+                db.ref('users/' + myKey).off('value', globalAuthListener);
             }
+
+            globalAuthListener = db.ref('users/' + myKey).on('value', (snapshot) => {
+                if (!snapshot.exists()) {
+                    alert('تم حذف وإيقاف حسابك من قبل الأدمن.');
+                    localStorage.clear();
+                    location.reload();
+                }
+            });
         }
 
         function updateProfileAvatar(input) {
@@ -342,8 +366,8 @@
                         const gData = child.val();
                         if (!document.getElementById('g_item_' + gId)) {
                             listDiv.innerHTML += `
-                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}')" class="p-2 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded cursor-pointer transition flex items-center space-x-2 space-x-reverse">
-                                    <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
+                                <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}')" class="p-3 bg-yellow-900/40 hover:bg-yellow-900/60 border border-yellow-500/30 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse">
+                                    <div class="w-10 h-10 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-sm">👥</div>
                                     <div class="flex-1 truncate">
                                         <p class="font-bold text-sm text-yellow-400 truncate">${gData.name}</p>
                                         <p class="text-xs text-gray-400">مجموعة إدارية</p>
@@ -359,19 +383,25 @@
         function openGroupChat(groupId, groupName) {
             currentActiveChatUser = groupId;
             isGroupChat = true;
-            document.getElementById('message-input-area').classList.remove('hidden');
+            
+            // إظهار شاشة المحادثة الكاملة وإخفاء القائمة
+            document.getElementById('active-chat-view').classList.remove('hidden');
 
-            document.getElementById('chat-header').innerHTML = `
-                <div class="flex items-center space-x-2 space-x-reverse">
-                    <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
-                    <div>
-                        <p class="font-bold text-yellow-400 text-sm">مجموعة: ${groupName}</p>
-                        <p class="text-xs text-gray-400">محادثة جماعية رسمية</p>
-                    </div>
+            document.getElementById('chat-header-info').innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-yellow-500 text-black font-bold flex items-center justify-center text-xs">👥</div>
+                <div class="truncate">
+                    <p class="font-bold text-yellow-400 text-sm truncate">${groupName}</p>
+                    <p class="text-xs text-gray-400">مجموعة رسمية</p>
                 </div>
             `;
 
             loadGroupMessages(groupId);
+        }
+
+        // إغلاق المحادثة الحالية والعودة لقائمة المحادثات (دون الخروج من التطبيق)
+        function closeActiveChat() {
+            currentActiveChatUser = null;
+            document.getElementById('active-chat-view').classList.add('hidden');
         }
 
         function loadAdminData() {
@@ -418,7 +448,6 @@
             });
         }
 
-        // فحص شرط أن الـ ID يتكون من 4 خانات على الأقل
         function approveUser(key) {
             const assignedId = document.getElementById('id_for_' + key).value.trim();
             if (assignedId.length < 4) {
@@ -462,7 +491,9 @@
         function openChatWithUser(userKey, username, customId, avatarUrl) {
             currentActiveChatUser = userKey;
             isGroupChat = false;
-            document.getElementById('message-input-area').classList.remove('hidden');
+            
+            // إظهار شاشة المحادثة الكاملة
+            document.getElementById('active-chat-view').classList.remove('hidden');
 
             db.ref('users/' + userKey).on('value', (snap) => {
                 if (isGroupChat) return;
@@ -481,13 +512,11 @@
                     }
                 }
 
-                document.getElementById('chat-header').innerHTML = `
-                    <div class="flex items-center space-x-2 space-x-reverse">
-                        <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover">
-                        <div>
-                            <p class="font-bold text-yellow-400 text-sm">${username} (ID: ${customId})</p>
-                            <p class="text-xs ${statusColor}">${statusText}</p>
-                        </div>
+                document.getElementById('chat-header-info').innerHTML = `
+                    <img src="${avatarUrl || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover">
+                    <div class="truncate">
+                        <p class="font-bold text-yellow-400 text-sm truncate">${username} <span class="text-xs text-gray-400 font-normal">(${customId})</span></p>
+                        <p class="text-xs ${statusColor}">${statusText}</p>
                     </div>
                 `;
             });
@@ -510,11 +539,11 @@
                     const data = child.val();
                     if (!document.getElementById('chat_item_' + userKey)) {
                         listDiv.innerHTML += `
-                            <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${data.avatar}')" class="p-2 bg-gray-800 hover:bg-gray-750 rounded cursor-pointer transition flex items-center space-x-2 space-x-reverse">
-                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover">
+                            <div id="chat_item_${userKey}" onclick="openChatWithUser('${userKey}', '${data.username}', '${data.custom_id}', '${data.avatar}')" class="p-3 bg-gray-850 hover:bg-gray-750 border border-gray-700/50 rounded-lg cursor-pointer transition flex items-center space-x-3 space-x-reverse shadow-sm">
+                                <img src="${data.avatar || 'https://via.placeholder.com/30'}" class="w-10 h-10 rounded-full object-cover">
                                 <div class="flex-1 truncate">
-                                    <p class="font-bold text-sm truncate">${data.username}</p>
-                                    <p class="text-xs text-gray-500">ID: ${data.custom_id}</p>
+                                    <p class="font-bold text-sm text-gray-200 truncate">${data.username}</p>
+                                    <p class="text-xs text-gray-400">ID: ${data.custom_id}</p>
                                 </div>
                             </div>
                         `;
@@ -602,7 +631,7 @@
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
-                            <div class="p-2 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'} flex flex-col items-end">
+                            <div class="p-2.5 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'} flex flex-col items-end shadow">
                                 <div class="w-full">${messageBody}</div>
                                 <div class="flex items-center mt-1">${readTicks}</div>
                             </div>
@@ -632,8 +661,8 @@
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
-                            <span class="text-xs text-yellow-500 mb-1">${msg.senderName}</span>
-                            <div class="p-2 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'}">
+                            <span class="text-xs text-yellow-500 mb-1 px-1">${msg.senderName}</span>
+                            <div class="p-2.5 rounded-lg max-w-xs text-sm ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'} shadow">
                                 ${messageBody}
                             </div>
                         </div>
@@ -651,14 +680,15 @@
             const isAdmin = localStorage.getItem('is_admin') === 'true';
             const reqId = localStorage.getItem('royal_req_id');
             const savedId = localStorage.getItem('custom_id');
+            const myKey = localStorage.getItem('user_key');
 
             if (isAdmin) {
                 activateChatScreen(true, '1', 'https://via.placeholder.com/150');
-            } else if (savedUser && savedId) {
-                db.ref('users/' + localStorage.getItem('user_key')).once('value', (snap) => {
+            } else if (savedUser && savedId && myKey) {
+                db.ref('users/' + myKey).once('value', (snap) => {
                     const data = snap.val();
                     if (!data) {
-                        alert('تم إيقاف حسابك.');
+                        alert('تم إيقاف وحذف حسابك من قبل الأدمن.');
                         localStorage.clear();
                         location.reload();
                     } else {
