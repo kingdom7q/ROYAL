@@ -81,7 +81,7 @@
         <!-- منطقة المحتوى الرئيسية -->
         <div id="app-view-container" class="flex-1 flex flex-col overflow-hidden relative">
             
-            <!-- قائمة المحادثات -->
+            <!-- قائمة المحادثات والمجموعات -->
             <div id="chats-list-view" class="flex-1 p-3 overflow-y-auto">
                 <h3 class="text-xs font-bold text-gray-400 mb-2">الدردشات والمجموعات النشطة</h3>
                 <div id="saved-chats-list" class="flex flex-col space-y-2">
@@ -89,7 +89,7 @@
                 </div>
             </div>
 
-            <!-- نافذة المحادثة النشطة (مغلقة بكامل الارتفاع مع تثبيت شريط الكتابة أسفل الشاشة) -->
+            <!-- نافذة المحادثة النشطة -->
             <div id="active-chat-view" class="hidden absolute inset-0 bg-gray-800 flex flex-col z-10">
                 <div class="p-2.5 bg-gray-750 border-b border-gray-700 flex items-center justify-between shadow shrink-0">
                     <div class="flex items-center space-x-2 space-x-reverse">
@@ -103,17 +103,32 @@
                 <!-- صندوق الرسائل -->
                 <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2.5 flex flex-col text-gray-300"></div>
 
-                <!-- شريط إرسال الرسائل (مثبت أسفل الشاشة تماماً) -->
+                <!-- شريط إرسال الرسائل (مع وضع معاينة التسجيل الصوتي) -->
                 <div id="message-input-area" class="p-2.5 bg-gray-750 border-t border-gray-700 flex items-center space-x-2 space-x-reverse shrink-0">
-                    <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400 transition shrink-0" title="إرسال صورة">
-                        📷
-                        <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
-                    </label>
-                    <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-yellow-400 transition shrink-0" title="تسجيل صوتي">
-                        🎤
-                    </button>
-                    <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2 bg-gray-700 rounded text-white focus:outline-none text-xs">
-                    <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded font-bold text-xs transition shrink-0">إرسال</button>
+                    <!-- الحالة العادية للكتابة -->
+                    <div id="default-input-group" class="flex items-center space-x-2 space-x-reverse w-full">
+                        <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400 transition shrink-0" title="إرسال صورة">
+                            📷
+                            <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
+                        </label>
+                        <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-yellow-400 transition shrink-0" title="تسجيل صوتي">
+                            🎤
+                        </button>
+                        <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2 bg-gray-700 rounded text-white focus:outline-none text-xs">
+                        <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded font-bold text-xs transition shrink-0">إرسال</button>
+                    </div>
+
+                    <!-- حالة معاينة التسجيل الصوتي بعد إيقافه -->
+                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-1.5 rounded">
+                        <div class="flex items-center space-x-2 space-x-reverse flex-1">
+                            <span class="text-xs text-yellow-400 font-bold px-1">🔊 تسجيل صوتي جاهز:</span>
+                            <audio id="preview-audio-player" controls class="h-8 flex-1"></audio>
+                        </div>
+                        <div class="flex items-center space-x-1.5 space-x-reverse mr-2">
+                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded text-xs font-bold transition" title="حذف">❌</button>
+                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded text-xs font-bold transition" title="إرسال">إرسال الفويس ✓</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -194,7 +209,7 @@
                 <p class="text-gray-400 text-xs">لا توجد طلبات.</p>
             </div>
 
-            <h2 class="text-sm mb-2 font-semibold text-gray-200">جميع المستخدمين:</h2>
+            <h2 class="text-sm mb-2 font-semibold text-gray-200">جميع المستخدمين (إدارة وحذف):</h2>
             <div id="all-users-list" class="space-y-2">
                 <p class="text-gray-400 text-xs">جاري التحميل...</p>
             </div>
@@ -217,18 +232,22 @@
         let currentActiveChatUser = null;
         let isGroupChat = false;
         let statusInterval = null;
-        let globalAuthListener = null;
         let groupAvatarBase64 = 'https://via.placeholder.com/150';
-        let editGroupAvatarBase64 = null;
         let selectedAdminGroupId = null;
         let currentAppName = 'ROYAL';
 
         let mediaRecorder;
         let audioChunks = [];
         let isRecording = false;
+        let recordedAudioBase64 = null;
 
+        // ميزة التسجيل الصوتي المتطورة (ضغطتان: بدء ثم إيقاف للمعاينة والإرسال)
         async function toggleVoiceRecording() {
             const btn = document.getElementById('voice-record-btn');
+            const defaultGroup = document.getElementById('default-input-group');
+            const previewGroup = document.getElementById('voice-preview-group');
+            const audioPlayer = document.getElementById('preview-audio-player');
+
             if (!isRecording) {
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -244,7 +263,11 @@
                         const reader = new FileReader();
                         reader.readAsDataURL(audioBlob);
                         reader.onloadend = () => {
-                            saveMessageToDB({ text: reader.result, type: 'audio' });
+                            recordedAudioBase64 = reader.result;
+                            audioPlayer.src = recordedAudioBase64;
+                            // إخفاء حقل الكتابة وإظهار شريط المعاينة المنظم
+                            defaultGroup.classList.add('hidden');
+                            previewGroup.classList.remove('hidden');
                         };
                         stream.getTracks().forEach(track => track.stop());
                     };
@@ -252,6 +275,7 @@
                     mediaRecorder.start();
                     isRecording = true;
                     btn.classList.add('recording-pulse', 'bg-red-600', 'text-white');
+                    btn.title = "جارٍ التسجيل... اضغط مرة أخرى للإيقاف والمعاينة";
                 } catch (err) {
                     alert('لا يمكن الوصول إلى الميكروفون.');
                 }
@@ -259,7 +283,22 @@
                 mediaRecorder.stop();
                 isRecording = false;
                 btn.classList.remove('recording-pulse', 'bg-red-600', 'text-white');
+                btn.title = "تسجيل صوتي";
             }
+        }
+
+        // إلغاء الفويس المسجل
+        function cancelRecordedAudio() {
+            recordedAudioBase64 = null;
+            document.getElementById('voice-preview-group').classList.add('hidden');
+            document.getElementById('default-input-group').classList.remove('hidden');
+        }
+
+        // إرسال الفويس المعروض
+        function sendRecordedAudio() {
+            if (!recordedAudioBase64) return;
+            saveMessageToDB({ text: recordedAudioBase64, type: 'audio' });
+            cancelRecordedAudio();
         }
 
         function updateAppName() {
@@ -547,7 +586,8 @@
                     const gId = child.key;
                     const gData = child.val();
                     if (!document.getElementById('g_item_' + gId)) {
-                        document.getElementById('no-chats-placeholder').style.display = 'none';
+                        const placeholder = document.getElementById('no-chats-placeholder');
+                        if (placeholder) placeholder.style.display = 'none';
                         document.getElementById('saved-chats-list').insertAdjacentHTML('afterbegin', `
                             <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-2.5 bg-yellow-900/40 rounded-lg cursor-pointer flex items-center space-x-2 space-x-reverse border border-yellow-500/30">
                                 <img src="${gData.avatar}" class="w-9 h-9 rounded-full object-cover">
@@ -576,43 +616,77 @@
             db.ref('users').on('value', (snapshot) => {
                 const pendingDiv = document.getElementById('pending-users-list');
                 const allDiv = document.getElementById('all-users-list');
-                pendingDiv.innerHTML = ''; allDiv.innerHTML = '';
+                if (!pendingDiv || !allDiv) return;
+
+                pendingDiv.innerHTML = ''; 
+                allDiv.innerHTML = '';
                 let hasP = false, hasA = false;
 
                 snapshot.forEach((child) => {
-                    const key = child.key, user = child.val();
+                    const key = child.key;
+                    const user = child.val();
                     if (key === 'admin_key') return;
 
-                    if (user.status === 'pending') {
+                    if (user && user.status === 'pending') {
                         hasP = true;
                         pendingDiv.innerHTML += `
                             <div class="bg-gray-700 p-2 rounded flex justify-between items-center text-xs">
                                 <span>${user.username}</span>
                                 <div class="flex space-x-1 space-x-reverse">
-                                    <input type="text" id="id_for_${key}" placeholder="ID" class="p-1 bg-800 rounded text-xs w-16 text-black">
-                                    <button onclick="approveUser('${key}')" class="bg-green-600 px-2 py-1 rounded font-bold">تفعيل</button>
+                                    <input type="text" id="id_for_${key}" placeholder="ID" class="p-1 bg-gray-800 rounded text-xs w-16 text-white border border-gray-600">
+                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-2 py-1 rounded font-bold text-white">تفعيل</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded font-bold text-white">حذف</button>
                                 </div>
                             </div>
                         `;
-                    } else if (user.status === 'active') {
+                    } else if (user && user.status === 'active') {
                         hasA = true;
                         allDiv.innerHTML += `
                             <div class="bg-gray-700 p-2 rounded flex justify-between items-center text-xs">
                                 <span>${user.username} (${user.custom_id})</span>
-                                <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 px-2 py-1 rounded font-bold">مراسلة</button>
+                                <div class="flex space-x-1 space-x-reverse">
+                                    <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded font-bold text-white">مراسلة</button>
+                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-2 py-1 rounded font-bold text-white" title="حذف المحادثة">حذف المحادثة</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded font-bold text-white">حذف الحساب</button>
+                                </div>
                             </div>
                         `;
                     }
                 });
-                if (!hasP) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات.</p>';
-                if (!hasA) allDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات.</p>';
+
+                if (!hasP) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة.</p>';
+                if (!hasA) allDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات مفعلة.</p>';
             });
         }
 
         function approveUser(key) {
-            const idVal = document.getElementById('id_for_' + key).value.trim();
+            const inputEl = document.getElementById('id_for_' + key);
+            if (!inputEl) return;
+            const idVal = inputEl.value.trim();
             if (idVal.length < 4) return alert('الـ ID يجب ألا يقل عن 4 خانات.');
             db.ref('users/' + key).update({ custom_id: idVal, status: 'active' });
+        }
+
+        function deleteUser(key) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟')) {
+                db.ref('users/' + key).remove();
+                db.ref('chats_list').once('value', (snap) => {
+                    snap.forEach((userNode) => {
+                        db.ref('chats_list/' + userNode.key + '/' + key).remove();
+                    });
+                }).catch(() => {});
+            }
+        }
+
+        function adminDeleteUserChat(userKey) {
+            if (confirm('هل أنت متأكد من حذف هذه المحادثة؟')) {
+                const myKey = localStorage.getItem('user_key');
+                db.ref('chats_list/' + myKey + '/' + userKey).remove();
+                const chatId = [myKey, userKey].sort().join('_');
+                db.ref('messages/' + chatId).remove();
+                alert('تم حذف المحادثة.');
+                location.reload();
+            }
         }
 
         function openAddContactModal() { document.getElementById('add-contact-modal').classList.remove('hidden'); }
@@ -641,6 +715,7 @@
             currentActiveChatUser = uKey;
             isGroupChat = false;
             document.getElementById('active-chat-view').classList.remove('hidden');
+            closeAdminDashboard();
             document.getElementById('chat-header-info').innerHTML = `<img src="${uAvatar}" class="w-8 h-8 rounded-full object-cover"><span class="font-bold text-xs text-yellow-400">${uName}</span>`;
             
             const myKey = localStorage.getItem('user_key');
@@ -654,7 +729,12 @@
 
             db.ref('chats_list/' + myKey).on('value', (snapshot) => {
                 const listDiv = document.getElementById('saved-chats-list');
-                if (!snapshot.exists()) return;
+                if (!listDiv) return;
+
+                if (!snapshot.exists()) {
+                    document.getElementById('no-chats-placeholder').style.display = 'block';
+                    return;
+                }
                 document.getElementById('no-chats-placeholder').style.display = 'none';
 
                 let chats = [];
@@ -666,7 +746,7 @@
                 chats.forEach(chat => {
                     listDiv.insertAdjacentHTML('beforeend', `
                         <div id="chat_item_${chat.key}" onclick="openChatWithUser('${chat.key}', '${chat.data.username}', '${chat.data.custom_id}', '${chat.data.avatar}')" class="p-2.5 bg-gray-700/50 rounded-lg cursor-pointer flex items-center space-x-2 space-x-reverse border border-gray-700">
-                            <img src="${chat.data.avatar}" class="w-9 h-9 rounded-full object-cover">
+                            <img src="${chat.data.avatar || 'https://via.placeholder.com/30'}" class="w-9 h-9 rounded-full object-cover">
                             <div class="flex-1 truncate"><p class="font-bold text-xs text-white">${chat.data.username}</p></div>
                         </div>
                     `);
@@ -716,6 +796,7 @@
             db.ref('messages/' + chatId).on('value', (snap) => {
                 if (isGroupChat) return;
                 const container = document.getElementById('messages-container');
+                if (!container) return;
                 container.innerHTML = '';
                 if (!snap.exists()) return;
 
@@ -738,6 +819,7 @@
             db.ref('group_messages/' + gId).on('value', (snap) => {
                 if (!isGroupChat) return;
                 const container = document.getElementById('messages-container');
+                if (!container) return;
                 container.innerHTML = '';
                 if (!snap.exists()) return;
 
