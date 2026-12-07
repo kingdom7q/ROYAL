@@ -240,7 +240,6 @@
         let selectedAdminGroupId = null;
         let currentAppName = 'ROYAL';
 
-        // متغيرات تسجيل الصوت
         let mediaRecorder;
         let audioChunks = [];
         let isRecording = false;
@@ -251,7 +250,6 @@
             }
         }
 
-        // دالة بدء وإيقاف التسجيل الصوتي
         async function toggleVoiceRecording() {
             const btn = document.getElementById('voice-record-btn');
             if (!isRecording) {
@@ -272,7 +270,6 @@
                             const base64Audio = reader.result;
                             saveMessageToDB({ text: base64Audio, type: 'audio' });
                         };
-                        // إيقاف الميكروفون
                         stream.getTracks().forEach(track => track.stop());
                     };
 
@@ -1266,7 +1263,7 @@
         window.onload = function() {
             try {
                 const savedUser = localStorage.getItem('chat_username');
-                const isAdmin = localStorage.getItem('is_admin'] === 'true';
+                const isAdmin = localStorage.getItem('is_admin') === 'true';
                 const reqId = localStorage.getItem('royal_req_id');
                 const savedId = localStorage.getItem('custom_id');
                 const myKey = localStorage.getItem('user_key');
