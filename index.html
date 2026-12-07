@@ -16,6 +16,12 @@
             100% { transform: translateY(0); opacity: 1; }
         }
         .animate-slide-down { animation: slideDown 0.3s ease-out forwards; }
+        @keyframes pulseRed {
+            0% { background-color: rgba(239, 68, 68, 1); }
+            50% { background-color: rgba(185, 28, 28, 0.5); }
+            100% { background-color: rgba(239, 68, 68, 1); }
+        }
+        .recording-pulse { animation: pulseRed 1.5s infinite; }
     </style>
 </head>
 <body class="bg-gray-900 text-white h-screen flex flex-col justify-center items-center overflow-hidden">
@@ -109,6 +115,9 @@
                         📷
                         <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
                     </label>
+                    <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-yellow-400 transition" title="تسجيل صوتي">
+                        🎤
+                    </button>
                     <input type="text" id="message-input" placeholder="اكتب رسالة..." class="flex-1 p-2.5 bg-gray-700 rounded text-white focus:outline-none text-sm">
                     <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded font-bold text-sm transition">إرسال</button>
                 </div>
@@ -231,9 +240,54 @@
         let selectedAdminGroupId = null;
         let currentAppName = 'ROYAL';
 
+        // متغيرات تسجيل الصوت
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
         function requestNotificationPermission() {
             if ("Notification" in window && Notification.permission !== "granted") {
                 Notification.requestPermission();
+            }
+        }
+
+        // دالة بدء وإيقاف التسجيل الصوتي
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('voice-record-btn');
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.readAsDataURL(audioBlob);
+                        reader.onloadend = () => {
+                            const base64Audio = reader.result;
+                            saveMessageToDB({ text: base64Audio, type: 'audio' });
+                        };
+                        // إيقاف الميكروفون
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.classList.add('recording-pulse', 'bg-red-600', 'text-white');
+                    btn.title = "جارٍ التسجيل... اضغط للإيقاف والإرسال";
+                } catch (err) {
+                    alert('لا يمكن الوصول إلى الميكروفون. تأكد من منح الصلاحية.');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.classList.remove('recording-pulse', 'bg-red-600', 'text-white');
+                btn.title = "تسجيل صوتي";
             }
         }
 
@@ -488,7 +542,10 @@
                                 const senderData = uSnap.val();
                                 const senderName = (senderData && senderData.username) ? senderData.username : (chatSnap.val() ? chatSnap.val().username : 'مستخدم');
                                 const senderAvatar = (senderData && senderData.avatar) ? senderData.avatar : (chatSnap.val() ? chatSnap.val().avatar : 'https://via.placeholder.com/128');
-                                const msgText = msg.type === 'image' ? 'أرسل صورة 📷' : msg.content;
+                                
+                                let msgText = msg.content;
+                                if (msg.type === 'image') msgText = 'أرسل صورة 📷';
+                                if (msg.type === 'audio') msgText = 'أرسل تسجيل صوتي 🎤';
                                 
                                 showTopNotification(senderName, msgText);
 
@@ -777,7 +834,6 @@
         }
 
         function loadAdminData() {
-            // الاستماع المباشر والمستقر لجدول المستخدمين لتحديث الطلبات المعلقة فوراً
             db.ref('users').on('value', (snapshot) => {
                 const pendingDiv = document.getElementById('pending-users-list');
                 const allUsersDiv = document.getElementById('all-users-list');
@@ -1116,7 +1172,14 @@
                     const msg = child.val();
                     const isMe = msg.sender === myKey;
                     
-                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">` : `<span>${msg.content}</span>`;
+                    let messageBody = '';
+                    if (msg.type === 'image') {
+                        messageBody = `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">`;
+                    } else if (msg.type === 'audio') {
+                        messageBody = `<audio controls class="w-64 h-10"><source src="${msg.content}" type="audio/webm">متصفحك لا يدعم تشغيل الصوت</audio>`;
+                    } else {
+                        messageBody = `<span>${msg.content}</span>`;
+                    }
                     
                     let tickIcon = '';
                     if (isMe) {
@@ -1158,7 +1221,14 @@
                     const msg = child.val();
                     const isMe = msg.sender === myKey;
                     
-                    let messageBody = msg.type === 'image' ? `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">` : `<span>${msg.content}</span>`;
+                    let messageBody = '';
+                    if (msg.type === 'image') {
+                        messageBody = `<img src="${msg.content}" class="w-48 h-48 object-cover rounded-lg cursor-pointer hover:opacity-90 transition" onclick="openImageModal('${msg.content}')">`;
+                    } else if (msg.type === 'audio') {
+                        messageBody = `<audio controls class="w-64 h-10"><source src="${msg.content}" type="audio/webm">متصفحك لا يدعم تشغيل الصوت</audio>`;
+                    } else {
+                        messageBody = `<span>${msg.content}</span>`;
+                    }
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
@@ -1196,7 +1266,7 @@
         window.onload = function() {
             try {
                 const savedUser = localStorage.getItem('chat_username');
-                const isAdmin = localStorage.getItem('is_admin') === 'true';
+                const isAdmin = localStorage.getItem('is_admin'] === 'true';
                 const reqId = localStorage.getItem('royal_req_id');
                 const savedId = localStorage.getItem('custom_id');
                 const myKey = localStorage.getItem('user_key');
