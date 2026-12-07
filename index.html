@@ -103,9 +103,8 @@
                 <!-- صندوق الرسائل -->
                 <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2.5 flex flex-col text-gray-300"></div>
 
-                <!-- شريط إرسال الرسائل (مع وضع معاينة التسجيل الصوتي) -->
+                <!-- شريط إرسال الرسائل -->
                 <div id="message-input-area" class="p-2.5 bg-gray-750 border-t border-gray-700 flex items-center space-x-2 space-x-reverse shrink-0">
-                    <!-- الحالة العادية للكتابة -->
                     <div id="default-input-group" class="flex items-center space-x-2 space-x-reverse w-full">
                         <label class="bg-gray-700 hover:bg-gray-600 p-2 rounded cursor-pointer text-yellow-400 transition shrink-0" title="إرسال صورة">
                             📷
@@ -118,15 +117,15 @@
                         <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded font-bold text-xs transition shrink-0">إرسال</button>
                     </div>
 
-                    <!-- حالة معاينة التسجيل الصوتي بعد إيقافه -->
-                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-1.5 rounded">
+                    <!-- شريط معاينة الصوت -->
+                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-2 rounded">
                         <div class="flex items-center space-x-2 space-x-reverse flex-1">
-                            <span class="text-xs text-yellow-400 font-bold px-1">🔊 تسجيل صوتي جاهز:</span>
-                            <audio id="preview-audio-player" controls class="h-8 flex-1"></audio>
+                            <button onclick="playPreviewAudio()" id="preview-play-btn" class="bg-yellow-500 text-black px-3 py-1.5 rounded font-bold text-xs">▶ تشغيل</button>
+                            <span id="preview-status-text" class="text-xs text-yellow-300">تسجيل صوتي جاهز</span>
                         </div>
-                        <div class="flex items-center space-x-1.5 space-x-reverse mr-2">
-                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded text-xs font-bold transition" title="حذف">❌</button>
-                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded text-xs font-bold transition" title="إرسال">إرسال الفويس ✓</button>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">إلغاء ❌</button>
+                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded text-xs font-bold transition">إرسال ✓</button>
                         </div>
                     </div>
                 </div>
@@ -162,51 +161,9 @@
                 </div>
             </div>
 
-            <div class="bg-gray-750 p-3 rounded-lg mb-4 border border-yellow-500/30">
-                <h2 class="text-sm mb-2 font-semibold text-yellow-400">تغيير شعار التطبيق</h2>
-                <div class="flex items-center space-x-2 space-x-reverse">
-                    <label class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded font-bold text-[10px] cursor-pointer transition">
-                        اختر صورة الشعار
-                        <input type="file" id="app-logo-file" accept="image/*" class="hidden">
-                    </label>
-                    <span id="app-logo-status" class="text-[10px] text-gray-400">مباشر لكل الهواتف</span>
-                </div>
-            </div>
-
-            <div class="bg-gray-750 p-3 rounded-lg mb-4 border border-yellow-500/30">
-                <h2 class="text-sm mb-2 font-semibold text-yellow-400">إنشاء مجموعة جديدة</h2>
-                <div class="space-y-2">
-                    <input type="text" id="group-name-input" placeholder="اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-xs">
-                    <div class="flex items-center space-x-2 space-x-reverse">
-                        <label class="bg-gray-700 hover:bg-gray-600 px-2.5 py-1.5 rounded text-[10px] cursor-pointer text-yellow-400">
-                            صورة المجموعة
-                            <input type="file" id="group-avatar-file" accept="image/*" class="hidden">
-                        </label>
-                        <span id="group-avatar-name" class="text-[10px] text-gray-400">بدون صورة</span>
-                    </div>
-                    <input type="text" id="group-members-input" placeholder="IDs الأعضاء مفصولة بفواصل (مثل: A001,A002)" class="w-full p-2 bg-gray-700 rounded text-white text-xs">
-                    <button onclick="createGroup()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded font-bold text-xs transition">إنشاء المجموعة</button>
-                </div>
-            </div>
-
-            <div class="bg-gray-750 p-3 rounded-lg mb-4 border border-blue-500/30">
-                <h2 class="text-sm mb-2 font-semibold text-blue-400">إدارة وتعديل المجموعات</h2>
-                <div class="space-y-2">
-                    <select id="admin-groups-select" onchange="onAdminGroupSelect()" class="w-full p-2 bg-gray-700 rounded text-white text-xs">
-                        <option value="">اختر المجموعة...</option>
-                    </select>
-                    <input type="text" id="edit-group-name-input" placeholder="تعديل اسم المجموعة" class="w-full p-2 bg-gray-700 rounded text-white text-xs">
-                    <input type="text" id="add-more-members-input" placeholder="إضافة ID إضافي" class="w-full p-2 bg-gray-700 rounded text-white text-xs">
-                    <div class="flex space-x-2 space-x-reverse">
-                        <button onclick="updateGroupInfo()" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black p-2 rounded font-bold text-xs transition">حفظ التعديل</button>
-                        <button onclick="deleteCurrentGroup()" class="bg-red-600 hover:bg-red-700 text-white px-3 p-2 rounded font-bold text-xs transition">حذف</button>
-                    </div>
-                </div>
-            </div>
-
             <h2 class="text-sm mb-2 font-semibold text-gray-200">الطلبات المعلقة:</h2>
             <div id="pending-users-list" class="space-y-2 mb-4">
-                <p class="text-gray-400 text-xs">لا توجد طلبات.</p>
+                <p class="text-gray-400 text-xs">جاري التحميل...</p>
             </div>
 
             <h2 class="text-sm mb-2 font-semibold text-gray-200">جميع المستخدمين (إدارة وحذف):</h2>
@@ -232,50 +189,38 @@
         let currentActiveChatUser = null;
         let isGroupChat = false;
         let statusInterval = null;
-        let groupAvatarBase64 = 'https://via.placeholder.com/150';
-        let selectedAdminGroupId = null;
-        let currentAppName = 'ROYAL';
-
         let mediaRecorder;
         let audioChunks = [];
         let isRecording = false;
         let recordedAudioBase64 = null;
+        let previewAudioObj = null;
 
-        // ميزة التسجيل الصوتي المتطورة (ضغطتان: بدء ثم إيقاف للمعاينة والإرسال)
         async function toggleVoiceRecording() {
             const btn = document.getElementById('voice-record-btn');
             const defaultGroup = document.getElementById('default-input-group');
             const previewGroup = document.getElementById('voice-preview-group');
-            const audioPlayer = document.getElementById('preview-audio-player');
 
             if (!isRecording) {
                 try {
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                     mediaRecorder = new MediaRecorder(stream);
                     audioChunks = [];
-
-                    mediaRecorder.ondataavailable = event => {
-                        audioChunks.push(event.data);
-                    };
-
+                    mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
                     mediaRecorder.onstop = () => {
                         const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
                         const reader = new FileReader();
                         reader.readAsDataURL(audioBlob);
                         reader.onloadend = () => {
                             recordedAudioBase64 = reader.result;
-                            audioPlayer.src = recordedAudioBase64;
-                            // إخفاء حقل الكتابة وإظهار شريط المعاينة المنظم
+                            previewAudioObj = new Audio(recordedAudioBase64);
                             defaultGroup.classList.add('hidden');
                             previewGroup.classList.remove('hidden');
                         };
                         stream.getTracks().forEach(track => track.stop());
                     };
-
                     mediaRecorder.start();
                     isRecording = true;
                     btn.classList.add('recording-pulse', 'bg-red-600', 'text-white');
-                    btn.title = "جارٍ التسجيل... اضغط مرة أخرى للإيقاف والمعاينة";
                 } catch (err) {
                     alert('لا يمكن الوصول إلى الميكروفون.');
                 }
@@ -283,20 +228,33 @@
                 mediaRecorder.stop();
                 isRecording = false;
                 btn.classList.remove('recording-pulse', 'bg-red-600', 'text-white');
-                btn.title = "تسجيل صوتي";
             }
         }
 
-        // إلغاء الفويس المسجل
+        function playPreviewAudio() {
+            if (previewAudioObj) {
+                const playBtn = document.getElementById('preview-play-btn');
+                if (previewAudioObj.paused) {
+                    previewAudioObj.play();
+                    playBtn.innerText = '⏸ إيقاف';
+                    previewAudioObj.onended = () => { playBtn.innerText = '▶ تشغيل'; };
+                } else {
+                    previewAudioObj.pause();
+                    playBtn.innerText = '▶ تشغيل';
+                }
+            }
+        }
+
         function cancelRecordedAudio() {
+            if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
             recordedAudioBase64 = null;
             document.getElementById('voice-preview-group').classList.add('hidden');
             document.getElementById('default-input-group').classList.remove('hidden');
         }
 
-        // إرسال الفويس المعروض
         function sendRecordedAudio() {
             if (!recordedAudioBase64) return;
+            if (previewAudioObj) { previewAudioObj.pause(); previewAudioObj = null; }
             saveMessageToDB({ text: recordedAudioBase64, type: 'audio' });
             cancelRecordedAudio();
         }
@@ -305,55 +263,16 @@
             const newName = document.getElementById('new-app-name-input').value.trim();
             if (!newName) return;
             db.ref('app_settings/name').set(newName);
-            document.getElementById('new-app-name-input').value = '';
             alert('تم التحديث!');
         }
 
         db.ref('app_settings/name').on('value', (snap) => {
-            currentAppName = snap.val() || 'ROYAL';
-            document.getElementById('page-title').innerText = currentAppName;
-            document.getElementById('app-title-register').innerText = currentAppName;
-            document.getElementById('app-title-pending').innerText = currentAppName;
-            document.getElementById('app-title-header').innerText = currentAppName;
-            const adminTitle = document.getElementById('admin-panel-title');
-            if (adminTitle) adminTitle.innerText = `لوحة تحكم ${currentAppName} — (العرّاب)`;
+            const name = snap.val() || 'ROYAL';
+            document.getElementById('page-title').innerText = name;
+            document.getElementById('app-title-register').innerText = name;
+            document.getElementById('app-title-pending').innerText = name;
+            document.getElementById('app-title-header').innerText = name;
         });
-
-        const logoInput = document.getElementById('app-logo-file');
-        if (logoInput) {
-            logoInput.addEventListener('change', function(e) {
-                if (e.target.files && e.target.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(evt) {
-                        db.ref('app_settings/logo').set(evt.target.result);
-                        document.getElementById('app-logo-status').innerText = 'تم التحديث بنجاح';
-                    };
-                    reader.readAsDataURL(e.target.files[0]);
-                }
-            });
-        }
-
-        db.ref('app_settings/logo').on('value', (snap) => {
-            const logoUrl = snap.val() || 'https://via.placeholder.com/60';
-            const regLogo = document.getElementById('app-logo-register');
-            const headerLogo = document.getElementById('app-logo-header');
-            if (regLogo) regLogo.src = logoUrl;
-            if (headerLogo) headerLogo.src = logoUrl;
-        });
-
-        const gAvatarInput = document.getElementById('group-avatar-file');
-        if (gAvatarInput) {
-            gAvatarInput.addEventListener('change', function(e) {
-                if (e.target.files && e.target.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(evt) {
-                        groupAvatarBase64 = evt.target.result;
-                        document.getElementById('group-avatar-name').innerText = 'تم الاختيار';
-                    };
-                    reader.readAsDataURL(e.target.files[0]);
-                }
-            });
-        }
 
         function checkUsername() {
             const usernameInput = document.getElementById('username-input').value.trim();
@@ -377,7 +296,6 @@
             localStorage.setItem('royal_req_id', requestId);
             localStorage.setItem('chat_username', usernameInput);
             localStorage.setItem('is_admin', 'false');
-
             showPendingAndListen(requestId);
         }
 
@@ -435,8 +353,7 @@
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('chat-screen').classList.remove('hidden');
 
-            const username = localStorage.getItem('chat_username');
-            document.getElementById('my-name-display').innerText = username;
+            document.getElementById('my-name-display').innerText = localStorage.getItem('chat_username');
             document.getElementById('my-id-display').innerText = 'ID: ' + customId;
             
             const myKey = localStorage.getItem('user_key');
@@ -446,14 +363,6 @@
                         document.getElementById('my-avatar-preview').src = snap.val().avatar;
                     }
                 }).catch(() => {});
-
-                const userRef = db.ref('users/' + myKey);
-                userRef.update({ online: true, lastSeen: Date.now() });
-                
-                if (statusInterval) clearInterval(statusInterval);
-                statusInterval = setInterval(() => {
-                    userRef.update({ online: true, lastSeen: Date.now() });
-                }, 10000);
             }
 
             if (isAdmin) {
@@ -464,154 +373,9 @@
             }
 
             loadSavedChats();
-            loadMyGroups();
-            startGlobalAccountWatch();
         }
 
-        function startGlobalAccountWatch() {
-            const myKey = localStorage.getItem('user_key');
-            if (!myKey || myKey === 'admin_key') return;
-
-            db.ref('users/' + myKey).on('value', (snapshot) => {
-                if (!snapshot.exists()) {
-                    localStorage.clear();
-                    location.reload();
-                }
-            });
-        }
-
-        function updateProfileAvatar(input) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('my-avatar-preview').src = e.target.result;
-                    const myKey = localStorage.getItem('user_key');
-                    if (myKey) db.ref('users/' + myKey).update({ avatar: e.target.result });
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        function createGroup() {
-            const gName = document.getElementById('group-name-input').value.trim();
-            const gMembers = document.getElementById('group-members-input').value.trim();
-            if (!gName || !gMembers) return alert('أدخل الاسم والأعضاء.');
-
-            const targetIds = gMembers.split(',').map(id => id.trim());
-            db.ref('users').once('value', (snapshot) => {
-                let memberKeys = ['admin_key'];
-                snapshot.forEach((child) => {
-                    if (targetIds.includes(child.val().custom_id)) memberKeys.push(child.key);
-                });
-
-                const groupId = 'group_' + Date.now();
-                db.ref('groups/' + groupId).set({
-                    name: gName, avatar: groupAvatarBase64, members: memberKeys
-                });
-
-                memberKeys.forEach(mKey => {
-                    db.ref('group_chats/' + mKey + '/' + groupId).set({
-                        name: gName, avatar: groupAvatarBase64, type: 'group'
-                    });
-                });
-
-                document.getElementById('group-name-input').value = '';
-                document.getElementById('group-members-input').value = '';
-                alert('تم إنشاء المجموعة!');
-            });
-        }
-
-        function onAdminGroupSelect() {
-            selectedAdminGroupId = document.getElementById('admin-groups-select').value;
-            if (!selectedAdminGroupId) return;
-            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
-                if (snap.exists()) {
-                    document.getElementById('edit-group-name-input').value = snap.val().name || '';
-                }
-            });
-        }
-
-        function updateGroupInfo() {
-            if (!selectedAdminGroupId) return alert('اختر مجموعة أولاً.');
-            const newName = document.getElementById('edit-group-name-input').value.trim();
-            const newId = document.getElementById('add-more-members-input').value.trim();
-
-            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
-                if (!snap.exists()) return;
-                let data = snap.val();
-                let members = data.members || ['admin_key'];
-
-                if (newId) {
-                    db.ref('users').once('value', (uSnap) => {
-                        uSnap.forEach((child) => {
-                            if (child.val().custom_id === newId) members.push(child.key);
-                        });
-                        saveGroupData(selectedAdminGroupId, newName || data.name, data.avatar, members);
-                    });
-                } else {
-                    saveGroupData(selectedAdminGroupId, newName || data.name, data.avatar, members);
-                }
-            });
-        }
-
-        function saveGroupData(gId, name, avatar, members) {
-            db.ref('groups/' + gId).update({ name, avatar, members });
-            members.forEach(mKey => {
-                db.ref('group_chats/' + mKey + '/' + gId).set({ name, avatar, type: 'group' });
-            });
-            alert('تم التحديث!');
-        }
-
-        function deleteCurrentGroup() {
-            if (!selectedAdminGroupId || !confirm('حذف المجموعة؟')) return;
-            db.ref('groups/' + selectedAdminGroupId).remove();
-            db.ref('group_messages/' + selectedAdminGroupId).remove();
-            location.reload();
-        }
-
-        function loadMyGroups() {
-            const myKey = localStorage.getItem('user_key');
-            if (!myKey) return;
-
-            db.ref('group_chats/' + myKey).on('value', (snapshot) => {
-                const adminSelect = document.getElementById('admin-groups-select');
-                if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
-                    adminSelect.innerHTML = '<option value="">اختر المجموعة...</option>';
-                    snapshot.forEach((child) => {
-                        adminSelect.innerHTML += `<option value="${child.key}">${child.val().name}</option>`;
-                    });
-                }
-
-                snapshot.forEach((child) => {
-                    const gId = child.key;
-                    const gData = child.val();
-                    if (!document.getElementById('g_item_' + gId)) {
-                        const placeholder = document.getElementById('no-chats-placeholder');
-                        if (placeholder) placeholder.style.display = 'none';
-                        document.getElementById('saved-chats-list').insertAdjacentHTML('afterbegin', `
-                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-2.5 bg-yellow-900/40 rounded-lg cursor-pointer flex items-center space-x-2 space-x-reverse border border-yellow-500/30">
-                                <img src="${gData.avatar}" class="w-9 h-9 rounded-full object-cover">
-                                <div class="flex-1 truncate"><p class="font-bold text-xs text-yellow-400">${gData.name}</p></div>
-                            </div>
-                        `);
-                    }
-                });
-            });
-        }
-
-        function openGroupChat(gId, name, avatar) {
-            currentActiveChatUser = gId;
-            isGroupChat = true;
-            document.getElementById('active-chat-view').classList.remove('hidden');
-            document.getElementById('chat-header-info').innerHTML = `<img src="${avatar}" class="w-8 h-8 rounded-full object-cover"><span class="font-bold text-xs text-yellow-400">${name}</span>`;
-            loadGroupMessages(gId);
-        }
-
-        function closeActiveChat() {
-            currentActiveChatUser = null;
-            document.getElementById('active-chat-view').classList.add('hidden');
-        }
-
+        // دالة جلب وعرض المستخدمين في لوحة التحكم بشكل مباشر وصحيح 100%
         function loadAdminData() {
             db.ref('users').on('value', (snapshot) => {
                 const pendingDiv = document.getElementById('pending-users-list');
@@ -631,7 +395,7 @@
                         hasP = true;
                         pendingDiv.innerHTML += `
                             <div class="bg-gray-700 p-2 rounded flex justify-between items-center text-xs">
-                                <span>${user.username}</span>
+                                <span>${user.username || 'مستخدم'}</span>
                                 <div class="flex space-x-1 space-x-reverse">
                                     <input type="text" id="id_for_${key}" placeholder="ID" class="p-1 bg-gray-800 rounded text-xs w-16 text-white border border-gray-600">
                                     <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-2 py-1 rounded font-bold text-white">تفعيل</button>
@@ -643,10 +407,9 @@
                         hasA = true;
                         allDiv.innerHTML += `
                             <div class="bg-gray-700 p-2 rounded flex justify-between items-center text-xs">
-                                <span>${user.username} (${user.custom_id})</span>
+                                <span>${user.username || 'مستخدم'} (${user.custom_id || 'بدون ID'})</span>
                                 <div class="flex space-x-1 space-x-reverse">
                                     <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded font-bold text-white">مراسلة</button>
-                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-2 py-1 rounded font-bold text-white" title="حذف المحادثة">حذف المحادثة</button>
                                     <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded font-bold text-white">حذف الحساب</button>
                                 </div>
                             </div>
@@ -670,22 +433,6 @@
         function deleteUser(key) {
             if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً؟')) {
                 db.ref('users/' + key).remove();
-                db.ref('chats_list').once('value', (snap) => {
-                    snap.forEach((userNode) => {
-                        db.ref('chats_list/' + userNode.key + '/' + key).remove();
-                    });
-                }).catch(() => {});
-            }
-        }
-
-        function adminDeleteUserChat(userKey) {
-            if (confirm('هل أنت متأكد من حذف هذه المحادثة؟')) {
-                const myKey = localStorage.getItem('user_key');
-                db.ref('chats_list/' + myKey + '/' + userKey).remove();
-                const chatId = [myKey, userKey].sort().join('_');
-                db.ref('messages/' + chatId).remove();
-                alert('تم حذف المحادثة.');
-                location.reload();
             }
         }
 
@@ -716,7 +463,7 @@
             isGroupChat = false;
             document.getElementById('active-chat-view').classList.remove('hidden');
             closeAdminDashboard();
-            document.getElementById('chat-header-info').innerHTML = `<img src="${uAvatar}" class="w-8 h-8 rounded-full object-cover"><span class="font-bold text-xs text-yellow-400">${uName}</span>`;
+            document.getElementById('chat-header-info').innerHTML = `<img src="${uAvatar || 'https://via.placeholder.com/30'}" class="w-8 h-8 rounded-full object-cover"><span class="font-bold text-xs text-yellow-400">${uName}</span>`;
             
             const myKey = localStorage.getItem('user_key');
             if (myKey) db.ref('chats_list/' + myKey + '/' + uKey).update({ username: uName, custom_id: uId, avatar: uAvatar, lastMessageTime: Date.now() });
@@ -774,19 +521,13 @@
             const myKey = localStorage.getItem('user_key');
             const msgId = 'msg_' + Date.now();
             const now = Date.now();
-
-            if (isGroupChat) {
-                db.ref('group_messages/' + currentActiveChatUser + '/' + msgId).set({
-                    sender: myKey, senderName: localStorage.getItem('chat_username'), content: msgData.text, type: msgData.type, timestamp: now
-                });
-            } else {
-                const chatId = [myKey, currentActiveChatUser].sort().join('_');
-                db.ref('messages/' + chatId + '/' + msgId).set({
-                    sender: myKey, content: msgData.text, type: msgData.type, timestamp: now, read: false
-                });
-                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: now });
-                db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: now });
-            }
+            const chatId = [myKey, currentActiveChatUser].sort().join('_');
+            
+            db.ref('messages/' + chatId + '/' + msgId).set({
+                sender: myKey, content: msgData.text, type: msgData.type, timestamp: now, read: false
+            });
+            db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({ lastMessageTime: now });
+            db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({ lastMessageTime: now });
         }
 
         function loadMessages(uKey) {
@@ -794,7 +535,6 @@
             const chatId = [myKey, uKey].sort().join('_');
 
             db.ref('messages/' + chatId).on('value', (snap) => {
-                if (isGroupChat) return;
                 const container = document.getElementById('messages-container');
                 if (!container) return;
                 container.innerHTML = '';
@@ -807,31 +547,6 @@
                     
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
-                            <div class="p-2 rounded max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'}">${content}</div>
-                        </div>
-                    `;
-                });
-                container.scrollTop = container.scrollHeight;
-            });
-        }
-
-        function loadGroupMessages(gId) {
-            db.ref('group_messages/' + gId).on('value', (snap) => {
-                if (!isGroupChat) return;
-                const container = document.getElementById('messages-container');
-                if (!container) return;
-                container.innerHTML = '';
-                if (!snap.exists()) return;
-
-                const myKey = localStorage.getItem('user_key');
-                snap.forEach(child => {
-                    const m = child.val();
-                    const isMe = m.sender === myKey;
-                    let content = m.type === 'image' ? `<img src="${m.content}" class="w-36 h-36 object-cover rounded">` : (m.type === 'audio' ? `<audio controls class="w-48 h-8"><source src="${m.content}"></audio>` : `<span>${m.content}</span>`);
-
-                    container.innerHTML += `
-                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col">
-                            <span class="text-[10px] text-yellow-500">${m.senderName}</span>
                             <div class="p-2 rounded max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold' : 'bg-gray-700 text-white'}">${content}</div>
                         </div>
                     `;
