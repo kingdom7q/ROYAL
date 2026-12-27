@@ -4,21 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">سؤال</title>
-    <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22short_name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <style>
         :root {
-            --royal-bg-main: #111827;
-            --royal-bg-card: #1f2937;
-            --royal-gold: #FFD700;
-            --royal-border: #374151;
+            --royal-bg-main: #0b1120;
+            --royal-bg-card: #162033;
+            --royal-gold: #facc15;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--royal-bg-main);
+            color: #ffffff;
             margin: 0;
             overflow: hidden;
             -webkit-tap-highlight-color: transparent;
@@ -26,7 +25,7 @@
 
         @keyframes pulseRedAdvanced {
             0% { background-color: rgba(239, 68, 68, 1); transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            50% { background-color: rgba(185, 28, 28, 0.7); transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            50% { background-color: rgba(185, 28, 28, 0.75); transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
             100% { background-color: rgba(239, 68, 68, 1); transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
 
@@ -40,137 +39,200 @@
             box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.5);
         }
 
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #111827; }
-        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+        .jawab-nav-active {
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.16), rgba(250, 204, 21, 0.03));
+            color: #facc15;
+        }
 
-        .royal-transition { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #0b1120; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+        .royal-transition { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
 </head>
-<body class="bg-gray-900 text-white h-[100dvh] flex flex-col justify-between overflow-hidden">
+<body class="h-[100dvh] flex flex-col justify-between overflow-hidden bg-slate-950 text-white">
 
-    <!-- شاشة تسجيل الدخول وطلب تفعيل الحساب -->
-    <div id="register-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl text-center border border-gray-700 my-auto royal-transition">
-        <div class="flex justify-center mb-4">
-            <img id="app-logo-register" src="" alt="شعار التطبيق" class="w-20 h-20 rounded-full object-cover border-2 border-yellow-500 shadow-xl bg-gray-700">
+    <!-- شاشة تسجيل الدخول -->
+    <div id="register-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-slate-900 rounded-3xl shadow-2xl text-center border border-slate-800 my-auto royal-transition">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-yellow-500/15 border border-yellow-400/40 flex items-center justify-center text-2xl font-black text-yellow-400">
+            جـ
         </div>
-        <h1 id="app-title-register" class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">سؤال</h1>
-        <p class="text-gray-400 text-xs mb-4">نظام المحادثة والمسابقات الخاص والمشفر</p>
-        <div id="session-notice-banner" class="hidden mb-4 p-2.5 rounded-xl bg-red-900/40 border border-red-500/50 text-red-200 text-xs font-semibold"></div>
-        <div class="space-y-4">
-            <input type="text" id="username-input" placeholder="أدخل اسمك..." class="w-full p-3.5 bg-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 royal-transition shadow-inner">
-            <button onclick="checkUsername()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3.5 rounded-xl font-bold transition shadow-lg text-xs royal-transition">قدم طلب تفعيل الحساب</button>
+        <h1 class="text-2xl font-black mb-1 text-yellow-400">سؤال</h1>
+        <p class="text-slate-400 text-xs mb-4">ساحة التحديات والمراسلة السريعة</p>
+        <div id="session-notice-banner" class="hidden mb-4 p-2.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs font-semibold"></div>
+        <div class="space-y-3.5">
+            <input type="text" id="username-input" placeholder="أدخل اسمك..." class="w-full p-3.5 bg-slate-800 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 text-xs border border-slate-700">
+            <button onclick="checkUsername()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 p-3.5 rounded-2xl font-black transition shadow-lg text-xs">ابدأ الآن</button>
         </div>
     </div>
 
     <!-- شاشة الانتظار -->
-    <div id="pending-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl text-center border border-gray-700 my-auto royal-transition">
-        <h1 id="app-title-pending" class="text-2xl font-bold mb-2 text-yellow-500">سؤال</h1>
+    <div id="pending-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-slate-900 rounded-3xl shadow-2xl text-center border border-slate-800 my-auto royal-transition">
+        <h1 class="text-2xl font-black mb-2 text-yellow-400">سؤال</h1>
         <div class="py-4">
-            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-yellow-500 border-t-transparent mb-3"></div>
-            <h2 class="text-sm font-bold mb-1 text-gray-200">طلبك قيد المراجعة</h2>
-            <p class="text-gray-400 text-xs">بانتظار موافقة الإدارة ومنحك الـ ID الخاص بك...</p>
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-yellow-400 border-t-transparent mb-3"></div>
+            <h2 class="text-sm font-bold mb-1 text-slate-200">طلبك قيد المراجعة</h2>
+            <p class="text-slate-400 text-xs">جاري تجهيز حسابك...</p>
         </div>
     </div>
 
-    <!-- الشاشة الرئيسية للتطبيق -->
-    <div id="chat-screen" class="hidden w-full h-[100dvh] bg-gray-800 flex flex-col justify-between overflow-hidden royal-transition">
+    <!-- الشاشة الرئيسية للتطبيق (على غرار واجهة جواب) -->
+    <div id="chat-screen" class="hidden w-full h-[100dvh] bg-slate-950 flex flex-col justify-between overflow-hidden">
 
-        <!-- الشريط العلوي -->
-        <div class="bg-gray-800 p-3 flex justify-between items-center border-b border-gray-700 shadow-md shrink-0">
-            <div class="flex items-center space-x-2.5 space-x-reverse min-w-0">
-                <img id="app-logo-header" src="" alt="شعار" class="w-10 h-10 rounded-full object-cover border border-yellow-500 shadow-sm shrink-0 bg-gray-700">
-                <div class="relative shrink-0">
-                    <img id="my-avatar-preview" src="" alt="ملفي الشخصي" class="w-10 h-10 rounded-full object-cover border-2 border-yellow-500 cursor-pointer hover:opacity-85 transition shadow bg-gray-700" onclick="openMyProfilePage()" title="فتح صفحة الملف الشخصي">
-                    <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
-                </div>
-                <div class="min-w-0 cursor-pointer" onclick="openMyProfilePage()" title="فتح صفحة الملف الشخصي">
-                    <div class="flex items-center space-x-1 space-x-reverse">
-                        <span id="app-title-header" class="text-base font-extrabold text-yellow-500 tracking-wider">سؤال</span>
-                    </div>
-                    <div class="flex items-center flex-wrap gap-1 mt-0.5">
-                        <span id="my-name-display" class="font-bold text-xs text-gray-200">اسم المستخدم</span>
-                        <span id="my-id-display" class="text-[10px] bg-gray-700 px-1.5 py-0.5 rounded text-gray-400 border border-gray-600">ID: ---</span>
-                        <span id="my-points-badge" class="text-[10px] bg-gray-700 px-1.5 py-0.5 rounded font-bold border border-gray-600">0 نقطة</span>
-                        <span id="my-rank-badge" class="text-[10px] px-2 py-0.5 rounded font-extrabold border border-white/15">برونزي</span>
-                    </div>
-                </div>
+        <!-- ترويسة علوية مبسطة: صورة الملف الشخصي فقط في أعلى اليسار -->
+        <header class="px-4 py-2.5 bg-slate-950/95 border-b border-slate-800/90 flex justify-between items-center shrink-0 z-10">
+            <div class="relative flex items-center">
+                <img id="my-avatar-preview" src="" alt="الملف الشخصي"
+                     class="w-11 h-11 rounded-full object-cover border-2 border-yellow-400 cursor-pointer hover:opacity-85 transition shadow-lg bg-slate-800"
+                     onclick="openMyProfilePage()" title="فتح الملف الشخصي">
+                <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
             </div>
-            <div class="flex items-center space-x-1.5 space-x-reverse shrink-0">
-                <button onclick="openMyProfilePage()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow border border-gray-600" title="الملف الشخصي">👤 ملفي</button>
-                <button onclick="openQuizHubModal()" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow">🏆 مسابقات</button>
-                <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition shadow flex items-center justify-center" title="إضافة صديق بالـ ID">+</button>
-            </div>
-        </div>
+            <div class="w-11 h-11"></div>
+        </header>
 
-        <!-- منطقة المحتوى الرئيسية -->
-        <div id="app-view-container" class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- المحتوى الرئيسي -->
+        <main id="app-view-container" class="flex-1 overflow-hidden relative">
 
-            <!-- قائمة المحادثات المثبتة والمجموعات النشطة -->
-            <div id="chats-list-view" class="flex-1 p-3 overflow-y-auto space-y-4">
+            <!-- تبويب 1: المراسلة -->
+            <section id="chats-list-view" class="h-full flex flex-col p-3.5 overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5">
+                    <span class="text-xs font-extrabold text-yellow-400">المحادثات</span>
+                    <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-xl font-bold text-xs transition shadow">
+                        إضافة بالـ ID
+                    </button>
+                </div>
+
                 <div id="pinned-chats-section" class="hidden">
-                    <h3 class="text-xs font-bold text-yellow-400 mb-2 px-1">📌 المحادثات المثبتة</h3>
+                    <h3 class="text-[11px] font-extrabold text-yellow-400 mb-2 px-1">المحادثات المثبتة</h3>
                     <div id="pinned-chats-list" class="flex flex-col space-y-2"></div>
                 </div>
 
                 <div>
-                    <h3 class="text-xs font-bold text-gray-400 mb-2 px-1">الدردشات والمجموعات النشطة</h3>
+                    <h3 class="text-[11px] font-extrabold text-slate-400 mb-2 px-1">المحادثات والمجموعات</h3>
                     <div id="saved-chats-list" class="flex flex-col space-y-2">
-                        <p class="text-xs text-gray-500 text-center mt-10" id="no-chats-placeholder">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID أو أرسل أول رسالة لتثبيت المحادثة.</p>
+                        <p class="text-xs text-slate-500 text-center mt-10" id="no-chats-placeholder">لا توجد محادثات حالياً.</p>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- صفحة الملف الشخصي الكاملة (لحسابي، أو لمستخدم آخر، أو لمشرف سؤال) -->
-            <div id="user-profile-page" class="hidden absolute inset-0 bg-gray-900 flex flex-col z-20 overflow-y-auto royal-transition">
-                <div class="p-3 bg-gray-800 border-b border-gray-700 flex items-center justify-between shadow shrink-0">
-                    <button onclick="closeProfilePage()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center shadow border border-gray-600">
+            <!-- تبويب 2: المسابقات -->
+            <section id="quiz-hub-screen" class="hidden h-full flex flex-col p-3.5 overflow-y-auto space-y-4">
+                <div class="bg-gradient-to-l from-purple-950/60 via-slate-900 to-slate-900 p-4 rounded-2xl border border-purple-500/30 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-black text-purple-300">ساحة المسابقات والتحدي</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">7 أسئلة • 20 ثانية لكل سؤال • 15 للأول / 10 للثاني / +15 للفائز</p>
+                    </div>
+                    <span class="text-xl">🏆</span>
+                </div>
+
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-purple-500/25 space-y-2.5">
+                    <h4 class="text-xs font-extrabold text-yellow-400">إرسال دعوة تحدٍ بالـ ID</h4>
+                    <div class="flex space-x-2 space-x-reverse">
+                        <input type="text" id="challenge-target-id" placeholder="أدخل ID المنافس (مثلاً: 1002)" class="flex-1 p-2.5 bg-slate-800 rounded-xl text-white text-xs border border-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="sendChallengeById()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 py-2.5 rounded-xl font-bold text-xs transition shadow">إرسال</button>
+                    </div>
+                    <div id="incoming-challenges-list" class="space-y-2 pt-1"></div>
+                </div>
+
+                <div class="bg-slate-900 p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-extrabold text-yellow-400">لوحة الصدارة والرتب</h4>
+                        <button onclick="toggleRanksGuide()" class="text-[11px] text-blue-400 hover:underline">دليل الرتب</button>
+                    </div>
+                    <div id="leaderboard-list" class="space-y-2 max-h-64 overflow-y-auto">
+                        <p class="text-xs text-slate-400">جاري تحميل لوحة الصدارة...</p>
+                    </div>
+                    <div id="ranks-guide-panel" class="hidden pt-2 border-t border-slate-800 space-y-1.5"></div>
+                </div>
+            </section>
+
+            <!-- صفحة الملف الشخصي الكاملة -->
+            <div id="user-profile-page" class="hidden absolute inset-0 bg-slate-950 flex flex-col z-30 overflow-y-auto royal-transition">
+                <div class="p-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between sticky top-0 z-10">
+                    <button onclick="closeProfilePage()" class="bg-slate-800 hover:bg-slate-700 text-yellow-400 px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-700">
                         ➔ رجوع
                     </button>
                     <h2 id="profile-page-heading" class="text-sm font-extrabold text-yellow-400">الملف الشخصي</h2>
-                    <span class="w-12"></span>
+                    <span class="w-14"></span>
                 </div>
 
-                <div class="flex-1 p-4 sm:p-6 flex flex-col items-center justify-start max-w-md w-full mx-auto">
-                    <div id="profile-page-card" class="w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5">
+                <div class="flex-1 p-4 flex flex-col items-center max-w-md w-full mx-auto space-y-4">
+                    <div id="profile-page-card" class="w-full bg-slate-900 p-5 rounded-3xl border border-slate-800 shadow-2xl space-y-4 text-center">
 
+                        <!-- الصورة الشخصية (تعديل غير محدود) -->
                         <div class="flex flex-col items-center gap-2">
-                            <img id="profile-page-avatar" src="" alt="الصورة الشخصية" class="w-28 h-28 rounded-full object-cover shadow-xl bg-gray-900">
-                            <button id="profile-change-avatar-btn" onclick="document.getElementById('avatar-input').click()" class="hidden bg-gray-700 hover:bg-gray-600 text-yellow-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-gray-600 transition">
-                                📷 تغيير الصورة الشخصية
+                            <img id="profile-page-avatar" src="" alt="الصورة الشخصية" class="w-24 h-24 rounded-full object-cover shadow-xl bg-slate-800">
+                            <button id="profile-change-avatar-btn" onclick="document.getElementById('avatar-input').click()" class="bg-slate-800 hover:bg-slate-700 text-yellow-300 px-3 py-1.5 rounded-xl text-[11px] font-bold border border-slate-700 transition">
+                                تغيير الصورة الشخصية (غير محدود)
                             </button>
                         </div>
 
-                        <!-- محتوى ملف المستخدم (حسابي أو مستخدم آخر) -->
-                        <div id="standard-profile-details" class="space-y-3">
-                            <h3 id="profile-page-name" class="text-xl font-extrabold text-white">اسم المستخدم</h3>
-                            <div class="flex items-center justify-center gap-2 flex-wrap">
-                                <span id="profile-page-id" class="text-xs bg-gray-900 px-3 py-1 rounded-lg text-yellow-400 font-bold border border-gray-700">ID: ---</span>
-                                <span id="profile-page-rank" class="text-xs px-3 py-1 rounded-lg font-extrabold">برونزي</span>
-                            </div>
-                            <div class="bg-gray-900/80 p-3.5 rounded-xl border border-gray-700/80 flex items-center justify-between text-xs">
-                                <span class="text-gray-400">النقاط والحالة:</span>
-                                <span id="profile-page-points-status" class="font-extrabold text-green-400">0 نقطة</span>
+                        <!-- تفاصيل ملف المستخدم -->
+                        <div id="standard-profile-details" class="space-y-3.5">
+                            <div class="space-y-1.5 text-right bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+                                <label class="text-[10px] text-slate-400 font-bold">اسم الحساب</label>
+                                <h3 id="profile-page-name" class="text-base font-black text-white">اسم المستخدم</h3>
+
+                                <!-- تعديل الاسم مرة كل 7 أيام -->
+                                <div id="edit-name-section" class="pt-2 border-t border-slate-800/80 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span id="name-cooldown-status" class="text-[11px] text-slate-300 font-semibold">تعديل الاسم متاح مرة كل 7 أيام</span>
+                                        <button id="toggle-edit-name-btn" onclick="toggleNameEditBox()" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0">
+                                            تعديل الاسم
+                                        </button>
+                                    </div>
+                                    <div id="name-edit-form" class="hidden pt-1.5 space-y-2">
+                                        <input type="text" id="new-username-input" placeholder="أدخل الاسم الجديد..." class="w-full p-2.5 bg-slate-800 rounded-xl text-white text-xs border border-slate-700 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                                        <div class="flex gap-2">
+                                            <button onclick="saveNewUsername()" class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-slate-950 py-2 rounded-xl font-extrabold text-xs transition">حفظ الاسم</button>
+                                            <button onclick="toggleNameEditBox(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl font-bold text-xs transition">إلغاء</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- زر إرسال تحدٍ عند زيارة ملف مستخدم آخر -->
-                            <button id="profile-challenge-btn" onclick="challengeFromProfile()" class="hidden w-full bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-xl font-bold text-xs transition shadow-lg">
-                                ⚔️ إرسال تحدٍ (7 أسئلة)
+                            <!-- النبذة / الوصف -->
+                            <div id="bio-section" class="space-y-1.5 text-right bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+                                <label class="text-[10px] text-slate-400 font-bold">نبذة عن الحساب</label>
+                                <textarea id="profile-bio-input" rows="3" placeholder="اكتب نبذة قصيرة أو وصفاً لحسابك..." class="w-full p-2.5 bg-slate-800 rounded-xl text-white text-xs border border-slate-700 focus:outline-none focus:ring-2 focus:ring-yellow-400"></textarea>
+                                <p id="profile-bio-readonly" class="hidden text-xs text-slate-200 leading-relaxed whitespace-pre-wrap"></p>
+                                <button id="save-bio-btn" onclick="saveProfileBio()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-xl text-xs font-extrabold transition">حفظ النبذة</button>
+                            </div>
+
+                            <!-- النقاط والرتبة والـ ID -->
+                            <div class="grid grid-cols-3 gap-2 bg-slate-950/80 p-3 rounded-2xl border border-slate-800 text-xs">
+                                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">النقاط</span>
+                                    <span id="profile-page-points-status" class="font-black text-green-400">0</span>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">الرتبة</span>
+                                    <span id="profile-page-rank" class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold mt-0.5">برونزي</span>
+                                </div>
+                                <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                    <span class="text-[10px] text-slate-400 block">الـ ID</span>
+                                    <span id="profile-page-id" class="font-bold text-yellow-400">---</span>
+                                </div>
+                            </div>
+
+                            <!-- تحدٍ عند زيارة مستخدم آخر -->
+                            <button id="profile-challenge-btn" onclick="challengeFromProfile()" class="hidden w-full bg-purple-600 hover:bg-purple-500 text-white py-3 px-4 rounded-2xl font-extrabold text-xs transition shadow-lg">
+                                إرسال تحدٍ (7 أسئلة)
                             </button>
 
-                            <!-- أزرار تسجيل الخروج وحذف الحساب في صفحة ملفي الشخصي -->
-                            <div id="my-account-actions" class="hidden pt-3 border-t border-gray-700/80 space-y-2.5">
-                                <button onclick="logoutCurrentUserAccount()" class="w-full bg-amber-500 hover:bg-amber-600 text-black py-3 px-4 rounded-xl font-extrabold text-xs transition shadow-lg">
-                                    🚪 تسجيل الخروج
+                            <!-- تسجيل الخروج وحذف الحساب -->
+                            <div id="my-account-actions" class="pt-2 border-t border-slate-800 space-y-2">
+                                <button onclick="logoutCurrentUserAccount()" class="w-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 py-2.5 rounded-2xl font-extrabold text-xs transition">
+                                    تسجيل الخروج
                                 </button>
-                                <button onclick="deleteCurrentUserAccount()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-xl font-extrabold text-xs transition shadow-lg">
-                                    🗑️ حذف الحساب نهائياً
+                                <button onclick="deleteCurrentUserAccount()" class="w-full bg-red-950/50 hover:bg-red-900/50 text-red-300 border border-red-500/40 py-2.5 rounded-2xl font-extrabold text-xs transition">
+                                    حذف الحساب نهائياً
                                 </button>
                             </div>
                         </div>
 
-                        <!-- محتوى ملف حساب مشرف سؤال -->
+                        <!-- ملف حساب مشرف سؤال -->
                         <div id="admin-profile-details" class="hidden space-y-2 pt-1">
                             <h3 id="admin-profile-name-row" class="text-xl font-black text-blue-400 flex items-center justify-center gap-1.5"></h3>
                             <p class="text-sm font-extrabold text-blue-400">مشرف موثق من سؤال</p>
@@ -181,187 +243,139 @@
             </div>
 
             <!-- نافذة المحادثة النشطة -->
-            <div id="active-chat-view" class="hidden absolute inset-0 bg-gray-800 flex flex-col z-10 royal-transition">
-                <div class="p-2.5 bg-gray-800 border-b border-gray-700 flex items-center justify-between shadow shrink-0">
+            <div id="active-chat-view" class="hidden absolute inset-0 bg-slate-950 flex flex-col z-20 royal-transition">
+                <div class="p-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between shadow shrink-0">
                     <div class="flex items-center space-x-2 space-x-reverse truncate">
-                        <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center shadow border border-gray-600 shrink-0">
+                        <button onclick="closeActiveChat()" class="bg-slate-800 hover:bg-slate-700 text-yellow-400 px-3 py-1.5 rounded-xl font-bold text-xs transition border border-slate-700 shrink-0">
                             ➔ رجوع
                         </button>
-                        <div id="chat-header-info" onclick="openCurrentPeerProfile()" class="flex items-center space-x-2 space-x-reverse truncate cursor-pointer hover:opacity-85 transition rounded-lg py-0.5 px-1" title="عرض الملف الشخصي"></div>
+                        <div id="chat-header-info" onclick="openCurrentPeerProfile()" class="flex items-center space-x-2 space-x-reverse truncate cursor-pointer hover:opacity-85 transition rounded-lg py-0.5 px-1"></div>
                     </div>
-                    <button id="challenge-peer-btn" onclick="challengeCurrentChatPeer()" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px] transition shadow shrink-0">
-                        ⚔️ تحدٍ (7 أسئلة)
+                    <button id="challenge-peer-btn" onclick="challengeCurrentChatPeer()" class="hidden bg-purple-600 hover:bg-purple-500 text-white px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition shadow shrink-0">
+                        تحدٍ (7 أسئلة)
                     </button>
                 </div>
 
-                <!-- صندوق الرسائل -->
-                <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2.5 flex flex-col text-gray-300"></div>
+                <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2.5 flex flex-col text-slate-200"></div>
 
-                <!-- شريط إرسال الرسائل ومعاينة الصوت المنظمة -->
-                <div id="message-input-area" class="p-2.5 bg-gray-800 border-t border-gray-700 flex items-center space-x-2 space-x-reverse shrink-0">
+                <div id="message-input-area" class="p-2.5 bg-slate-900 border-t border-slate-800 flex items-center space-x-2 space-x-reverse shrink-0">
                     <div id="default-input-group" class="flex items-center space-x-2 space-x-reverse w-full">
-                        <label class="bg-gray-700 hover:bg-gray-600 p-2.5 rounded-lg cursor-pointer text-yellow-400 transition shrink-0 border border-gray-600 flex items-center justify-center shadow" title="إرسال صورة">
+                        <label class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-xl cursor-pointer text-yellow-400 transition shrink-0 border border-slate-700 flex items-center justify-center" title="إرسال صورة">
                             📷
                             <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
                         </label>
-                        <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-gray-700 hover:bg-gray-600 p-2.5 rounded-lg text-yellow-400 transition shrink-0 border border-gray-600 flex items-center justify-center shadow" title="تسجيل صوتي">
+                        <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-slate-800 hover:bg-slate-700 p-2.5 rounded-xl text-yellow-400 transition shrink-0 border border-slate-700 flex items-center justify-center" title="تسجيل صوتي">
                             🎤
                         </button>
-                        <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." class="flex-1 p-2.5 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 shadow-inner">
-                        <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded-lg font-bold text-xs transition shrink-0 shadow">إرسال</button>
+                        <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." class="flex-1 p-2.5 bg-slate-800 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 text-xs border border-slate-700">
+                        <button onclick="sendMessage()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-4 py-2.5 rounded-xl font-extrabold text-xs transition shrink-0">إرسال</button>
                     </div>
 
-                    <!-- تنبيه منع مراسلة حساب مشرف سؤال -->
-                    <div id="admin-readonly-group" class="hidden w-full p-2.5 rounded-lg bg-blue-950/50 border border-blue-500/40 text-center text-xs text-blue-200 font-semibold">
+                    <div id="admin-readonly-group" class="hidden w-full p-2.5 rounded-xl bg-blue-950/50 border border-blue-500/40 text-center text-xs text-blue-200 font-semibold">
                         هذا الحساب خاص بـ <strong>مشرف سؤال</strong> — رسائله إشرافية فقط ولا يمكن للمستخدمين مراسلته.
                     </div>
 
-                    <!-- شريط معاينة التسجيل الصوتي المخصص -->
-                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-2 rounded-lg border border-gray-600 shadow-inner">
-                        <div class="flex items-center space-x-2.5 space-x-reverse flex-1">
-                            <button onclick="playPreviewAudio()" id="preview-play-btn" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded-lg font-bold text-xs transition shadow">▶ تشغيل</button>
-                            <span id="preview-status-text" class="text-xs text-yellow-300 font-medium">تسجيل صوتي جاهز للإرسال</span>
+                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-slate-800 p-2 rounded-xl border border-slate-700">
+                        <div class="flex items-center space-x-2 space-x-reverse flex-1">
+                            <button onclick="playPreviewAudio()" id="preview-play-btn" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-3 py-1.5 rounded-lg font-bold text-xs transition">▶ تشغيل</button>
+                            <span id="preview-status-text" class="text-xs text-yellow-300 font-medium">تسجيل صوتي جاهز</span>
                         </div>
-                        <div class="flex items-center space-x-2 space-x-reverse">
-                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow">إلغاء ❌</button>
-                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow">إرسال ✓</button>
+                        <div class="flex items-center space-x-1.5 space-x-reverse">
+                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition">إلغاء</button>
+                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">إرسال</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-        </div>
+        </main>
+
+        <!-- شريط التنقل السفلي: زر المسابقات وبجانبه زر المراسلة -->
+        <nav class="h-16 bg-slate-900/95 border-t border-slate-800 grid grid-cols-2 shrink-0 z-20">
+            <button id="nav-btn-quiz" onclick="switchMainTab('quiz')" class="flex flex-col items-center justify-center text-slate-400 hover:text-white transition">
+                <span class="text-lg leading-none">🏆</span>
+                <span class="text-xs font-extrabold mt-1">المسابقات</span>
+            </button>
+            <button id="nav-btn-chat" onclick="switchMainTab('messages')" class="flex flex-col items-center justify-center jawab-nav-active transition">
+                <span class="text-lg leading-none">💬</span>
+                <span class="text-xs font-extrabold mt-1">المراسلة</span>
+            </button>
+        </nav>
+
     </div>
 
-    <!-- إشعار منبثق في وسط الشاشة عند وصول دعوة تحدٍ من لاعب آخر -->
-    <div id="incoming-challenge-popup" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
-        <div class="bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-purple-500/50 shadow-2xl space-y-4">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-purple-600/25 border border-purple-400/40 text-2xl mx-auto">
-                ⚔️
-            </div>
+    <!-- إشعار منبثق عند وصول دعوة تحدٍ -->
+    <div id="incoming-challenge-popup" class="hidden fixed inset-0 bg-black/85 flex justify-center items-center z-50 p-4 backdrop-blur-md">
+        <div class="bg-slate-900 p-6 rounded-3xl w-full max-w-sm text-center border border-purple-500/50 shadow-2xl space-y-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-purple-600/25 border border-purple-400/40 text-2xl mx-auto">⚔️</div>
             <div>
                 <h3 class="text-base font-extrabold text-yellow-400">دعوة تحدٍ جديدة</h3>
-                <p id="popup-challenger-text" class="text-xs text-gray-200 mt-1.5 leading-relaxed">
-                    يدعوك لاعب لجولة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال).
-                </p>
+                <p id="popup-challenger-text" class="text-xs text-slate-200 mt-1.5 leading-relaxed"></p>
             </div>
             <div class="flex items-center justify-center gap-2.5 pt-1">
-                <button id="popup-accept-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow">
-                    قبول التحدي ✓
-                </button>
-                <button id="popup-decline-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow">
-                    رفض ✖
-                </button>
+                <button id="popup-accept-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition">قبول التحدي</button>
+                <button id="popup-decline-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition">رفض</button>
             </div>
         </div>
     </div>
 
     <!-- نافذة إضافة شخص بالـ ID -->
-    <div id="add-contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
-        <div class="bg-gray-800 p-6 rounded-2xl w-80 text-center border border-blue-500/40 shadow-2xl">
-            <h3 class="text-lg font-bold mb-2 text-blue-400">إضافة مستخدم جديد</h3>
-            <p class="text-gray-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك لبدء المحادثة:</p>
-            <input type="text" id="search-id-input" placeholder="مثلاً: 1002" class="w-full p-3 bg-gray-700 rounded-lg mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs border border-gray-600 shadow-inner">
-            <button onclick="searchAndStartChat()" class="bg-blue-600 hover:bg-blue-700 text-white w-full p-3 rounded-lg font-bold transition shadow text-xs">بحث ومراسلة</button>
-            <button onclick="closeAddContactModal()" class="mt-3 text-gray-400 text-xs hover:text-white transition">إلغاء</button>
-        </div>
-    </div>
-
-    <!-- نافذة المسابقات ولوحة الصدارة والرتب -->
-    <div id="quiz-hub-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-3 backdrop-blur-md royal-transition">
-        <div class="bg-gray-800 p-5 rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto border border-purple-500/40 shadow-2xl space-y-4">
-            <div class="flex justify-between items-center border-b border-gray-700 pb-3">
-                <div>
-                    <h3 class="text-lg font-extrabold text-purple-400">🏆 نظام المسابقات ولوحة الصدارة</h3>
-                    <p class="text-[11px] text-gray-400">7 أسئلة (20 ثانية لكل سؤال) • 15 للأول / 10 للثاني / 0 للخطأ • +15 للفائز بالجولة / 0 للخاسر</p>
-                </div>
-                <button onclick="closeQuizHubModal()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition">إغلاق</button>
-            </div>
-
-            <!-- إرسال دعوة تحدٍ للاعب حقيقي بالـ ID -->
-            <div class="bg-gray-900/70 p-3.5 rounded-xl border border-purple-500/25 space-y-2.5">
-                <h4 class="text-xs font-bold text-yellow-400">⚔️ إرسال دعوة تحدٍ إلى لاعب حقيقي</h4>
-                <div class="flex space-x-2 space-x-reverse">
-                    <input type="text" id="challenge-target-id" placeholder="أدخل ID اللاعب المنافس (مثلاً: 1002)" class="flex-1 p-2.5 bg-gray-800 rounded-lg text-white text-xs border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                    <button onclick="sendChallengeById()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-lg font-bold text-xs transition shadow">إرسال الدعوة</button>
-                </div>
-                <div id="incoming-challenges-list" class="space-y-2 pt-1"></div>
-            </div>
-
-            <!-- لوحة الصدارة والرتب -->
-            <div class="bg-gray-900/70 p-3.5 rounded-xl border border-gray-700 space-y-2.5">
-                <div class="flex justify-between items-center">
-                    <h4 class="text-xs font-bold text-yellow-400">🏅 لوحة الصدارة والرتب</h4>
-                    <button onclick="toggleRanksGuide()" class="text-[11px] text-blue-400 hover:underline">دليل الرتب والألوان (15 رتبة)</button>
-                </div>
-                <div id="leaderboard-list" class="space-y-2">
-                    <p class="text-xs text-gray-400">جاري تحميل لوحة الصدارة...</p>
-                </div>
-                <div id="ranks-guide-panel" class="hidden pt-2 border-t border-gray-700 space-y-1.5"></div>
-            </div>
+    <div id="add-contact-modal" class="hidden fixed inset-0 bg-black/85 flex justify-center items-center z-50 p-4 backdrop-blur-md">
+        <div class="bg-slate-900 p-6 rounded-3xl w-80 text-center border border-blue-500/40 shadow-2xl">
+            <h3 class="text-base font-extrabold mb-2 text-blue-400">إضافة مستخدم جديد</h3>
+            <p class="text-slate-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك لبدء المحادثة:</p>
+            <input type="text" id="search-id-input" placeholder="مثلاً: 1002" class="w-full p-3 bg-slate-800 rounded-xl mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs border border-slate-700">
+            <button onclick="searchAndStartChat()" class="bg-blue-600 hover:bg-blue-500 text-white w-full p-3 rounded-xl font-bold transition text-xs">بحث ومراسلة</button>
+            <button onclick="closeAddContactModal()" class="mt-3 text-slate-400 text-xs hover:text-white transition">إلغاء</button>
         </div>
     </div>
 
     <!-- شاشة لعب الجولة الكاملة (7 أسئلة • 20 ثانية لكل سؤال) -->
-    <div id="quiz-match-modal" class="hidden fixed inset-0 w-full h-[100dvh] bg-gray-900 z-50 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto royal-transition">
+    <div id="quiz-match-modal" class="hidden fixed inset-0 w-full h-[100dvh] bg-slate-950 z-50 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto">
         <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-4">
-
-            <!-- الشريط العلوي -->
-            <div class="bg-gray-800/95 p-3 sm:p-4 rounded-2xl border border-yellow-500/40 shadow-2xl">
+            <div class="bg-slate-900/95 p-3 sm:p-4 rounded-2xl border border-yellow-400/40 shadow-2xl">
                 <div class="grid grid-cols-3 items-center gap-2 text-center">
-
-                    <!-- حسابي -->
-                    <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
-                        <img id="match-my-avatar" src="" alt="صورتي" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-gray-800" style="border: 3px solid #CD7F32;">
+                    <div class="flex flex-col items-center justify-center bg-slate-800/70 p-2.5 rounded-xl border border-slate-700">
+                        <img id="match-my-avatar" src="" alt="صورتي" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-slate-900" style="border: 3px solid #CD7F32;">
                         <span id="match-my-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">حسابي</span>
                         <span id="match-my-rank" class="text-[10px] px-2 py-0.5 rounded font-bold mt-1" style="background:#CD7F32;color:#111827;">برونزي</span>
                         <span id="match-my-score" class="text-[11px] font-extrabold text-green-400 mt-1">نقاط الجولة: 0</span>
                     </div>
 
-                    <!-- العداد ورقم السؤال في المنتصف -->
                     <div class="flex flex-col items-center justify-center">
                         <span id="match-question-counter" class="text-[11px] sm:text-xs font-extrabold text-yellow-400">السؤال 1 من 7</span>
-                        <span id="match-topic-badge" class="text-[10px] bg-purple-900/70 text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/30 mt-1">سؤال عام</span>
-                        <div class="w-full h-1 bg-yellow-500/70 rounded-full my-2 max-w-[140px]"></div>
-                        <div id="match-timer-badge" class="text-xl sm:text-3xl font-black bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-2xl border-2 border-amber-400/50 shadow-lg tracking-wider">
-                            20
-                        </div>
+                        <span id="match-topic-badge" class="text-[10px] bg-purple-950 text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/30 mt-1">سؤال عام</span>
+                        <div class="w-full h-1 bg-yellow-400/70 rounded-full my-2 max-w-[140px]"></div>
+                        <div id="match-timer-badge" class="text-xl sm:text-3xl font-black bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-2xl border-2 border-amber-400/50 shadow-lg tracking-wider">20</div>
                     </div>
 
-                    <!-- حساب الخصم -->
-                    <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
-                        <img id="match-opp-avatar" src="" alt="صورة الخصم" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-gray-800" style="border: 3px solid #CD7F32;">
+                    <div class="flex flex-col items-center justify-center bg-slate-800/70 p-2.5 rounded-xl border border-slate-700">
+                        <img id="match-opp-avatar" src="" alt="صورة الخصم" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-slate-900" style="border: 3px solid #CD7F32;">
                         <span id="match-opp-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">الخصم</span>
                         <span id="match-opp-rank" class="text-[10px] px-2 py-0.5 rounded font-bold mt-1" style="background:#CD7F32;color:#111827;">برونزي</span>
                         <span id="match-opp-score" class="text-[11px] font-extrabold text-yellow-300 mt-1">نقاط الجولة: 0</span>
                     </div>
-
                 </div>
             </div>
 
-            <!-- مربع السؤال والخيارات الأربعة -->
             <div id="match-question-box" class="flex-1 flex flex-col justify-center space-y-4">
-                <div class="bg-gray-800 p-4 sm:p-6 rounded-2xl border-2 border-gray-700 shadow-2xl text-center">
+                <div class="bg-slate-900 p-4 sm:p-6 rounded-2xl border-2 border-slate-800 shadow-2xl text-center">
                     <p id="match-question-text" class="text-base sm:text-xl font-extrabold text-white leading-relaxed"></p>
                 </div>
-
                 <div id="match-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
                 <p id="match-sync-status" class="text-xs text-amber-300 text-center font-semibold min-h-[20px]"></p>
             </div>
 
-            <!-- شاشة نتيجة الجولة النهائية -->
-            <div id="match-result-box" class="hidden flex-1 flex flex-col justify-center items-center text-center bg-gray-800 p-6 rounded-2xl border border-yellow-500/40 shadow-2xl space-y-4">
+            <div id="match-result-box" class="hidden flex-1 flex flex-col justify-center items-center text-center bg-slate-900 p-6 rounded-2xl border border-yellow-400/40 shadow-2xl space-y-4">
                 <h4 id="match-outcome-title" class="text-xl sm:text-2xl font-black text-yellow-400"></h4>
-                <p id="match-outcome-details" class="text-xs sm:text-sm text-gray-200 leading-relaxed max-w-lg"></p>
-                <button onclick="closeQuizMatchModal()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg">العودة إلى التطبيق</button>
+                <p id="match-outcome-details" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-lg"></p>
+                <button onclick="closeQuizMatchModal()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 px-6 py-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg">العودة إلى التطبيق</button>
             </div>
-
         </div>
     </div>
 
     <!-- نافذة تكبير الصورة -->
-    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-95 flex flex-col justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+    <div id="image-modal" class="hidden fixed inset-0 bg-black/95 flex flex-col justify-center items-center z-50 p-4 backdrop-blur-md">
         <button onclick="closeImageModal()" class="absolute top-5 left-5 bg-red-600 hover:bg-red-700 text-white w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center shadow-xl transition z-50">✖</button>
         <img id="modal-img" alt="صورة مكبرة" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
     </div>
@@ -369,15 +383,16 @@
     <script>
         const DEFAULT_AVATAR_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(
             `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-                <rect width="120" height="120" fill="#1f2937"/>
-                <circle cx="60" cy="46" r="22" fill="#4b5563"/>
-                <path d="M22 104c4-20 20-32 38-32s34 12 38 32" fill="#4b5563"/>
+                <rect width="120" height="120" fill="#1e293b"/>
+                <circle cx="60" cy="46" r="22" fill="#475569"/>
+                <path d="M22 104c4-20 20-32 38-32s34 12 38 32" fill="#475569"/>
             </svg>`
         );
 
         const ADMIN_SENDER_KEY = "ADMIN_SUAL";
         const ADMIN_DISPLAY_NAME = "مشرف سؤال";
         const ADMIN_SUBTITLE = "مشرف موثق من سؤال";
+        const NAME_CHANGE_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
         const firebaseConfig = {
             databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
@@ -389,9 +404,11 @@
         let currentActiveChatMeta = { username: '', custom_id: '', avatar: DEFAULT_AVATAR_DATA_URI, isAdmin: false };
         let isGroupChat = false;
         let statusInterval = null;
-        let currentAppName = 'سؤال';
+        let currentAppLogo = DEFAULT_AVATAR_DATA_URI;
+        let currentAdminAvatar = DEFAULT_AVATAR_DATA_URI;
         let myCurrentPoints = 0;
         let myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
+        let myLastNameChangeAt = 0;
         let accountWatchRef = null;
         let accountWatchHandler = null;
         let isManualAccountAction = false;
@@ -440,6 +457,57 @@
             return trimmed;
         }
 
+        function resolveAdminAvatar(adminAvatarVal, appLogoVal) {
+            if (adminAvatarVal && typeof adminAvatarVal === 'string' && adminAvatarVal.trim() && !adminAvatarVal.includes('via.placeholder.com')) {
+                return adminAvatarVal.trim();
+            }
+            if (appLogoVal && typeof appLogoVal === 'string' && appLogoVal.trim() && !appLogoVal.includes('via.placeholder.com')) {
+                return appLogoVal.trim();
+            }
+            return DEFAULT_AVATAR_DATA_URI;
+        }
+
+        async function fetchSyncedAdminAvatar() {
+            try {
+                const [adminSnap, logoSnap] = await Promise.all([
+                    db.ref('admin_settings/avatar').once('value'),
+                    db.ref('app_settings/logo').once('value')
+                ]);
+                const resolved = resolveAdminAvatar(adminSnap.val(), logoSnap.val());
+                currentAdminAvatar = resolved;
+                if (logoSnap.val()) currentAppLogo = sanitizeAvatarUrl(logoSnap.val());
+                return resolved;
+            } catch (e) {
+                return resolveAdminAvatar(currentAdminAvatar, currentAppLogo);
+            }
+        }
+
+        function refreshActiveAdminUI(newAvatarUrl) {
+            const safeAv = sanitizeAvatarUrl(newAvatarUrl);
+            currentAdminAvatar = safeAv;
+
+            if (currentActiveChatUser === ADMIN_SENDER_KEY && !isGroupChat) {
+                currentActiveChatMeta.avatar = safeAv;
+                const headerInfo = document.getElementById('chat-header-info');
+                if (headerInfo) {
+                    headerInfo.innerHTML = `
+                        <img src="${safeAv}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-9 h-9 rounded-full object-cover border-2 border-blue-400 bg-blue-950 shrink-0">
+                        <div class="flex flex-col leading-tight truncate">
+                            <span class="font-extrabold text-sm text-blue-400 flex items-center gap-1 truncate">
+                                <span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}
+                            </span>
+                            <span class="text-[10px] text-blue-200 truncate">${ADMIN_SUBTITLE}</span>
+                        </div>
+                    `;
+                }
+            }
+
+            const profilePage = document.getElementById('user-profile-page');
+            if (profilePage && !profilePage.classList.contains('hidden') && currentActiveChatUser === ADMIN_SENDER_KEY) {
+                applyAvatarElementSafe(document.getElementById('profile-page-avatar'), safeAv, '#1D9BF0');
+            }
+        }
+
         function applyAvatarElementSafe(imgEl, avatarUrl, frameColor) {
             if (!imgEl) return;
             const safeUrl = sanitizeAvatarUrl(avatarUrl);
@@ -449,12 +517,11 @@
             };
             imgEl.src = safeUrl;
             if (frameColor) {
-                imgEl.style.border = `3px solid ${frameColor}`;
-                imgEl.style.boxShadow = `0 0 10px ${frameColor}66`;
+                imgEl.style.border = `2.5px solid ${frameColor}`;
+                imgEl.style.boxShadow = `0 0 10px ${frameColor}55`;
             }
         }
 
-        /* علامة توثيق نجمة ثمانية زرقاء بداخلها صح أبيض (مثل إكس ويوتيوب) */
         function verifiedBadgeSvg(sizeClass = 'w-4 h-4') {
             return `
                 <svg viewBox="0 0 24 24" class="${sizeClass} inline-block shrink-0 align-middle" aria-label="${ADMIN_SUBTITLE}">
@@ -469,12 +536,127 @@
             return targetKey === ADMIN_SENDER_KEY || Boolean(meta && meta.isAdmin);
         }
 
+        function switchMainTab(tabName) {
+            const messagesView = document.getElementById('chats-list-view');
+            const quizView = document.getElementById('quiz-hub-screen');
+            const navChat = document.getElementById('nav-btn-chat');
+            const navQuiz = document.getElementById('nav-btn-quiz');
+
+            if (tabName === 'quiz') {
+                messagesView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                navQuiz.className = 'flex flex-col items-center justify-center jawab-nav-active transition';
+                navChat.className = 'flex flex-col items-center justify-center text-slate-400 hover:text-white transition';
+                loadLeaderboard();
+            } else {
+                quizView.classList.add('hidden');
+                messagesView.classList.remove('hidden');
+                navChat.className = 'flex flex-col items-center justify-center jawab-nav-active transition';
+                navQuiz.className = 'flex flex-col items-center justify-center text-slate-400 hover:text-white transition';
+            }
+        }
+
         /* ==========================================================================
-           صفحة الملف الشخصي الكاملة + تسجيل الخروج + حذف الحساب
+           الملف الشخصي: الصورة (غير محدود)، الاسم (كل 7 أيام)، النبذة، النقاط والرتبة
            ========================================================================== */
         function closeProfilePage() {
             const page = document.getElementById('user-profile-page');
             if (page) page.classList.add('hidden');
+            toggleNameEditBox(false);
+        }
+
+        function updateNameCooldownUI() {
+            const statusEl = document.getElementById('name-cooldown-status');
+            const toggleBtn = document.getElementById('toggle-edit-name-btn');
+            if (!statusEl || !toggleBtn) return;
+
+            const now = Date.now();
+            const lastChange = Number(myLastNameChangeAt) || 0;
+            const elapsed = now - lastChange;
+
+            if (!lastChange || elapsed >= NAME_CHANGE_COOLDOWN_MS) {
+                statusEl.innerText = 'تعديل الاسم متاح الآن (مرة كل 7 أيام)';
+                statusEl.className = 'text-[11px] text-green-400 font-semibold';
+                toggleBtn.disabled = false;
+                toggleBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                const remainingMs = NAME_CHANGE_COOLDOWN_MS - elapsed;
+                const remDays = Math.floor(remainingMs / (24 * 60 * 60 * 1000));
+                const remHours = Math.max(1, Math.ceil((remainingMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000)));
+                statusEl.innerText = `متاح بعد ${remDays} يوم و ${remHours} ساعة (مرة كل 7 أيام)`;
+                statusEl.className = 'text-[11px] text-amber-300 font-semibold';
+                toggleBtn.disabled = true;
+                toggleBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                toggleNameEditBox(false);
+            }
+        }
+
+        function toggleNameEditBox(forceState) {
+            const formEl = document.getElementById('name-edit-form');
+            const inputEl = document.getElementById('new-username-input');
+            if (!formEl) return;
+
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : formEl.classList.contains('hidden');
+            if (shouldOpen) {
+                const now = Date.now();
+                if (myLastNameChangeAt && (now - Number(myLastNameChangeAt)) < NAME_CHANGE_COOLDOWN_MS) {
+                    updateNameCooldownUI();
+                    return;
+                }
+                formEl.classList.remove('hidden');
+                if (inputEl) {
+                    inputEl.value = localStorage.getItem('chat_username') || '';
+                    inputEl.focus();
+                }
+            } else {
+                formEl.classList.add('hidden');
+            }
+        }
+
+        async function saveNewUsername() {
+            const inputEl = document.getElementById('new-username-input');
+            const newName = (inputEl ? inputEl.value : '').trim();
+            if (!newName) return alert('يرجى إدخال اسم جديد.');
+            if (newName.length < 2) return alert('الاسم يجب ألا يقل عن حرفين.');
+
+            const now = Date.now();
+            if (myLastNameChangeAt && (now - Number(myLastNameChangeAt)) < NAME_CHANGE_COOLDOWN_MS) {
+                updateNameCooldownUI();
+                return alert('يمكنك تعديل الاسم مرة واحدة فقط كل 7 أيام.');
+            }
+
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            try {
+                await db.ref('users/' + myKey).update({
+                    username: newName,
+                    lastNameChangeAt: now
+                });
+
+                myLastNameChangeAt = now;
+                localStorage.setItem('chat_username', newName);
+                document.getElementById('profile-page-name').innerText = newName;
+                toggleNameEditBox(false);
+                updateNameCooldownUI();
+                alert('تم تحديث اسمك بنجاح! يمكنك تعديله مرة أخرى بعد 7 أيام.');
+            } catch (err) {
+                alert('تعذر حفظ الاسم الجديد: ' + (err.message || err));
+            }
+        }
+
+        async function saveProfileBio() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+            const bioInput = document.getElementById('profile-bio-input');
+            const bioText = (bioInput ? bioInput.value : '').trim();
+
+            try {
+                await db.ref('users/' + myKey).update({ bio: bioText });
+                alert('تم حفظ النبذة بنجاح.');
+            } catch (err) {
+                alert('تعذر حفظ النبذة.');
+            }
         }
 
         function openMyProfilePage() {
@@ -488,25 +670,34 @@
             const card = document.getElementById('profile-page-card');
             const avatarEl = document.getElementById('profile-page-avatar');
             const changeAvatarBtn = document.getElementById('profile-change-avatar-btn');
+            const editNameSection = document.getElementById('edit-name-section');
+            const bioInput = document.getElementById('profile-bio-input');
+            const bioReadonly = document.getElementById('profile-bio-readonly');
+            const saveBioBtn = document.getElementById('save-bio-btn');
             const standardBox = document.getElementById('standard-profile-details');
             const adminBox = document.getElementById('admin-profile-details');
             const challengeBtn = document.getElementById('profile-challenge-btn');
             const myActionsBox = document.getElementById('my-account-actions');
 
             headingEl.innerText = 'ملفي الشخصي';
-            card.className = 'w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5';
+            card.className = 'w-full bg-slate-900 p-5 rounded-3xl border border-slate-800 shadow-2xl space-y-4 text-center';
             adminBox.classList.add('hidden');
             standardBox.classList.remove('hidden');
             changeAvatarBtn.classList.remove('hidden');
+            editNameSection.classList.remove('hidden');
+            bioInput.classList.remove('hidden');
+            saveBioBtn.classList.remove('hidden');
+            bioReadonly.classList.add('hidden');
             challengeBtn.classList.add('hidden');
             myActionsBox.classList.remove('hidden');
 
             document.getElementById('profile-page-name').innerText = myName;
-            document.getElementById('profile-page-id').innerText = `ID: ${myId}`;
+            document.getElementById('profile-page-id').innerText = myId;
             document.getElementById('profile-page-rank').innerText = myRank.name;
             document.getElementById('profile-page-rank').setAttribute('style', myRank.badgeStyle);
-            document.getElementById('profile-page-points-status').innerText = `${myCurrentPoints} نقطة • متصل الآن`;
+            document.getElementById('profile-page-points-status').innerText = `${myCurrentPoints}`;
             applyAvatarElementSafe(avatarEl, myCurrentAvatar, myRank.frameColor);
+            updateNameCooldownUI();
 
             page.classList.remove('hidden');
 
@@ -517,12 +708,15 @@
                     const pts = Math.max(0, Number(u.points) || 0);
                     const rk = getRankByPoints(pts);
                     const av = sanitizeAvatarUrl(u.avatar || myCurrentAvatar);
+                    myLastNameChangeAt = Number(u.lastNameChangeAt) || 0;
                     document.getElementById('profile-page-name').innerText = u.username || myName;
-                    document.getElementById('profile-page-id').innerText = `ID: ${u.custom_id || myId}`;
+                    document.getElementById('profile-page-id').innerText = u.custom_id || myId;
                     document.getElementById('profile-page-rank').innerText = rk.name;
                     document.getElementById('profile-page-rank').setAttribute('style', rk.badgeStyle);
-                    document.getElementById('profile-page-points-status').innerText = `${pts} نقطة • متصل الآن`;
+                    document.getElementById('profile-page-points-status').innerText = `${pts}`;
+                    bioInput.value = u.bio || '';
                     applyAvatarElementSafe(avatarEl, av, rk.frameColor);
+                    updateNameCooldownUI();
                 }).catch(() => {});
             }
         }
@@ -535,6 +729,10 @@
             const card = document.getElementById('profile-page-card');
             const avatarEl = document.getElementById('profile-page-avatar');
             const changeAvatarBtn = document.getElementById('profile-change-avatar-btn');
+            const editNameSection = document.getElementById('edit-name-section');
+            const bioInput = document.getElementById('profile-bio-input');
+            const bioReadonly = document.getElementById('profile-bio-readonly');
+            const saveBioBtn = document.getElementById('save-bio-btn');
             const standardBox = document.getElementById('standard-profile-details');
             const adminBox = document.getElementById('admin-profile-details');
             const adminNameRow = document.getElementById('admin-profile-name-row');
@@ -542,11 +740,12 @@
             const myActionsBox = document.getElementById('my-account-actions');
 
             changeAvatarBtn.classList.add('hidden');
+            editNameSection.classList.add('hidden');
             myActionsBox.classList.add('hidden');
 
             if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
                 headingEl.innerText = ADMIN_DISPLAY_NAME;
-                card.className = 'w-full sual-admin-profile-banner p-6 rounded-2xl text-center space-y-5';
+                card.className = 'w-full sual-admin-profile-banner p-6 rounded-3xl text-center space-y-5';
                 standardBox.classList.add('hidden');
                 challengeBtn.classList.add('hidden');
                 adminBox.classList.remove('hidden');
@@ -554,11 +753,12 @@
                     adminNameRow.innerHTML = `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-5 h-5')}`;
                 }
 
-                db.ref('app_settings/logo').once('value').then((snap) => {
-                    const logoUrl = sanitizeAvatarUrl(snap.val() || currentActiveChatMeta.avatar);
-                    applyAvatarElementSafe(avatarEl, logoUrl, '#1D9BF0');
-                }).catch(() => {
-                    applyAvatarElementSafe(avatarEl, currentActiveChatMeta.avatar, '#1D9BF0');
+                const initialAdminAv = resolveAdminAvatar(currentAdminAvatar, currentAppLogo);
+                applyAvatarElementSafe(avatarEl, initialAdminAv, '#1D9BF0');
+
+                fetchSyncedAdminAvatar().then((syncedAv) => {
+                    currentActiveChatMeta.avatar = syncedAv;
+                    applyAvatarElementSafe(avatarEl, syncedAv, '#1D9BF0');
                 });
 
                 page.classList.remove('hidden');
@@ -566,9 +766,12 @@
             }
 
             headingEl.innerText = 'الملف الشخصي';
-            card.className = 'w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5';
+            card.className = 'w-full bg-slate-900 p-5 rounded-3xl border border-slate-800 shadow-2xl space-y-4 text-center';
             adminBox.classList.add('hidden');
             standardBox.classList.remove('hidden');
+            bioInput.classList.add('hidden');
+            saveBioBtn.classList.add('hidden');
+            bioReadonly.classList.remove('hidden');
             challengeBtn.classList.remove('hidden');
 
             const fallbackName = currentActiveChatMeta.username || 'مستخدم';
@@ -577,10 +780,11 @@
             const fallbackRank = getRankByPoints(0);
 
             document.getElementById('profile-page-name').innerText = fallbackName;
-            document.getElementById('profile-page-id').innerText = `ID: ${fallbackId}`;
+            document.getElementById('profile-page-id').innerText = fallbackId;
             document.getElementById('profile-page-rank').innerText = fallbackRank.name;
             document.getElementById('profile-page-rank').setAttribute('style', fallbackRank.badgeStyle);
-            document.getElementById('profile-page-points-status').innerText = '0 نقطة • جاري التحقق...';
+            document.getElementById('profile-page-points-status').innerText = '0';
+            bioReadonly.innerText = 'لا توجد نبذة مضافة.';
             applyAvatarElementSafe(avatarEl, fallbackAvatar, fallbackRank.frameColor);
 
             page.classList.remove('hidden');
@@ -594,24 +798,24 @@
                 const uPoints = Math.max(0, Number(u.points) || 0);
                 const uRank = getRankByPoints(uPoints);
                 const uAvatar = sanitizeAvatarUrl(u.avatar || fallbackAvatar);
-                const isOnline = Boolean(u.online) && (Date.now() - (Number(u.lastSeen) || 0) < 25000);
-                const statusLabel = u.status === 'banned' ? 'محظور' : (isOnline ? 'متصل الآن' : 'غير متصل');
 
                 currentActiveChatMeta.username = uName;
                 currentActiveChatMeta.custom_id = uId;
                 currentActiveChatMeta.avatar = uAvatar;
 
                 document.getElementById('profile-page-name').innerText = uName;
-                document.getElementById('profile-page-id').innerText = `ID: ${uId}`;
+                document.getElementById('profile-page-id').innerText = uId;
                 document.getElementById('profile-page-rank').innerText = uRank.name;
                 document.getElementById('profile-page-rank').setAttribute('style', uRank.badgeStyle);
-                document.getElementById('profile-page-points-status').innerText = `${uPoints} نقطة • ${statusLabel}`;
+                document.getElementById('profile-page-points-status').innerText = `${uPoints}`;
+                bioReadonly.innerText = (u.bio && u.bio.trim()) ? u.bio.trim() : 'لا توجد نبذة مضافة.';
                 applyAvatarElementSafe(avatarEl, uAvatar, uRank.frameColor);
             }).catch(() => {});
         }
 
         function challengeFromProfile() {
             closeProfilePage();
+            switchMainTab('quiz');
             challengeCurrentChatPeer();
         }
 
@@ -638,13 +842,13 @@
             currentActiveChatUser = null;
             myCurrentPoints = 0;
             myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
+            myLastNameChangeAt = 0;
 
             closeProfilePage();
             document.getElementById('chat-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('active-chat-view').classList.add('hidden');
             document.getElementById('quiz-match-modal').classList.add('hidden');
-            document.getElementById('quiz-hub-modal').classList.add('hidden');
             document.getElementById('add-contact-modal').classList.add('hidden');
             document.getElementById('register-screen').classList.remove('hidden');
 
@@ -669,7 +873,7 @@
             if (myKey) {
                 db.ref('users/' + myKey).update({ online: false, lastSeen: Date.now() }).catch(() => {});
             }
-            resetLocalSessionToLogin('تم تسجيل خروجك بنجاح. يمكنك تسجيل الدخول بحسابك أو تقديم طلب جديد.');
+            resetLocalSessionToLogin('تم تسجيل خروجك بنجاح.');
             setTimeout(() => { isManualAccountAction = false; }, 300);
         }
 
@@ -694,13 +898,13 @@
                 }
             }
 
-            resetLocalSessionToLogin('تم حذف حسابك نهائياً. يمكنك إنشاء حساب جديد من هنا.');
+            resetLocalSessionToLogin('تم حذف حسابك نهائياً.');
             setTimeout(() => { isManualAccountAction = false; }, 300);
         }
 
         function forceLogoutToRegister(messageText) {
             if (isManualAccountAction) return;
-            resetLocalSessionToLogin(messageText || 'تم حذف حسابك أو إنهاء جلستك بواسطة الإدارة. يرجى تسجيل الدخول من جديد.');
+            resetLocalSessionToLogin(messageText || 'تم حذف حسابك أو إنهاء جلستك بواسطة الإدارة.');
         }
 
         function getRankByPoints(pts) {
@@ -714,16 +918,9 @@
         function updateMyPointsAndRankUI(points) {
             myCurrentPoints = Math.max(0, Number(points) || 0);
             const rank = getRankByPoints(myCurrentPoints);
-            const ptsEl = document.getElementById('my-points-badge');
-            const rankEl = document.getElementById('my-rank-badge');
             const myAvatarEl = document.getElementById('my-avatar-preview');
-            if (ptsEl) ptsEl.innerText = `${myCurrentPoints} نقطة`;
-            if (rankEl) {
-                rankEl.innerText = rank.name;
-                rankEl.setAttribute('style', rank.badgeStyle);
-            }
             if (myAvatarEl) {
-                myAvatarEl.style.border = `2px solid ${rank.frameColor}`;
+                myAvatarEl.style.border = `2.5px solid ${rank.frameColor}`;
             }
             if (activeMatchData) {
                 renderMatchState(activeMatchData);
@@ -736,8 +933,8 @@
             panel.innerHTML = RANKS_CONFIG.map((r, idx) => {
                 const rangeLabel = r.max === Infinity ? 'أعلى من 10000' : `${r.min} إلى ${r.max}`;
                 return `
-                    <div class="flex items-center justify-between text-[11px] bg-gray-800/80 px-2.5 py-1.5 rounded-lg border border-gray-700/70">
-                        <span class="text-gray-300">${idx + 1}. ${rangeLabel} نقطة</span>
+                    <div class="flex items-center justify-between text-[11px] bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/70">
+                        <span class="text-slate-300">${idx + 1}. ${rangeLabel} نقطة</span>
                         <span class="px-2 py-0.5 rounded font-bold" style="${r.badgeStyle}">${r.name}</span>
                     </div>
                 `;
@@ -752,7 +949,7 @@
         }
 
         /* ==========================================================================
-           بنك 10,000 سؤال مستقل عبر 8 مواضيع
+           بنك 10,000 سؤال عبر 8 مواضيع
            ========================================================================== */
         const QUIZ_TOPICS = [
             { code: 'general', label: 'سؤال عام' },
@@ -1221,15 +1418,6 @@
             activePopupChallengeId = null;
         }
 
-        function openQuizHubModal() {
-            document.getElementById('quiz-hub-modal').classList.remove('hidden');
-            loadLeaderboard();
-        }
-
-        function closeQuizHubModal() {
-            document.getElementById('quiz-hub-modal').classList.add('hidden');
-        }
-
         function challengeCurrentChatPeer() {
             if (!currentActiveChatUser || isGroupChat || isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) return;
             sendChallengeToUserKey(currentActiveChatUser, currentActiveChatMeta.username);
@@ -1321,10 +1509,10 @@
                         newestPending = ch;
                         if (container) {
                             container.innerHTML += `
-                                <div class="bg-gray-800 p-2.5 rounded-xl border border-yellow-500/40 flex items-center justify-between gap-2 text-xs">
+                                <div class="bg-slate-800 p-2.5 rounded-xl border border-yellow-400/40 flex items-center justify-between gap-2 text-xs">
                                     <div class="truncate">
                                         <span class="font-bold text-yellow-400">${ch.fromName}</span>
-                                        <span class="text-gray-300"> يدعوك لجولة تحدٍ (7 أسئلة • 20 ث لكل سؤال)</span>
+                                        <span class="text-slate-300"> يدعوك لجولة تحدٍ</span>
                                     </div>
                                     <div class="flex space-x-1.5 space-x-reverse shrink-0">
                                         <button onclick="acceptChallenge('${ch.challengeId}')" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold">قبول</button>
@@ -1436,7 +1624,6 @@
         function startQuizMatchSession(matchId) {
             if (!matchId) return;
             hideIncomingChallengePopup();
-            closeQuizHubModal();
             activeMatchId = matchId;
             matchSettled = false;
             clearQuestionTimer();
@@ -1571,7 +1758,7 @@
                 const myPickedThis = Boolean(myAnsObj && myAnsObj.selected === optText);
                 const oppPickedThis = Boolean(oppAnsObj && oppAnsObj.selected === optText);
 
-                let btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs sm:text-sm font-bold border border-gray-600 transition flex flex-col gap-1 shadow';
+                let btnClass = 'w-full text-right p-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold border border-slate-700 transition flex flex-col gap-1 shadow';
                 let subLabel = '';
 
                 if (bothAnswered) {
@@ -1592,7 +1779,7 @@
                         btnClass = 'w-full text-right p-3.5 rounded-xl bg-yellow-500/25 text-yellow-200 text-xs sm:text-sm font-extrabold border-2 border-yellow-400 transition flex flex-col gap-1 shadow';
                         subLabel = 'إجابة خصمك';
                     } else {
-                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 text-white text-xs sm:text-sm font-bold border border-gray-700 opacity-85 flex flex-col gap-1';
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold border border-slate-700 opacity-85 flex flex-col gap-1';
                     }
                 } else if (myAnsObj) {
                     btn.disabled = true;
@@ -1600,7 +1787,7 @@
                         btnClass = 'w-full text-right p-3.5 rounded-xl bg-blue-900/50 text-blue-200 text-xs sm:text-sm font-extrabold border border-blue-400 transition flex flex-col gap-1';
                         subLabel = 'إجابتك (بانتظار إجابة الخصم)';
                     } else {
-                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 text-white text-xs sm:text-sm font-bold border border-gray-700 opacity-75 flex flex-col gap-1';
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold border border-slate-700 opacity-75 flex flex-col gap-1';
                     }
                 } else {
                     btn.onclick = () => {
@@ -1680,13 +1867,13 @@
             const detailsEl = document.getElementById('match-outcome-details');
 
             if (isDraw) {
-                titleEl.innerText = '🤝 تعادل في الجولة!';
+                titleEl.innerText = 'تعادل في الجولة!';
                 detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. لم يحصل أي طرف على مكافأة الفوز بالجولة.`;
             } else if (iWon) {
-                titleEl.innerText = '🏆 مبروك! أنت الفائز بالجولة (+15 نقطة)';
+                titleEl.innerText = 'مبروك! أنت الفائز بالجولة (+15 نقطة)';
                 detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. تم إضافة 15 نقطة كفائز بالجولة إلى رصيد حسابك.`;
             } else {
-                titleEl.innerText = '📉 انتهت الجولة بخسارتك (0 نقطة)';
+                titleEl.innerText = 'انتهت الجولة بخسارتك (0 نقطة)';
                 detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. حصل ${oppName} على 15 نقطة كفائز بالجولة وحصلت على 0 نقطة.`;
             }
         }
@@ -1707,7 +1894,7 @@
         }
 
         /* ==========================================================================
-           لوحة الصدارة ومتابعة الحساب (حذف فوري / حظر فوري / نقاط / صورة)
+           لوحة الصدارة ومتابعة الحساب ومزامنة صورة المشرف
            ========================================================================== */
         function listenToMyPoints() {
             const myKey = localStorage.getItem('user_key');
@@ -1738,12 +1925,12 @@
 
                 if (uData.custom_id) {
                     localStorage.setItem('custom_id', uData.custom_id);
-                    document.getElementById('my-id-display').innerText = 'ID: ' + uData.custom_id;
                 }
                 if (uData.username) {
                     localStorage.setItem('chat_username', uData.username);
-                    document.getElementById('my-name-display').innerText = uData.username;
                 }
+                myLastNameChangeAt = Number(uData.lastNameChangeAt) || 0;
+                updateNameCooldownUI();
 
                 if (uData.points === null || uData.points === undefined) {
                     db.ref('users/' + myKey).update({ points: 0 });
@@ -1782,19 +1969,19 @@
                 players.sort((a, b) => b.points - a.points);
 
                 if (players.length === 0) {
-                    listEl.innerHTML = '<p class="text-xs text-gray-400">لا يوجد لاعبون بعد.</p>';
+                    listEl.innerHTML = '<p class="text-xs text-slate-400">لا يوجد لاعبون بعد.</p>';
                     return;
                 }
 
                 listEl.innerHTML = players.map((p, i) => {
                     const rank = getRankByPoints(p.points);
                     return `
-                        <div class="flex items-center justify-between bg-gray-800 p-2.5 rounded-xl border border-gray-700 text-xs">
+                        <div class="flex items-center justify-between bg-slate-800 p-2.5 rounded-xl border border-slate-700 text-xs">
                             <div class="flex items-center space-x-2.5 space-x-reverse min-w-0">
                                 <span class="font-extrabold text-yellow-400 w-5 text-center">#${i + 1}</span>
-                                <img src="${p.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover shrink-0 bg-gray-700" style="border: 2px solid ${rank.frameColor};">
+                                <img src="${p.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover shrink-0 bg-slate-700" style="border: 2px solid ${rank.frameColor};">
                                 <div class="truncate">
-                                    <p class="font-bold text-white truncate">${p.username} <span class="text-[10px] text-gray-400">(${p.custom_id})</span></p>
+                                    <p class="font-bold text-white truncate">${p.username} <span class="text-[10px] text-slate-400">(${p.custom_id})</span></p>
                                     <span class="inline-block text-[10px] px-2 py-0.5 rounded font-bold mt-0.5" style="${rank.badgeStyle}">${rank.name}</span>
                                 </div>
                             </div>
@@ -1805,9 +1992,6 @@
             });
         }
 
-        /* ==========================================================================
-           وظائف التسجيل الصوتي، الإعدادات، المجموعات، والمحادثات
-           ========================================================================== */
         async function toggleVoiceRecording() {
             if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) return;
             const btn = document.getElementById('voice-record-btn');
@@ -1841,7 +2025,6 @@
                     mediaRecorder.start();
                     isRecording = true;
                     btn.classList.add('recording-pulse', 'bg-red-600', 'text-white');
-                    btn.title = "جارٍ التسجيل... انقر مرة أخرى للإيقاف والمراجعة";
                 } catch (err) {
                     alert('تعذر الوصول إلى الميكروفون. يرجى التحقق من الأذونات.');
                 }
@@ -1849,7 +2032,6 @@
                 mediaRecorder.stop();
                 isRecording = false;
                 btn.classList.remove('recording-pulse', 'bg-red-600', 'text-white');
-                btn.title = "تسجيل صوتي";
             }
         }
 
@@ -1858,7 +2040,7 @@
                 const playBtn = document.getElementById('preview-play-btn');
                 if (previewAudioObj.paused) {
                     previewAudioObj.play();
-                    playBtn.innerText = '⏸ إيقاف مؤقت';
+                    playBtn.innerText = '⏸ إيقاف';
                     previewAudioObj.onended = () => {
                         playBtn.innerText = '▶ تشغيل';
                     };
@@ -1892,19 +2074,22 @@
         }
 
         db.ref('app_settings/name').on('value', (snap) => {
-            currentAppName = snap.val() || 'سؤال';
-            document.getElementById('page-title').innerText = currentAppName;
-            document.getElementById('app-title-register').innerText = currentAppName;
-            document.getElementById('app-title-pending').innerText = currentAppName;
-            document.getElementById('app-title-header').innerText = currentAppName;
+            const appName = snap.val() || 'سؤال';
+            document.getElementById('page-title').innerText = appName;
         });
 
         db.ref('app_settings/logo').on('value', (snap) => {
             const logoUrl = sanitizeAvatarUrl(snap.val());
-            const regLogo = document.getElementById('app-logo-register');
-            const headerLogo = document.getElementById('app-logo-header');
-            applyAvatarElementSafe(regLogo, logoUrl);
-            applyAvatarElementSafe(headerLogo, logoUrl);
+            currentAppLogo = logoUrl;
+            refreshActiveAdminUI(resolveAdminAvatar(currentAdminAvatar, currentAppLogo));
+        });
+
+        db.ref('admin_settings/avatar').on('value', (snap) => {
+            const adminAv = resolveAdminAvatar(snap.val(), currentAppLogo);
+            refreshActiveAdminUI(adminAv);
+            if (localStorage.getItem('user_key')) {
+                loadSavedChats();
+            }
         });
 
         function checkUsername() {
@@ -1920,7 +2105,9 @@
                 status: 'pending',
                 custom_id: '',
                 avatar: DEFAULT_AVATAR_DATA_URI,
+                bio: '',
                 points: 0,
+                lastNameChangeAt: 0,
                 online: true,
                 lastSeen: Date.now()
             });
@@ -1957,10 +2144,7 @@
             document.getElementById('register-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('chat-screen').classList.remove('hidden');
-
-            const username = localStorage.getItem('chat_username');
-            document.getElementById('my-name-display').innerText = username;
-            document.getElementById('my-id-display').innerText = 'ID: ' + customId;
+            switchMainTab('messages');
 
             const myKey = localStorage.getItem('user_key');
             if (myKey) {
@@ -1976,6 +2160,7 @@
                     }
                     const av = (u && u.avatar) ? sanitizeAvatarUrl(u.avatar) : sanitizeAvatarUrl(avatarUrl);
                     myCurrentAvatar = av;
+                    myLastNameChangeAt = Number(u.lastNameChangeAt) || 0;
                     applyAvatarElementSafe(document.getElementById('my-avatar-preview'), av);
                 }).catch(() => {});
 
@@ -1988,7 +2173,9 @@
                 }, 10000);
             }
 
-            loadSavedChats();
+            fetchSyncedAdminAvatar().then(() => {
+                loadSavedChats();
+            });
             loadMyGroups();
             listenToMyPoints();
             listenToChallengesAndMatches();
@@ -2022,9 +2209,9 @@
                         const placeholder = document.getElementById('no-chats-placeholder');
                         if (placeholder) placeholder.style.display = 'none';
                         document.getElementById('saved-chats-list').insertAdjacentHTML('afterbegin', `
-                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${safeAv}')" class="p-3 bg-yellow-900/30 hover:bg-yellow-900/50 rounded-xl cursor-pointer flex items-center space-x-3 space-x-reverse border border-yellow-500/30 transition shadow-sm">
-                                <img src="${safeAv}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border border-yellow-500/50 bg-gray-700">
-                                <div class="flex-1 truncate"><p class="font-bold text-xs text-yellow-400">${gData.name}</p><p class="text-[10px] text-gray-400">مجموعة محادثة جماعية</p></div>
+                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${safeAv}')" class="p-3 bg-yellow-900/25 hover:bg-yellow-900/40 rounded-2xl cursor-pointer flex items-center space-x-3 space-x-reverse border border-yellow-500/30 transition shadow-sm">
+                                <img src="${safeAv}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border border-yellow-500/50 bg-slate-800">
+                                <div class="flex-1 truncate"><p class="font-bold text-xs text-yellow-400">${gData.name}</p><p class="text-[10px] text-slate-400">مجموعة محادثة جماعية</p></div>
                             </div>
                         `);
                     }
@@ -2041,7 +2228,7 @@
             document.getElementById('admin-readonly-group').classList.add('hidden');
             document.getElementById('default-input-group').classList.remove('hidden');
             document.getElementById('active-chat-view').classList.remove('hidden');
-            document.getElementById('chat-header-info').innerHTML = `<img src="${sanitizeAvatarUrl(avatar)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-500 bg-gray-700"><span class="font-bold text-xs text-yellow-400">${name}</span>`;
+            document.getElementById('chat-header-info').innerHTML = `<img src="${sanitizeAvatarUrl(avatar)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-400 bg-slate-800"><span class="font-bold text-xs text-yellow-400">${name}</span>`;
             loadGroupMessages(gId);
         }
 
@@ -2073,14 +2260,20 @@
             });
         }
 
-        function openChatWithUser(uKey, uName, uId, uAvatar, isAdminFlag) {
+        async function openChatWithUser(uKey, uName, uId, uAvatar, isAdminFlag) {
             closeProfilePage();
             const adminTarget = isAdminChatTarget(uKey, { isAdmin: isAdminFlag });
+            let resolvedAvatar = sanitizeAvatarUrl(uAvatar);
+
+            if (adminTarget) {
+                resolvedAvatar = await fetchSyncedAdminAvatar();
+            }
+
             currentActiveChatUser = uKey;
             currentActiveChatMeta = {
                 username: adminTarget ? ADMIN_DISPLAY_NAME : (uName || 'مستخدم'),
                 custom_id: adminTarget ? '' : (uId || ''),
-                avatar: sanitizeAvatarUrl(uAvatar),
+                avatar: resolvedAvatar,
                 isAdmin: adminTarget
             };
             isGroupChat = false;
@@ -2111,7 +2304,7 @@
                 challengeBtn.classList.remove('hidden');
                 adminReadonlyGroup.classList.add('hidden');
                 defaultInputGroup.classList.remove('hidden');
-                headerInfo.innerHTML = `<img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-500 bg-gray-700"><span class="font-bold text-xs text-yellow-400">${currentActiveChatMeta.username}</span>`;
+                headerInfo.innerHTML = `<img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-400 bg-slate-800"><span class="font-bold text-xs text-yellow-400">${currentActiveChatMeta.username}</span>`;
             }
 
             loadMessages(uKey);
@@ -2129,11 +2322,13 @@
             const myKey = localStorage.getItem('user_key');
             if (!myKey) return;
 
-            db.ref('chats_list/' + myKey).on('value', (snapshot) => {
+            db.ref('chats_list/' + myKey).on('value', async (snapshot) => {
                 const pinnedSection = document.getElementById('pinned-chats-section');
                 const pinnedList = document.getElementById('pinned-chats-list');
                 const listDiv = document.getElementById('saved-chats-list');
                 if (!pinnedSection || !pinnedList || !listDiv) return;
+
+                const syncedAdminAvatar = await fetchSyncedAdminAvatar();
 
                 pinnedList.innerHTML = '';
                 listDiv.querySelectorAll('[id^="chat_item_"]').forEach(el => el.remove());
@@ -2171,17 +2366,17 @@
                         const isAdminItem = isAdminChatTarget(chat.key, chat.data);
                         const displayName = isAdminItem ? ADMIN_DISPLAY_NAME : (chat.data.username || 'مستخدم');
                         const safeName = displayName.replace(/'/g, "\\'");
-                        const safeAvatar = sanitizeAvatarUrl(chat.data.avatar);
+                        const safeAvatar = isAdminItem ? syncedAdminAvatar : sanitizeAvatarUrl(chat.data.avatar);
                         const previewText = chat.data.lastMessagePreview || (isAdminItem ? ADMIN_SUBTITLE : 'محادثة مثبتة');
                         pinnedList.insertAdjacentHTML('beforeend', `
-                            <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-gray-900 border-blue-400/50' : 'bg-yellow-900/20 hover:bg-yellow-900/35 border-yellow-500/40'} rounded-xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
+                            <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-slate-900 border-blue-400/50' : 'bg-yellow-900/20 hover:bg-yellow-900/35 border-yellow-500/40'} rounded-2xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
                                 <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}', ${isAdminItem})" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
-                                    <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-yellow-500/60'} shrink-0 bg-gray-700">
+                                    <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-yellow-500/60'} shrink-0 bg-slate-800">
                                     <div class="flex-1 truncate">
                                         <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-yellow-300'} truncate">
                                             ${isAdminItem ? `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}` : `📌 ${chat.data.username}`}
                                         </p>
-                                        <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-300'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
+                                        <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-slate-300'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                     </div>
                                 </div>
                                 <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', true)" class="bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-yellow-500/30 shrink-0">إلغاء التثبيت</button>
@@ -2197,20 +2392,20 @@
                     const isAdminItem = isAdminChatTarget(chat.key, chat.data);
                     const displayName = isAdminItem ? ADMIN_DISPLAY_NAME : (chat.data.username || 'مستخدم');
                     const safeName = displayName.replace(/'/g, "\\'");
-                    const safeAvatar = sanitizeAvatarUrl(chat.data.avatar);
+                    const safeAvatar = isAdminItem ? syncedAdminAvatar : sanitizeAvatarUrl(chat.data.avatar);
                     const previewText = chat.data.lastMessagePreview || (isAdminItem ? ADMIN_SUBTITLE : 'انقر لفتح المحادثة');
                     listDiv.insertAdjacentHTML('beforeend', `
-                        <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-gray-900 border-blue-400/50' : 'bg-gray-700/50 hover:bg-gray-700 border-gray-700'} rounded-xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
+                        <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-slate-900 border-blue-400/50' : 'bg-slate-900 hover:bg-slate-800 border-slate-800'} rounded-2xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
                             <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}', ${isAdminItem})" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
-                                <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-gray-600'} shrink-0 bg-gray-700">
+                                <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-slate-700'} shrink-0 bg-slate-800">
                                 <div class="flex-1 truncate">
                                     <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-white'} truncate">
                                         ${isAdminItem ? `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}` : chat.data.username}
                                     </p>
-                                    <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-400'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
+                                    <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-slate-400'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                 </div>
                             </div>
-                            <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', false)" class="bg-gray-800 hover:bg-gray-900 text-yellow-400 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-gray-600 shrink-0">📌 تثبيت</button>
+                            <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', false)" class="bg-slate-800 hover:bg-slate-700 text-yellow-400 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-slate-700 shrink-0">📌 تثبيت</button>
                         </div>
                     `);
                 });
@@ -2323,21 +2518,21 @@
                     const isMe = m.sender === myKey;
                     const isAdminMsg = m.sender === ADMIN_SENDER_KEY;
                     let content = m.type === 'image'
-                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-gray-600" onclick="openImageModal('${m.content}')">`
+                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-slate-700" onclick="openImageModal('${m.content}')">`
                         : (m.type === 'audio'
                             ? `<audio controls class="w-52 h-9"><source src="${m.content}"></audio>`
                             : `<span>${m.content}</span>`);
 
                     const bubbleStyle = isMe
-                        ? 'bg-yellow-600 text-black font-semibold shadow'
+                        ? 'bg-yellow-400 text-slate-950 font-semibold shadow'
                         : (isAdminMsg
                             ? 'bg-blue-950/90 text-blue-100 border border-blue-400/50 shadow'
-                            : 'bg-gray-700 text-white shadow');
+                            : 'bg-slate-800 text-white shadow');
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
                             ${isAdminMsg ? `<span class="text-[10px] font-extrabold text-blue-400 mb-0.5 flex items-center gap-1"><span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-3.5 h-3.5')}</span>` : ''}
-                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${bubbleStyle}">${content}</div>
+                            <div class="p-2.5 rounded-2xl max-w-xs text-xs ${bubbleStyle}">${content}</div>
                         </div>
                     `;
                 });
@@ -2358,7 +2553,7 @@
                     const m = child.val();
                     const isMe = m.sender === myKey;
                     let content = m.type === 'image'
-                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-gray-600" onclick="openImageModal('${m.content}')">`
+                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-slate-700" onclick="openImageModal('${m.content}')">`
                         : (m.type === 'audio'
                             ? `<audio controls class="w-52 h-9"><source src="${m.content}"></audio>`
                             : `<span>${m.content}</span>`);
@@ -2366,7 +2561,7 @@
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col">
                             <span class="text-[10px] text-yellow-400 font-bold mb-0.5">${m.senderName}</span>
-                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold shadow' : 'bg-gray-700 text-white shadow'}">${content}</div>
+                            <div class="p-2.5 rounded-2xl max-w-xs text-xs ${isMe ? 'bg-yellow-400 text-slate-950 font-semibold shadow' : 'bg-slate-800 text-white shadow'}">${content}</div>
                         </div>
                     `;
                 });
@@ -2381,8 +2576,6 @@
         function closeImageModal() { document.getElementById('image-modal').classList.add('hidden'); }
 
         window.onload = function() {
-            applyAvatarElementSafe(document.getElementById('app-logo-register'), DEFAULT_AVATAR_DATA_URI);
-            applyAvatarElementSafe(document.getElementById('app-logo-header'), DEFAULT_AVATAR_DATA_URI);
             applyAvatarElementSafe(document.getElementById('my-avatar-preview'), DEFAULT_AVATAR_DATA_URI);
 
             try {
