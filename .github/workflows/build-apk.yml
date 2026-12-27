@@ -3,7 +3,8 @@ name: Build Soal APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -23,9 +24,6 @@ jobs:
         with:
           api-level: 34
           build-tools: "34.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
 
       - name: Generate Android project
         run: |
@@ -165,8 +163,12 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        working-directory: soal-android
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -e
+          curl -sSL https://services.gradle.org/distributions/gradle-8.2.1-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+          cd soal-android
+          ../gradle-8.2.1/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
