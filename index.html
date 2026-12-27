@@ -220,7 +220,7 @@
             <div class="flex justify-between items-center border-b border-gray-700 pb-3">
                 <div>
                     <h3 class="text-lg font-extrabold text-purple-400">🏆 نظام المسابقات ولوحة الصدارة</h3>
-                    <p class="text-[11px] text-gray-400">7 أسئلة (20 ثانية لكل سؤال) • لا يعاد السؤال قبل 300 جولة • +10 صحيح / +15 فائز / -15 خاسر</p>
+                    <p class="text-[11px] text-gray-400">7 أسئلة (20 ثانية لكل سؤال) • 15 للأول / 10 للثاني / 0 للخطأ • +15 للفائز بالجولة / 0 للخاسر</p>
                 </div>
                 <button onclick="closeQuizHubModal()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition">إغلاق</button>
             </div>
@@ -249,34 +249,61 @@
         </div>
     </div>
 
-    <!-- نافذة لعب الجولة التفاعلية (7 أسئلة • 20 ثانية لكل سؤال) -->
-    <div id="quiz-match-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 p-3 backdrop-blur-md royal-transition">
-        <div class="bg-gray-800 p-5 rounded-2xl w-full max-w-lg border border-yellow-500/40 shadow-2xl space-y-4">
-            <div class="flex justify-between items-center border-b border-gray-700 pb-2.5 gap-2">
-                <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <span id="match-question-counter" class="text-xs font-extrabold text-yellow-400">السؤال 1 من 7</span>
-                        <span id="match-topic-badge" class="text-[10px] bg-purple-900/70 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">سؤال عام</span>
-                        <span id="match-timer-badge" class="text-xs font-extrabold bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400/40">⏱️ 20 ث</span>
+    <!-- شاشة لعب الجولة الكاملة (7 أسئلة • 20 ثانية لكل سؤال) -->
+    <div id="quiz-match-modal" class="hidden fixed inset-0 w-full h-[100dvh] bg-gray-900 z-50 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto royal-transition">
+        <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-4">
+
+            <!-- الشريط العلوي: حسابي على اليمين، العداد في المنتصف، حساب الخصم على اليسار -->
+            <div class="bg-gray-800/95 p-3 sm:p-4 rounded-2xl border border-yellow-500/40 shadow-2xl">
+                <div class="grid grid-cols-3 items-center gap-2 text-center">
+
+                    <!-- حسابي (دائماً على اليمين) -->
+                    <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
+                        <img id="match-my-avatar" src="https://via.placeholder.com/60" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-yellow-400 shadow">
+                        <span id="match-my-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">حسابي</span>
+                        <span id="match-my-rank" class="text-[10px] px-2 py-0.5 rounded font-bold mt-1" style="background:#CD7F32;color:#111827;">برونزي</span>
+                        <span id="match-my-score" class="text-[11px] font-extrabold text-green-400 mt-1">نقاط الجولة: 0</span>
                     </div>
-                    <p id="match-opponent-label" class="text-[11px] text-gray-400 mt-1">المنافس: ---</p>
-                </div>
-                <div class="text-left shrink-0">
-                    <span id="match-my-score" class="text-xs font-bold text-green-400 block">نقاطك في الجولة: 0</span>
-                    <span id="match-opp-score" class="text-[11px] text-gray-300 block">نقاط المنافس: 0</span>
+
+                    <!-- العداد ورقم السؤال في المنتصف -->
+                    <div class="flex flex-col items-center justify-center">
+                        <span id="match-question-counter" class="text-[11px] sm:text-xs font-extrabold text-yellow-400">السؤال 1 من 7</span>
+                        <span id="match-topic-badge" class="text-[10px] bg-purple-900/70 text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/30 mt-1">سؤال عام</span>
+                        <div class="w-full h-1 bg-yellow-500/70 rounded-full my-2 max-w-[140px]"></div>
+                        <div id="match-timer-badge" class="text-xl sm:text-3xl font-black bg-amber-500/20 text-amber-300 px-4 py-1.5 rounded-2xl border-2 border-amber-400/50 shadow-lg tracking-wider">
+                            20
+                        </div>
+                    </div>
+
+                    <!-- حساب الخصم (دائماً على اليسار) -->
+                    <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
+                        <img id="match-opp-avatar" src="https://via.placeholder.com/60" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-purple-400 shadow">
+                        <span id="match-opp-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">الخصم</span>
+                        <span id="match-opp-rank" class="text-[10px] px-2 py-0.5 rounded font-bold mt-1" style="background:#CD7F32;color:#111827;">برونزي</span>
+                        <span id="match-opp-score" class="text-[11px] font-extrabold text-yellow-300 mt-1">نقاط الجولة: 0</span>
+                    </div>
+
                 </div>
             </div>
 
-            <div id="match-question-box" class="space-y-3">
-                <p id="match-question-text" class="text-sm font-bold text-white leading-relaxed bg-gray-900/70 p-3.5 rounded-xl border border-gray-700"></p>
-                <div id="match-options-container" class="space-y-2"></div>
+            <!-- مربع السؤال والخيارات الأربعة -->
+            <div id="match-question-box" class="flex-1 flex flex-col justify-center space-y-4">
+                <div class="bg-gray-800 p-4 sm:p-6 rounded-2xl border-2 border-gray-700 shadow-2xl text-center">
+                    <p id="match-question-text" class="text-base sm:text-xl font-extrabold text-white leading-relaxed"></p>
+                </div>
+
+                <div id="match-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                <p id="match-sync-status" class="text-xs text-amber-300 text-center font-semibold min-h-[20px]"></p>
             </div>
 
-            <div id="match-result-box" class="hidden text-center space-y-3 py-2">
-                <h4 id="match-outcome-title" class="text-lg font-extrabold text-yellow-400"></h4>
-                <p id="match-outcome-details" class="text-xs text-gray-300 leading-relaxed"></p>
-                <button onclick="closeQuizMatchModal()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-5 py-2.5 rounded-xl font-bold text-xs transition shadow">العودة</button>
+            <!-- شاشة نتيجة الجولة النهائية -->
+            <div id="match-result-box" class="hidden flex-1 flex flex-col justify-center items-center text-center bg-gray-800 p-6 rounded-2xl border border-yellow-500/40 shadow-2xl space-y-4">
+                <h4 id="match-outcome-title" class="text-xl sm:text-2xl font-black text-yellow-400"></h4>
+                <p id="match-outcome-details" class="text-xs sm:text-sm text-gray-200 leading-relaxed max-w-lg"></p>
+                <button onclick="closeQuizMatchModal()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-6 py-3 rounded-xl font-extrabold text-xs sm:text-sm transition shadow-lg">العودة إلى التطبيق</button>
             </div>
+
         </div>
     </div>
 
@@ -385,10 +412,13 @@
         const QUESTION_COOLDOWN_ROUNDS = 300;
         const QUESTION_TIME_LIMIT_SEC = 20;
         const TOTAL_BANK_SIZE = 10000;
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 
         let questionTimerInterval = null;
         let remainingSeconds = QUESTION_TIME_LIMIT_SEC;
         let activeTimerQuestionIdx = -1;
+        let syncedAdvanceTimeout = null;
+        let lastScheduledAdvanceKey = null;
 
         /* ==========================================================================
            نظام الرتب والألوان (15 رتبة حسب عدد النقاط)
@@ -454,9 +484,6 @@
 
         /* ==========================================================================
            بنك الأسئلة الحقيقي الموسع عبر المواضيع الثمانية
-           (سؤال عام، ديني، كروي، جغرافيا، حيوانات، سيارات، ألعاب، أنمي)
-           مع قاعدة عدم تكرار السؤال قبل 300 جولة وتبديل ترتيب الخيارات
-           وتنظيف السجلات الأقدم من 300 جولة
            ========================================================================== */
         const QUIZ_TOPICS = [
             { code: 'general', label: 'سؤال عام' },
@@ -726,8 +753,8 @@
         }
 
         /* ==========================================================================
-           دعوات التحدي بين لاعبين حقيقيين وإشعار منبثق في وسط الشاشة
-           وإشعار رفض للمرسل ومؤقت 20 ثانية لكل سؤال
+           دعوات التحدي، شاشة الجولة الكاملة، نقاط السرعة (15 / 10 / 0)،
+           الانتقال المتزامن، الألوان والتسميات، ومكافأة الفائز بالجولة (+15)
            ========================================================================== */
         let activeMatchId = null;
         let activeMatchData = null;
@@ -745,16 +772,24 @@
             activeTimerQuestionIdx = -1;
         }
 
+        function clearSyncedAdvanceTimer() {
+            if (syncedAdvanceTimeout) {
+                clearTimeout(syncedAdvanceTimeout);
+                syncedAdvanceTimeout = null;
+            }
+            lastScheduledAdvanceKey = null;
+        }
+
         function updateTimerBadgeUI() {
             const badge = document.getElementById('match-timer-badge');
             if (!badge) return;
-            badge.innerText = `⏱️ ${remainingSeconds} ث`;
+            badge.innerText = `${remainingSeconds}`;
             if (remainingSeconds <= 5) {
-                badge.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
-                badge.classList.add('bg-red-600/30', 'text-red-300', 'border-red-500/50');
+                badge.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-400/50');
+                badge.classList.add('bg-red-600/30', 'text-red-300', 'border-red-500/60');
             } else {
-                badge.classList.remove('bg-red-600/30', 'text-red-300', 'border-red-500/50');
-                badge.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+                badge.classList.remove('bg-red-600/30', 'text-red-300', 'border-red-500/60');
+                badge.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/50');
             }
         }
 
@@ -771,7 +806,7 @@
                 if (remainingSeconds <= 0) {
                     const idxToAdvance = activeTimerQuestionIdx;
                     clearQuestionTimer();
-                    submitAnswerForMatch(idxToAdvance, false);
+                    submitAnswerForMatch(idxToAdvance, null, false);
                 }
             }, 1000);
         }
@@ -949,48 +984,56 @@
             });
         }
 
-        function acceptChallenge(challengeId) {
+        async function acceptChallenge(challengeId) {
             const myKey = localStorage.getItem('user_key');
             const myName = localStorage.getItem('chat_username') || 'لاعب';
             if (!myKey || !challengeId) return;
 
             hideIncomingChallengePopup();
 
-            db.ref('quiz_challenges/' + myKey + '/' + challengeId).once('value').then((snap) => {
-                const ch = snap.val();
-                if (!ch || ch.status !== 'pending') return;
+            const snap = await db.ref('quiz_challenges/' + myKey + '/' + challengeId).once('value');
+            const ch = snap.val();
+            if (!ch || ch.status !== 'pending') return;
 
-                const matchId = 'match_' + Date.now();
-                const matchObj = {
-                    matchId,
-                    player1Key: ch.fromKey,
-                    player1Name: ch.fromName,
-                    player2Key: myKey,
-                    player2Name: myName,
-                    questions: ch.questions,
-                    scores: {
-                        [ch.fromKey]: 0,
-                        [myKey]: 0
-                    },
-                    progress: {
-                        [ch.fromKey]: 0,
-                        [myKey]: 0
-                    },
-                    status: 'active',
-                    settled: false,
-                    createdAt: Date.now()
-                };
+            const [p1Snap, p2Snap] = await Promise.all([
+                db.ref('users/' + ch.fromKey).once('value'),
+                db.ref('users/' + myKey).once('value')
+            ]);
 
-                db.ref('quiz_matches/' + matchId).set(matchObj).then(() => {
-                    db.ref('quiz_challenge_responses/' + ch.fromKey + '/' + challengeId).update({
-                        status: 'accepted',
-                        toName: myName,
-                        matchId
-                    });
-                    db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
-                    startQuizMatchSession(matchId);
-                });
+            const p1User = p1Snap.val() || {};
+            const p2User = p2Snap.val() || {};
+
+            const matchId = 'match_' + Date.now();
+            const matchObj = {
+                matchId,
+                player1Key: ch.fromKey,
+                player1Name: ch.fromName || p1User.username || 'اللاعب الأول',
+                player1Avatar: p1User.avatar || 'https://via.placeholder.com/150',
+                player1Points: Math.max(0, Number(p1User.points) || 0),
+                player2Key: myKey,
+                player2Name: myName || p2User.username || 'اللاعب الثاني',
+                player2Avatar: p2User.avatar || 'https://via.placeholder.com/150',
+                player2Points: Math.max(0, Number(p2User.points) || 0),
+                questions: ch.questions,
+                currentQuestionIndex: 0,
+                answers: {},
+                roundScores: {
+                    [ch.fromKey]: 0,
+                    [myKey]: 0
+                },
+                status: 'active',
+                settled: false,
+                createdAt: Date.now()
+            };
+
+            await db.ref('quiz_matches/' + matchId).set(matchObj);
+            await db.ref('quiz_challenge_responses/' + ch.fromKey + '/' + challengeId).update({
+                status: 'accepted',
+                toName: myName,
+                matchId
             });
+            await db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
+            startQuizMatchSession(matchId);
         }
 
         function declineChallenge(challengeId) {
@@ -1018,6 +1061,7 @@
             activeMatchId = matchId;
             matchSettled = false;
             clearQuestionTimer();
+            clearSyncedAdvanceTimer();
 
             closeQuizHubModal();
             document.getElementById('match-result-box').classList.add('hidden');
@@ -1036,100 +1080,208 @@
             });
         }
 
-        function renderMatchState(data) {
-            const myKey = localStorage.getItem('user_key');
-            const isP1 = data.player1Key === myKey;
-            const oppKey = isP1 ? data.player2Key : data.player1Key;
-            const oppName = isP1 ? data.player2Name : data.player1Name;
+        function renderPlayerHeaderCard(prefix, name, avatar, rankObj, roundPts) {
+            const nameEl = document.getElementById(prefix + '-name');
+            const avatarEl = document.getElementById(prefix + '-avatar');
+            const rankEl = document.getElementById(prefix + '-rank');
+            const scoreEl = document.getElementById(prefix + '-score');
 
-            const myScore = Number((data.scores && data.scores[myKey]) || 0);
-            const oppScore = Number((data.scores && data.scores[oppKey]) || 0);
-            const myIdx = Number((data.progress && data.progress[myKey]) || 0);
-            const oppIdx = Number((data.progress && data.progress[oppKey]) || 0);
-
-            document.getElementById('match-opponent-label').innerText = `المنافس: ${oppName}`;
-            document.getElementById('match-my-score').innerText = `نقاطك في الجولة: ${myScore}`;
-            document.getElementById('match-opp-score').innerText = `نقاط ${oppName}: ${oppScore}`;
-
-            const totalQ = (data.questions && data.questions.length) || 7;
-
-            if (myIdx < totalQ) {
-                document.getElementById('match-question-box').classList.remove('hidden');
-                document.getElementById('match-result-box').classList.add('hidden');
-                document.getElementById('match-question-counter').innerText = `السؤال ${myIdx + 1} من ${totalQ}`;
-
-                const qObj = data.questions[myIdx];
-                document.getElementById('match-topic-badge').innerText = qObj.topic || 'سؤال عام';
-                document.getElementById('match-question-text').innerText = qObj.q;
-
-                const optsBox = document.getElementById('match-options-container');
-                optsBox.innerHTML = '';
-                qObj.options.forEach((optText) => {
-                    const btn = document.createElement('button');
-                    btn.className = 'w-full text-right p-3 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold border border-gray-600 transition';
-                    btn.innerText = optText;
-                    btn.onclick = () => {
-                        clearQuestionTimer();
-                        submitAnswerForMatch(myIdx, optText === qObj.answer);
-                    };
-                    optsBox.appendChild(btn);
-                });
-
-                startQuestionTimer(myIdx);
-            } else if (oppIdx < totalQ) {
-                clearQuestionTimer();
-                document.getElementById('match-question-box').classList.add('hidden');
-                document.getElementById('match-result-box').classList.remove('hidden');
-                document.getElementById('match-outcome-title').innerText = 'أنهيت أسئلتك الـ 7!';
-                document.getElementById('match-outcome-details').innerText = `بانتظار إكمال ${oppName} لأسئلته لحساب نتيجة الجولة (+15 للفائز / -15 للخاسر)...`;
-            } else {
-                clearQuestionTimer();
-                finalizeMatchOutcome(data, myKey, oppKey, oppName, myScore, oppScore);
+            if (nameEl) nameEl.innerText = name || 'لاعب';
+            if (avatarEl) avatarEl.src = avatar || 'https://via.placeholder.com/60';
+            if (rankEl && rankObj) {
+                rankEl.innerText = rankObj.name;
+                rankEl.setAttribute('style', rankObj.badgeStyle);
             }
+            if (scoreEl) scoreEl.innerText = `نقاط الجولة: ${roundPts}`;
         }
 
-        function submitAnswerForMatch(qIndex, isCorrect) {
+        function renderMatchState(data) {
+            const myKey = localStorage.getItem('user_key');
+            const p1Key = data.player1Key;
+            const p2Key = data.player2Key;
+            const isP1 = p1Key === myKey;
+            const oppKey = isP1 ? p2Key : p1Key;
+
+            const myName = isP1 ? data.player1Name : data.player2Name;
+            const myAvatar = isP1 ? data.player1Avatar : data.player2Avatar;
+            const myAccountPts = isP1 ? data.player1Points : data.player2Points;
+            const myRank = getRankByPoints(myKey === localStorage.getItem('user_key') ? myCurrentPoints : myAccountPts);
+
+            const oppName = isP1 ? data.player2Name : data.player1Name;
+            const oppAvatar = isP1 ? data.player2Avatar : data.player1Avatar;
+            const oppAccountPts = isP1 ? data.player2Points : data.player1Points;
+            const oppRank = getRankByPoints(oppAccountPts);
+
+            const myRoundScore = Number((data.roundScores && data.roundScores[myKey]) || 0);
+            const oppRoundScore = Number((data.roundScores && data.roundScores[oppKey]) || 0);
+
+            renderPlayerHeaderCard('match-my', myName, myAvatar, myRank, myRoundScore);
+            renderPlayerHeaderCard('match-opp', oppName, oppAvatar, oppRank, oppRoundScore);
+
+            const totalQ = (data.questions && data.questions.length) || 7;
+            const qIndex = Number(data.currentQuestionIndex || 0);
+
+            if (qIndex >= totalQ || data.status === 'finished') {
+                clearQuestionTimer();
+                clearSyncedAdvanceTimer();
+                finalizeMatchOutcome(data, myKey, oppKey, oppName, myRoundScore, oppRoundScore);
+                return;
+            }
+
+            document.getElementById('match-question-box').classList.remove('hidden');
+            document.getElementById('match-result-box').classList.add('hidden');
+            document.getElementById('match-question-counter').innerText = `السؤال ${qIndex + 1} من ${totalQ}`;
+
+            const qObj = data.questions[qIndex];
+            document.getElementById('match-topic-badge').innerText = qObj.topic || 'سؤال عام';
+            document.getElementById('match-question-text').innerText = qObj.q;
+
+            const qAnswers = (data.answers && data.answers[qIndex]) || {};
+            const myAnsObj = qAnswers[myKey] || null;
+            const oppAnsObj = qAnswers[oppKey] || null;
+            const bothAnswered = Boolean(myAnsObj && oppAnsObj);
+
+            const syncStatusEl = document.getElementById('match-sync-status');
+
+            if (!myAnsObj) {
+                startQuestionTimer(qIndex);
+                if (oppAnsObj) {
+                    syncStatusEl.innerText = `أجاب (${oppName}) على السؤال — بانتظار إجابتك قبل الانتقال معاً.`;
+                } else {
+                    syncStatusEl.innerText = 'اختر إجابتك خلال 20 ثانية (الأول صحيح = 15 نقطة • الثاني صحيح = 10 نقاط).';
+                }
+            } else {
+                clearQuestionTimer();
+                if (!bothAnswered) {
+                    syncStatusEl.innerText = `تم تسجيل إجابتك. بانتظار إجابة (${oppName}) لتظهر النتائج وينتقل الاثنان معاً...`;
+                } else {
+                    syncStatusEl.innerText = 'أجاب الطرفان! سيتم الانتقال للسؤال التالي معاً بعد قليل...';
+                    const advanceKey = `${activeMatchId}_${qIndex}`;
+                    if (isP1 && lastScheduledAdvanceKey !== advanceKey) {
+                        lastScheduledAdvanceKey = advanceKey;
+                        syncedAdvanceTimeout = setTimeout(() => {
+                            const nextIdx = qIndex + 1;
+                            const updates = { currentQuestionIndex: nextIdx };
+                            if (nextIdx >= totalQ) {
+                                updates.status = 'finished';
+                            }
+                            db.ref('quiz_matches/' + activeMatchId).update(updates);
+                        }, 2500);
+                    }
+                }
+            }
+
+            const optsBox = document.getElementById('match-options-container');
+            optsBox.innerHTML = '';
+
+            qObj.options.forEach((optText, idx) => {
+                const letter = OPTION_LABELS[idx] || (idx + 1);
+                const btn = document.createElement('button');
+                const isCorrectOption = optText === qObj.answer;
+                const myPickedThis = Boolean(myAnsObj && myAnsObj.selected === optText);
+                const oppPickedThis = Boolean(oppAnsObj && oppAnsObj.selected === optText);
+
+                let btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs sm:text-sm font-bold border border-gray-600 transition flex flex-col gap-1 shadow';
+                let subLabel = '';
+
+                if (bothAnswered) {
+                    btn.disabled = true;
+                    if (isCorrectOption) {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-green-600/35 text-green-200 text-xs sm:text-sm font-extrabold border-2 border-green-400 transition flex flex-col gap-1 shadow';
+                        if (myPickedThis && oppPickedThis) {
+                            subLabel = 'إجابتك • إجابة خصمك (إجابة صحيحة)';
+                        } else if (myPickedThis) {
+                            subLabel = 'إجابتك';
+                        } else if (oppPickedThis) {
+                            subLabel = 'إجابة خصمك';
+                        }
+                    } else if (myPickedThis) {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-red-600/35 text-red-200 text-xs sm:text-sm font-extrabold border-2 border-red-400 transition flex flex-col gap-1 shadow';
+                        subLabel = oppPickedThis ? 'إجابتك • إجابة خصمك' : 'إجابتك';
+                    } else if (oppPickedThis) {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-yellow-500/25 text-yellow-200 text-xs sm:text-sm font-extrabold border-2 border-yellow-400 transition flex flex-col gap-1 shadow';
+                        subLabel = 'إجابة خصمك';
+                    } else {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 text-white text-xs sm:text-sm font-bold border border-gray-700 opacity-85 flex flex-col gap-1';
+                    }
+                } else if (myAnsObj) {
+                    btn.disabled = true;
+                    if (myPickedThis) {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-blue-900/50 text-blue-200 text-xs sm:text-sm font-extrabold border border-blue-400 transition flex flex-col gap-1';
+                        subLabel = 'إجابتك (بانتظار إجابة الخصم)';
+                    } else {
+                        btnClass = 'w-full text-right p-3.5 rounded-xl bg-gray-800 text-white text-xs sm:text-sm font-bold border border-gray-700 opacity-75 flex flex-col gap-1';
+                    }
+                } else {
+                    btn.onclick = () => {
+                        clearQuestionTimer();
+                        submitAnswerForMatch(qIndex, optText, optText === qObj.answer);
+                    };
+                }
+
+                btn.className = btnClass;
+                const mainSpan = document.createElement('span');
+                mainSpan.innerText = `${letter}. ${optText}`;
+                btn.appendChild(mainSpan);
+
+                if (subLabel) {
+                    const tagSpan = document.createElement('span');
+                    tagSpan.className = 'text-[10px] sm:text-xs font-bold opacity-95';
+                    tagSpan.innerText = subLabel;
+                    btn.appendChild(tagSpan);
+                }
+
+                optsBox.appendChild(btn);
+            });
+        }
+
+        function submitAnswerForMatch(qIndex, selectedOption, isCorrect) {
             const myKey = localStorage.getItem('user_key');
             if (!activeMatchId || !myKey) return;
 
-            const scoreDelta = isCorrect ? 10 : 0;
+            const answeredAt = Date.now();
 
-            db.ref('quiz_matches/' + activeMatchId + '/scores/' + myKey).transaction((curr) => {
-                return (Number(curr) || 0) + scoreDelta;
-            });
+            db.ref('quiz_matches/' + activeMatchId + '/answers/' + qIndex + '/' + myKey).transaction((curr) => {
+                if (curr) return curr;
+                return {
+                    selected: selectedOption || null,
+                    isCorrect: Boolean(isCorrect),
+                    answeredAt
+                };
+            }).then(() => {
+                if (!isCorrect) return;
 
-            db.ref('quiz_matches/' + activeMatchId + '/progress/' + myKey).transaction((curr) => {
-                const nextVal = (Number(curr) || 0);
-                return nextVal === qIndex ? nextVal + 1 : nextVal;
-            });
+                db.ref('quiz_matches/' + activeMatchId + '/answers/' + qIndex).once('value').then((snap) => {
+                    const qAnswers = snap.val() || {};
+                    const correctEntries = Object.entries(qAnswers)
+                        .filter(([, ans]) => ans && ans.isCorrect)
+                        .sort((a, b) => (Number(a[1].answeredAt) || 0) - (Number(b[1].answeredAt) || 0));
 
-            if (scoreDelta > 0) {
-                db.ref('users/' + myKey + '/points').transaction((pts) => {
-                    return Math.max(0, (Number(pts) || 0) + scoreDelta);
+                    const rankIndex = correctEntries.findIndex(([k]) => k === myKey);
+                    const earnedPts = rankIndex === 0 ? 15 : (rankIndex >= 1 ? 10 : 15);
+
+                    db.ref('quiz_matches/' + activeMatchId + '/roundScores/' + myKey).transaction((curr) => {
+                        return (Number(curr) || 0) + earnedPts;
+                    });
                 });
-            }
+            });
         }
 
-        function finalizeMatchOutcome(data, myKey, oppKey, oppName, myScore, oppScore) {
+        function finalizeMatchOutcome(data, myKey, oppKey, oppName, myRoundScore, oppRoundScore) {
             document.getElementById('match-question-box').classList.add('hidden');
             document.getElementById('match-result-box').classList.remove('hidden');
 
-            const isDraw = myScore === oppScore;
-            const iWon = myScore > oppScore;
+            const isDraw = myRoundScore === oppRoundScore;
+            const iWon = myRoundScore > oppRoundScore;
 
             if (!data.settled && data.player1Key === myKey && !matchSettled) {
                 matchSettled = true;
-                db.ref('quiz_matches/' + activeMatchId).update({ settled: true });
+                db.ref('quiz_matches/' + activeMatchId).update({ settled: true, status: 'finished' });
 
                 if (!isDraw) {
                     const winnerKey = iWon ? myKey : oppKey;
-                    const loserKey = iWon ? oppKey : myKey;
-
                     db.ref('users/' + winnerKey + '/points').transaction((pts) => {
                         return Math.max(0, (Number(pts) || 0) + 15);
-                    });
-                    db.ref('users/' + loserKey + '/points').transaction((pts) => {
-                        return Math.max(0, (Number(pts) || 0) - 15);
                     });
                 }
             }
@@ -1139,18 +1291,19 @@
 
             if (isDraw) {
                 titleEl.innerText = '🤝 تعادل في الجولة!';
-                detailsEl.innerText = `النتيجة: ${myScore} مقابل ${oppScore}. لم يتم خصم أو إضافة نقاط الفوز/الخسارة.`;
+                detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. لم يحصل أي طرف على مكافأة الفوز بالجولة.`;
             } else if (iWon) {
                 titleEl.innerText = '🏆 مبروك! أنت الفائز بالجولة (+15 نقطة)';
-                detailsEl.innerText = `نقاطك في الجولة: ${myScore} مقابل ${oppScore} لـ ${oppName}. تم منحك +15 نقطة إضافية!`;
+                detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. تم إضافة 15 نقطة كفائز بالجولة إلى رصيد حسابك.`;
             } else {
-                titleEl.innerText = '📉 انتهت الجولة بخسارتك (-15 نقطة)';
-                detailsEl.innerText = `نقاطك في الجولة: ${myScore} مقابل ${oppScore} لـ ${oppName}. تم خصم 15 نقطة من رصيدك.`;
+                titleEl.innerText = '📉 انتهت الجولة بخسارتك (0 نقطة)';
+                detailsEl.innerText = `نقاط الجولة: ${myRoundScore} مقابل ${oppRoundScore} لـ ${oppName}. حصل ${oppName} على 15 نقطة كفائز بالجولة وحصلت على 0 نقطة.`;
             }
         }
 
         function closeQuizMatchModal() {
             clearQuestionTimer();
+            clearSyncedAdvanceTimer();
             if (matchListenerRef) {
                 matchListenerRef.off();
                 matchListenerRef = null;
