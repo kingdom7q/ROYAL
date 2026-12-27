@@ -849,33 +849,40 @@
         async function sendChallengeToUserKey(targetKey, targetName) {
             const myKey = localStorage.getItem('user_key');
             const myName = localStorage.getItem('chat_username') || 'لاعب';
-            if (!myKey || !targetKey) return;
+            if (!myKey || !targetKey) {
+                return alert('تعذر إرسال التحدي: بيانات الحساب أو المنافس غير مكتملة.');
+            }
 
-            const challengeId = 'ch_' + Date.now();
-            const questions = await pickSevenQuestionsWithCooldown(myKey, targetKey);
+            try {
+                const challengeId = 'ch_' + Date.now();
+                const questions = await pickSevenQuestionsWithCooldown(myKey, targetKey);
 
-            await db.ref('quiz_challenge_responses/' + myKey + '/' + challengeId).set({
-                challengeId,
-                fromKey: myKey,
-                fromName: myName,
-                toKey: targetKey,
-                toName: targetName || 'الطرف الآخر',
-                status: 'pending',
-                createdAt: Date.now()
-            });
+                await db.ref('quiz_challenge_responses/' + myKey + '/' + challengeId).set({
+                    challengeId,
+                    fromKey: myKey,
+                    fromName: myName,
+                    toKey: targetKey,
+                    toName: targetName || 'الطرف الآخر',
+                    status: 'pending',
+                    createdAt: Date.now()
+                });
 
-            await db.ref('quiz_challenges/' + targetKey + '/' + challengeId).set({
-                challengeId,
-                fromKey: myKey,
-                fromName: myName,
-                toKey: targetKey,
-                toName: targetName || 'لاعب',
-                status: 'pending',
-                questions,
-                createdAt: Date.now()
-            });
+                await db.ref('quiz_challenges/' + targetKey + '/' + challengeId).set({
+                    challengeId,
+                    fromKey: myKey,
+                    fromName: myName,
+                    toKey: targetKey,
+                    toName: targetName || 'لاعب',
+                    status: 'pending',
+                    questions,
+                    createdAt: Date.now()
+                });
 
-            alert(`تم إرسال دعوة التحدي إلى ${targetName || 'الطرف الآخر'}. بانتظار قبوله أو رفضه.`);
+                alert(`تم إرسال دعوة التحدي إلى ${targetName || 'الطرف الآخر'}. بانتظار قبوله أو رفضه.`);
+            } catch (err) {
+                console.error('Challenge Error:', err);
+                alert('فشل إرسال التحدي بسبب خطأ: ' + (err.message || err));
+            }
         }
 
         function listenToChallengesAndMatches() {
