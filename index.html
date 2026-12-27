@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="سؤال" />
-  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%20%E2%80%94%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D9%84%D8%A7%D8%B9%D8%A8%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D9%85%D9%86%D8%A7%D9%81%D8%B3%D8%A7%D8%AA%22%2C%22short_name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0e17%22%2C%22theme_color%22%3A%22%230b0e17%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bcharset%3Dutf-8%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%2523f59e0b%27%2F%253E%253Ctext%2520x%3D%2796%27%2520y%3D%27124%27%2520text-anchor%3D%27middle%27%2520font-size%3D%27104%27%2520font-weight%3D%27900%27%2520fill%3D%27%2523111318%27%253E%D8%B3%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <link id="pwaManifestLink" rel="manifest" href="/ROYAL/manifest.json" />
   <title>سؤال — تطبيق اللاعبين والمنافسات</title>
   <style>
     :root {
@@ -863,42 +863,53 @@
 
     function syncManifestAndIcons(customSvg = "") {
       const iconUrl = buildPwaIconDataUrl(customSvg);
-      const manifest = {
-        name: "سؤال — تطبيق اللاعبين والمنافسات",
-        short_name: "سؤال",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#0b0e17",
-        theme_color: "#0b0e17",
-        dir: "rtl",
-        lang: "ar",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
+      const baseHref = location.pathname.includes("/ROYAL/") ? "/ROYAL/" : "./";
       const linkEl = document.getElementById("pwaManifestLink");
       if (linkEl) {
-        linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
+        if (!customSvg) {
+          linkEl.href = "/ROYAL/manifest.json";
+        } else {
+          const manifest = {
+            id: "/ROYAL/",
+            name: "سؤال — تطبيق اللاعبين والمنافسات",
+            short_name: "سؤال",
+            start_url: "/ROYAL/",
+            scope: "/ROYAL/",
+            display: "standalone",
+            background_color: "#0b0e17",
+            theme_color: "#0b0e17",
+            dir: "rtl",
+            lang: "ar",
+            icons: [
+              { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+              { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+            ]
+          };
+          linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
+        }
       }
+      void baseHref;
     }
 
     function registerInlineServiceWorker() {
       if (!("serviceWorker" in navigator)) return;
       if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
-      const swCode = `
-        self.addEventListener("install", () => self.skipWaiting());
-        self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
-        self.addEventListener("fetch", (event) => {
-          if (event.request.mode === "navigate") {
-            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-          }
-        });
-      `;
-      const blob = new Blob([swCode], { type: "application/javascript" });
-      const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
+      const swPath = location.pathname.startsWith("/ROYAL") ? "/ROYAL/sw.js" : "./sw.js";
+      const swScope = location.pathname.startsWith("/ROYAL") ? "/ROYAL/" : "./";
+      navigator.serviceWorker.register(swPath, { scope: swScope }).catch(() => {
+        const swCode = `
+          self.addEventListener("install", () => self.skipWaiting());
+          self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch", (event) => {
+            if (event.request.mode === "navigate") {
+              event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+            }
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      });
     }
 
     function refreshInstallButtonsVisibility() {
@@ -1601,9 +1612,7 @@
         updateDoc(doc(db, "users", user.uid), { online: true, lastSeen: serverTimestamp() }).catch(() => {});
         renderProfileUI();
         subscribeSocialAndNotifications();
-      }, () => {
-        // عند انقطاع مؤقت أو خطأ شبكة لا نعيد المستخدم لصفحة تسجيل الدخول
-      });
+      }, () => {});
     });
 
     function getUserRank(points = 0) {
