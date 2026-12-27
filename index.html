@@ -82,10 +82,10 @@
             <div class="flex items-center space-x-2.5 space-x-reverse min-w-0">
                 <img id="app-logo-header" src="" alt="شعار" class="w-10 h-10 rounded-full object-cover border border-yellow-500 shadow-sm shrink-0 bg-gray-700">
                 <div class="relative shrink-0">
-                    <img id="my-avatar-preview" src="" alt="صورتي" class="w-10 h-10 rounded-full object-cover border-2 border-yellow-500 cursor-pointer hover:opacity-85 transition shadow bg-gray-700" onclick="document.getElementById('avatar-input').click()" title="تغيير الصورة الشخصية">
+                    <img id="my-avatar-preview" src="" alt="ملفي الشخصي" class="w-10 h-10 rounded-full object-cover border-2 border-yellow-500 cursor-pointer hover:opacity-85 transition shadow bg-gray-700" onclick="openMyProfilePage()" title="فتح صفحة الملف الشخصي">
                     <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
                 </div>
-                <div class="min-w-0">
+                <div class="min-w-0 cursor-pointer" onclick="openMyProfilePage()" title="فتح صفحة الملف الشخصي">
                     <div class="flex items-center space-x-1 space-x-reverse">
                         <span id="app-title-header" class="text-base font-extrabold text-yellow-500 tracking-wider">سؤال</span>
                     </div>
@@ -98,6 +98,7 @@
                 </div>
             </div>
             <div class="flex items-center space-x-1.5 space-x-reverse shrink-0">
+                <button onclick="openMyProfilePage()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow border border-gray-600" title="الملف الشخصي">👤 ملفي</button>
                 <button onclick="openQuizHubModal()" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow">🏆 مسابقات</button>
                 <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition shadow flex items-center justify-center" title="إضافة صديق بالـ ID">+</button>
             </div>
@@ -117,6 +118,64 @@
                     <h3 class="text-xs font-bold text-gray-400 mb-2 px-1">الدردشات والمجموعات النشطة</h3>
                     <div id="saved-chats-list" class="flex flex-col space-y-2">
                         <p class="text-xs text-gray-500 text-center mt-10" id="no-chats-placeholder">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID أو أرسل أول رسالة لتثبيت المحادثة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صفحة الملف الشخصي الكاملة (لحسابي، أو لمستخدم آخر، أو لمشرف سؤال) -->
+            <div id="user-profile-page" class="hidden absolute inset-0 bg-gray-900 flex flex-col z-20 overflow-y-auto royal-transition">
+                <div class="p-3 bg-gray-800 border-b border-gray-700 flex items-center justify-between shadow shrink-0">
+                    <button onclick="closeProfilePage()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center shadow border border-gray-600">
+                        ➔ رجوع
+                    </button>
+                    <h2 id="profile-page-heading" class="text-sm font-extrabold text-yellow-400">الملف الشخصي</h2>
+                    <span class="w-12"></span>
+                </div>
+
+                <div class="flex-1 p-4 sm:p-6 flex flex-col items-center justify-start max-w-md w-full mx-auto">
+                    <div id="profile-page-card" class="w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5">
+
+                        <div class="flex flex-col items-center gap-2">
+                            <img id="profile-page-avatar" src="" alt="الصورة الشخصية" class="w-28 h-28 rounded-full object-cover shadow-xl bg-gray-900">
+                            <button id="profile-change-avatar-btn" onclick="document.getElementById('avatar-input').click()" class="hidden bg-gray-700 hover:bg-gray-600 text-yellow-300 px-3 py-1.5 rounded-xl text-xs font-bold border border-gray-600 transition">
+                                📷 تغيير الصورة الشخصية
+                            </button>
+                        </div>
+
+                        <!-- محتوى ملف المستخدم (حسابي أو مستخدم آخر) -->
+                        <div id="standard-profile-details" class="space-y-3">
+                            <h3 id="profile-page-name" class="text-xl font-extrabold text-white">اسم المستخدم</h3>
+                            <div class="flex items-center justify-center gap-2 flex-wrap">
+                                <span id="profile-page-id" class="text-xs bg-gray-900 px-3 py-1 rounded-lg text-yellow-400 font-bold border border-gray-700">ID: ---</span>
+                                <span id="profile-page-rank" class="text-xs px-3 py-1 rounded-lg font-extrabold">برونزي</span>
+                            </div>
+                            <div class="bg-gray-900/80 p-3.5 rounded-xl border border-gray-700/80 flex items-center justify-between text-xs">
+                                <span class="text-gray-400">النقاط والحالة:</span>
+                                <span id="profile-page-points-status" class="font-extrabold text-green-400">0 نقطة</span>
+                            </div>
+
+                            <!-- زر إرسال تحدٍ عند زيارة ملف مستخدم آخر -->
+                            <button id="profile-challenge-btn" onclick="challengeFromProfile()" class="hidden w-full bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-xl font-bold text-xs transition shadow-lg">
+                                ⚔️ إرسال تحدٍ (7 أسئلة)
+                            </button>
+
+                            <!-- أزرار تسجيل الخروج وحذف الحساب في صفحة ملفي الشخصي -->
+                            <div id="my-account-actions" class="hidden pt-3 border-t border-gray-700/80 space-y-2.5">
+                                <button onclick="logoutCurrentUserAccount()" class="w-full bg-amber-500 hover:bg-amber-600 text-black py-3 px-4 rounded-xl font-extrabold text-xs transition shadow-lg">
+                                    🚪 تسجيل الخروج
+                                </button>
+                                <button onclick="deleteCurrentUserAccount()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-xl font-extrabold text-xs transition shadow-lg">
+                                    🗑️ حذف الحساب نهائياً
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- محتوى ملف حساب مشرف سؤال -->
+                        <div id="admin-profile-details" class="hidden space-y-2 pt-1">
+                            <h3 id="admin-profile-name-row" class="text-xl font-black text-blue-400 flex items-center justify-center gap-1.5"></h3>
+                            <p class="text-sm font-extrabold text-blue-400">مشرف موثق من سؤال</p>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -171,39 +230,6 @@
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <!-- نافذة الملف الشخصي (لمستخدم أو لحساب مشرف سؤال) -->
-    <div id="user-profile-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
-        <div id="profile-modal-card" class="bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-gray-700 shadow-2xl space-y-4 relative">
-            <button onclick="closeUserProfileModal()" class="absolute top-4 left-4 bg-gray-700 hover:bg-gray-600 text-gray-200 w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center transition">✖</button>
-
-            <div class="flex justify-center pt-1">
-                <img id="profile-modal-avatar" src="" alt="الصورة الشخصية" class="w-24 h-24 rounded-full object-cover shadow-xl bg-gray-900">
-            </div>
-
-            <!-- محتوى ملف المستخدم العادي -->
-            <div id="standard-profile-details" class="space-y-2.5">
-                <h3 id="profile-modal-name" class="text-lg font-extrabold text-white">اسم المستخدم</h3>
-                <div class="flex items-center justify-center gap-2 flex-wrap">
-                    <span id="profile-modal-id" class="text-xs bg-gray-900 px-3 py-1 rounded-lg text-yellow-400 font-bold border border-gray-700">ID: ---</span>
-                    <span id="profile-modal-rank" class="text-xs px-3 py-1 rounded-lg font-extrabold">برونزي</span>
-                </div>
-                <div class="bg-gray-900/75 p-3 rounded-xl border border-gray-700/80 flex items-center justify-between text-xs">
-                    <span class="text-gray-400">النقاط والحالة:</span>
-                    <span id="profile-modal-points-status" class="font-extrabold text-green-400">0 نقطة</span>
-                </div>
-                <button id="profile-challenge-btn" onclick="challengeFromProfile()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow-lg">
-                    ⚔️ إرسال تحدٍ (7 أسئلة)
-                </button>
-            </div>
-
-            <!-- محتوى ملف حساب مشرف سؤال (بدون ID وبدون رتبة) -->
-            <div id="admin-profile-details" class="hidden space-y-2 pt-1">
-                <h3 id="admin-profile-name-row" class="text-xl font-black text-blue-400 flex items-center justify-center gap-1.5"></h3>
-                <p class="text-sm font-extrabold text-blue-400">مشرف موثق من سؤال</p>
-            </div>
         </div>
     </div>
 
@@ -368,6 +394,7 @@
         let myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
         let accountWatchRef = null;
         let accountWatchHandler = null;
+        let isManualAccountAction = false;
 
         let mediaRecorder;
         let audioChunks = [];
@@ -443,21 +470,85 @@
         }
 
         /* ==========================================================================
-           الملف الشخصي عند الضغط على صورة أو اسم الطرف في أعلى المحادثة
+           صفحة الملف الشخصي الكاملة + تسجيل الخروج + حذف الحساب
            ========================================================================== */
+        function closeProfilePage() {
+            const page = document.getElementById('user-profile-page');
+            if (page) page.classList.add('hidden');
+        }
+
+        function openMyProfilePage() {
+            const myKey = localStorage.getItem('user_key');
+            const myName = localStorage.getItem('chat_username') || 'مستخدم';
+            const myId = localStorage.getItem('custom_id') || '---';
+            const myRank = getRankByPoints(myCurrentPoints);
+
+            const page = document.getElementById('user-profile-page');
+            const headingEl = document.getElementById('profile-page-heading');
+            const card = document.getElementById('profile-page-card');
+            const avatarEl = document.getElementById('profile-page-avatar');
+            const changeAvatarBtn = document.getElementById('profile-change-avatar-btn');
+            const standardBox = document.getElementById('standard-profile-details');
+            const adminBox = document.getElementById('admin-profile-details');
+            const challengeBtn = document.getElementById('profile-challenge-btn');
+            const myActionsBox = document.getElementById('my-account-actions');
+
+            headingEl.innerText = 'ملفي الشخصي';
+            card.className = 'w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5';
+            adminBox.classList.add('hidden');
+            standardBox.classList.remove('hidden');
+            changeAvatarBtn.classList.remove('hidden');
+            challengeBtn.classList.add('hidden');
+            myActionsBox.classList.remove('hidden');
+
+            document.getElementById('profile-page-name').innerText = myName;
+            document.getElementById('profile-page-id').innerText = `ID: ${myId}`;
+            document.getElementById('profile-page-rank').innerText = myRank.name;
+            document.getElementById('profile-page-rank').setAttribute('style', myRank.badgeStyle);
+            document.getElementById('profile-page-points-status').innerText = `${myCurrentPoints} نقطة • متصل الآن`;
+            applyAvatarElementSafe(avatarEl, myCurrentAvatar, myRank.frameColor);
+
+            page.classList.remove('hidden');
+
+            if (myKey) {
+                db.ref('users/' + myKey).once('value').then((snap) => {
+                    const u = snap.val();
+                    if (!u) return;
+                    const pts = Math.max(0, Number(u.points) || 0);
+                    const rk = getRankByPoints(pts);
+                    const av = sanitizeAvatarUrl(u.avatar || myCurrentAvatar);
+                    document.getElementById('profile-page-name').innerText = u.username || myName;
+                    document.getElementById('profile-page-id').innerText = `ID: ${u.custom_id || myId}`;
+                    document.getElementById('profile-page-rank').innerText = rk.name;
+                    document.getElementById('profile-page-rank').setAttribute('style', rk.badgeStyle);
+                    document.getElementById('profile-page-points-status').innerText = `${pts} نقطة • متصل الآن`;
+                    applyAvatarElementSafe(avatarEl, av, rk.frameColor);
+                }).catch(() => {});
+            }
+        }
+
         function openCurrentPeerProfile() {
             if (!currentActiveChatUser || isGroupChat) return;
 
-            const modal = document.getElementById('user-profile-modal');
-            const card = document.getElementById('profile-modal-card');
-            const avatarEl = document.getElementById('profile-modal-avatar');
+            const page = document.getElementById('user-profile-page');
+            const headingEl = document.getElementById('profile-page-heading');
+            const card = document.getElementById('profile-page-card');
+            const avatarEl = document.getElementById('profile-page-avatar');
+            const changeAvatarBtn = document.getElementById('profile-change-avatar-btn');
             const standardBox = document.getElementById('standard-profile-details');
             const adminBox = document.getElementById('admin-profile-details');
             const adminNameRow = document.getElementById('admin-profile-name-row');
+            const challengeBtn = document.getElementById('profile-challenge-btn');
+            const myActionsBox = document.getElementById('my-account-actions');
+
+            changeAvatarBtn.classList.add('hidden');
+            myActionsBox.classList.add('hidden');
 
             if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
-                card.className = 'sual-admin-profile-banner p-6 rounded-2xl w-full max-w-sm text-center space-y-4 relative';
+                headingEl.innerText = ADMIN_DISPLAY_NAME;
+                card.className = 'w-full sual-admin-profile-banner p-6 rounded-2xl text-center space-y-5';
                 standardBox.classList.add('hidden');
+                challengeBtn.classList.add('hidden');
                 adminBox.classList.remove('hidden');
                 if (adminNameRow) {
                     adminNameRow.innerHTML = `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-5 h-5')}`;
@@ -470,27 +561,29 @@
                     applyAvatarElementSafe(avatarEl, currentActiveChatMeta.avatar, '#1D9BF0');
                 });
 
-                modal.classList.remove('hidden');
+                page.classList.remove('hidden');
                 return;
             }
 
-            card.className = 'bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-gray-700 shadow-2xl space-y-4 relative';
+            headingEl.innerText = 'الملف الشخصي';
+            card.className = 'w-full bg-gray-800 p-6 rounded-2xl text-center border border-gray-700 shadow-2xl space-y-5';
             adminBox.classList.add('hidden');
             standardBox.classList.remove('hidden');
+            challengeBtn.classList.remove('hidden');
 
             const fallbackName = currentActiveChatMeta.username || 'مستخدم';
             const fallbackId = currentActiveChatMeta.custom_id || '---';
             const fallbackAvatar = sanitizeAvatarUrl(currentActiveChatMeta.avatar);
             const fallbackRank = getRankByPoints(0);
 
-            document.getElementById('profile-modal-name').innerText = fallbackName;
-            document.getElementById('profile-modal-id').innerText = `ID: ${fallbackId}`;
-            document.getElementById('profile-modal-rank').innerText = fallbackRank.name;
-            document.getElementById('profile-modal-rank').setAttribute('style', fallbackRank.badgeStyle);
-            document.getElementById('profile-modal-points-status').innerText = '0 نقطة • جاري التحقق...';
+            document.getElementById('profile-page-name').innerText = fallbackName;
+            document.getElementById('profile-page-id').innerText = `ID: ${fallbackId}`;
+            document.getElementById('profile-page-rank').innerText = fallbackRank.name;
+            document.getElementById('profile-page-rank').setAttribute('style', fallbackRank.badgeStyle);
+            document.getElementById('profile-page-points-status').innerText = '0 نقطة • جاري التحقق...';
             applyAvatarElementSafe(avatarEl, fallbackAvatar, fallbackRank.frameColor);
 
-            modal.classList.remove('hidden');
+            page.classList.remove('hidden');
 
             db.ref('users/' + currentActiveChatUser).once('value').then((snap) => {
                 const u = snap.val();
@@ -508,26 +601,21 @@
                 currentActiveChatMeta.custom_id = uId;
                 currentActiveChatMeta.avatar = uAvatar;
 
-                document.getElementById('profile-modal-name').innerText = uName;
-                document.getElementById('profile-modal-id').innerText = `ID: ${uId}`;
-                document.getElementById('profile-modal-rank').innerText = uRank.name;
-                document.getElementById('profile-modal-rank').setAttribute('style', uRank.badgeStyle);
-                document.getElementById('profile-modal-points-status').innerText = `${uPoints} نقطة • ${statusLabel}`;
+                document.getElementById('profile-page-name').innerText = uName;
+                document.getElementById('profile-page-id').innerText = `ID: ${uId}`;
+                document.getElementById('profile-page-rank').innerText = uRank.name;
+                document.getElementById('profile-page-rank').setAttribute('style', uRank.badgeStyle);
+                document.getElementById('profile-page-points-status').innerText = `${uPoints} نقطة • ${statusLabel}`;
                 applyAvatarElementSafe(avatarEl, uAvatar, uRank.frameColor);
             }).catch(() => {});
         }
 
-        function closeUserProfileModal() {
-            const modal = document.getElementById('user-profile-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
         function challengeFromProfile() {
-            closeUserProfileModal();
+            closeProfilePage();
             challengeCurrentChatPeer();
         }
 
-        function forceLogoutToRegister(messageText) {
+        function resetLocalSessionToLogin(noticeText) {
             if (statusInterval) {
                 clearInterval(statusInterval);
                 statusInterval = null;
@@ -548,7 +636,10 @@
             } catch (e) {}
 
             currentActiveChatUser = null;
-            closeUserProfileModal();
+            myCurrentPoints = 0;
+            myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
+
+            closeProfilePage();
             document.getElementById('chat-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('active-chat-view').classList.add('hidden');
@@ -557,11 +648,59 @@
             document.getElementById('add-contact-modal').classList.add('hidden');
             document.getElementById('register-screen').classList.remove('hidden');
 
+            const userInput = document.getElementById('username-input');
+            if (userInput) userInput.value = '';
+
             const banner = document.getElementById('session-notice-banner');
             if (banner) {
-                banner.innerText = messageText || 'تم حذف حسابك أو إنهاء جلستك بواسطة الإدارة. يرجى تسجيل الدخول من جديد.';
-                banner.classList.remove('hidden');
+                if (noticeText) {
+                    banner.innerText = noticeText;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.innerText = '';
+                    banner.classList.add('hidden');
+                }
             }
+        }
+
+        function logoutCurrentUserAccount() {
+            const myKey = localStorage.getItem('user_key') || localStorage.getItem('royal_req_id');
+            isManualAccountAction = true;
+            if (myKey) {
+                db.ref('users/' + myKey).update({ online: false, lastSeen: Date.now() }).catch(() => {});
+            }
+            resetLocalSessionToLogin('تم تسجيل خروجك بنجاح. يمكنك تسجيل الدخول بحسابك أو تقديم طلب جديد.');
+            setTimeout(() => { isManualAccountAction = false; }, 300);
+        }
+
+        async function deleteCurrentUserAccount() {
+            const confirmed = confirm('هل أنت متأكد من حذف حسابك نهائياً؟ سيتم مسح بيانات حسابك ولن تتمكن من استرجاعه.');
+            if (!confirmed) return;
+
+            const myKey = localStorage.getItem('user_key') || localStorage.getItem('royal_req_id');
+            isManualAccountAction = true;
+
+            if (myKey) {
+                try {
+                    await Promise.all([
+                        db.ref('users/' + myKey).remove(),
+                        db.ref('chats_list/' + myKey).remove(),
+                        db.ref('group_chats/' + myKey).remove(),
+                        db.ref('quiz_question_history/' + myKey).remove(),
+                        db.ref('quiz_rounds_count/' + myKey).remove()
+                    ]);
+                } catch (err) {
+                    console.error('Delete account error:', err);
+                }
+            }
+
+            resetLocalSessionToLogin('تم حذف حسابك نهائياً. يمكنك إنشاء حساب جديد من هنا.');
+            setTimeout(() => { isManualAccountAction = false; }, 300);
+        }
+
+        function forceLogoutToRegister(messageText) {
+            if (isManualAccountAction) return;
+            resetLocalSessionToLogin(messageText || 'تم حذف حسابك أو إنهاء جلستك بواسطة الإدارة. يرجى تسجيل الدخول من جديد.');
         }
 
         function getRankByPoints(pts) {
@@ -1861,7 +2000,8 @@
                 reader.onload = function(e) {
                     const dataUrl = e.target.result;
                     myCurrentAvatar = dataUrl;
-                    applyAvatarElementSafe(document.getElementById('my-avatar-preview'), dataUrl);
+                    applyAvatarElementSafe(document.getElementById('my-avatar-preview'), dataUrl, getRankByPoints(myCurrentPoints).frameColor);
+                    applyAvatarElementSafe(document.getElementById('profile-page-avatar'), dataUrl, getRankByPoints(myCurrentPoints).frameColor);
                     const myKey = localStorage.getItem('user_key');
                     if (myKey) db.ref('users/' + myKey).update({ avatar: dataUrl });
                 };
@@ -1893,6 +2033,7 @@
         }
 
         function openGroupChat(gId, name, avatar) {
+            closeProfilePage();
             currentActiveChatUser = gId;
             currentActiveChatMeta = { username: name, custom_id: '', avatar: sanitizeAvatarUrl(avatar), isAdmin: false };
             isGroupChat = true;
@@ -1906,7 +2047,7 @@
 
         function closeActiveChat() {
             currentActiveChatUser = null;
-            closeUserProfileModal();
+            closeProfilePage();
             document.getElementById('active-chat-view').classList.add('hidden');
         }
 
@@ -1933,6 +2074,7 @@
         }
 
         function openChatWithUser(uKey, uName, uId, uAvatar, isAdminFlag) {
+            closeProfilePage();
             const adminTarget = isAdminChatTarget(uKey, { isAdmin: isAdminFlag });
             currentActiveChatUser = uKey;
             currentActiveChatMeta = {
