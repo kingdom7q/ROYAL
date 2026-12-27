@@ -24,12 +24,16 @@ jobs:
           api-level: 34
           build-tools: "34.0.0"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Generate Android project
         run: |
+          set -e
+          rm -rf soal-android
           mkdir -p soal-android/app/src/main/java/com/soal/app
           mkdir -p soal-android/app/src/main/res/layout
           mkdir -p soal-android/app/src/main/res/values
-          mkdir -p soal-android/gradle/wrapper
 
           cat << 'EOF' > soal-android/settings.gradle
           rootProject.name = "SoalApp"
@@ -54,14 +58,6 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > soal-android/gradle/wrapper/gradle-wrapper.properties
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.2.1-bin.zip
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          EOF
-
           cat << 'EOF' > soal-android/app/build.gradle
           plugins {
             id 'com.android.application'
@@ -80,6 +76,10 @@ jobs:
               release {
                 minifyEnabled false
               }
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
             }
           }
           dependencies {
@@ -165,9 +165,8 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        run: |
-          cd soal-android
-          gradle assembleDebug --no-daemon || (curl -sSL https://services.gradle.org/distributions/gradle-8.2.1-bin.zip -o gradle.zip && unzip -q gradle.zip && ./gradle-8.2.1/bin/gradle assembleDebug --no-daemon)
+        working-directory: soal-android
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
