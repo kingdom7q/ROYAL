@@ -50,7 +50,8 @@
             <img id="app-logo-register" src="" alt="شعار التطبيق" class="w-20 h-20 rounded-full object-cover border-2 border-yellow-500 shadow-xl bg-gray-700">
         </div>
         <h1 id="app-title-register" class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
-        <p class="text-gray-400 text-xs mb-6">نظام المحادثة والمسابقات الخاص والمشفر</p>
+        <p class="text-gray-400 text-xs mb-4">نظام المحادثة والمسابقات الخاص والمشفر</p>
+        <div id="session-notice-banner" class="hidden mb-4 p-2.5 rounded-xl bg-red-900/40 border border-red-500/50 text-red-200 text-xs font-semibold"></div>
         <div class="space-y-4">
             <input type="text" id="username-input" placeholder="أدخل اسمك..." class="w-full p-3.5 bg-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 royal-transition shadow-inner">
             <button onclick="checkUsername()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3.5 rounded-xl font-bold transition shadow-lg text-xs royal-transition">قدم طلب تفعيل الحساب</button>
@@ -145,6 +146,11 @@
                         <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded-lg font-bold text-xs transition shrink-0 shadow">إرسال</button>
                     </div>
 
+                    <!-- تنبيه منع مراسلة حساب مشرف سؤال -->
+                    <div id="admin-readonly-group" class="hidden w-full p-2.5 rounded-lg bg-blue-950/50 border border-blue-500/40 text-center text-xs text-blue-200 font-semibold">
+                        هذا الحساب خاص بـ <strong>مشرف سؤال</strong> — رسائله إشرافية فقط ولا يمكن للمستخدمين مراسلته.
+                    </div>
+
                     <!-- شريط معاينة التسجيل الصوتي المخصص -->
                     <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-2 rounded-lg border border-gray-600 shadow-inner">
                         <div class="flex items-center space-x-2.5 space-x-reverse flex-1">
@@ -235,11 +241,11 @@
     <div id="quiz-match-modal" class="hidden fixed inset-0 w-full h-[100dvh] bg-gray-900 z-50 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto royal-transition">
         <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col justify-between gap-4">
 
-            <!-- الشريط العلوي: حسابي على اليمين، العداد في المنتصف، حساب الخصم على اليسار -->
+            <!-- الشريط العلوي -->
             <div class="bg-gray-800/95 p-3 sm:p-4 rounded-2xl border border-yellow-500/40 shadow-2xl">
                 <div class="grid grid-cols-3 items-center gap-2 text-center">
 
-                    <!-- حسابي (دائماً على اليمين) -->
+                    <!-- حسابي -->
                     <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
                         <img id="match-my-avatar" src="" alt="صورتي" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-gray-800" style="border: 3px solid #CD7F32;">
                         <span id="match-my-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">حسابي</span>
@@ -257,7 +263,7 @@
                         </div>
                     </div>
 
-                    <!-- حساب الخصم (دائماً على اليسار) -->
+                    <!-- حساب الخصم -->
                     <div class="flex flex-col items-center justify-center bg-gray-900/60 p-2.5 rounded-xl border border-gray-700">
                         <img id="match-opp-avatar" src="" alt="صورة الخصم" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shadow bg-gray-800" style="border: 3px solid #CD7F32;">
                         <span id="match-opp-name" class="text-xs sm:text-sm font-extrabold text-white mt-1.5 truncate max-w-full">الخصم</span>
@@ -304,6 +310,10 @@
             </svg>`
         );
 
+        const ADMIN_SENDER_KEY = "ADMIN_SUAL";
+        const ADMIN_DISPLAY_NAME = "مشرف سؤال";
+        const ADMIN_SUBTITLE = "مشرف موثق من سؤال";
+
         const firebaseConfig = {
             databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
         };
@@ -311,12 +321,14 @@
         const db = firebase.database();
 
         let currentActiveChatUser = null;
-        let currentActiveChatMeta = { username: '', custom_id: '', avatar: DEFAULT_AVATAR_DATA_URI };
+        let currentActiveChatMeta = { username: '', custom_id: '', avatar: DEFAULT_AVATAR_DATA_URI, isAdmin: false };
         let isGroupChat = false;
         let statusInterval = null;
         let currentAppName = 'ROYAL';
         let myCurrentPoints = 0;
         let myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
+        let accountWatchRef = null;
+        let accountWatchHandler = null;
 
         let mediaRecorder;
         let audioChunks = [];
@@ -337,9 +349,6 @@
 
         const livePlayerProfiles = {};
 
-        /* ==========================================================================
-           نظام الرتب والألوان (15 رتبة حسب عدد النقاط + لون الإطار المطابق للرتبة)
-           ========================================================================== */
         const RANKS_CONFIG = [
             { min: 0, max: 500, name: 'برونزي', frameColor: '#CD7F32', badgeStyle: 'background:#CD7F32;color:#111827;' },
             { min: 501, max: 1000, name: 'فضي', frameColor: '#C0C0C0', badgeStyle: 'background:#C0C0C0;color:#111827;' },
@@ -376,6 +385,50 @@
             if (frameColor) {
                 imgEl.style.border = `3px solid ${frameColor}`;
                 imgEl.style.boxShadow = `0 0 10px ${frameColor}66`;
+            }
+        }
+
+        function verifiedBadgeSvg() {
+            return `<span title="${ADMIN_SUBTITLE}" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500 text-white text-[10px] font-black shadow shrink-0">✓</span>`;
+        }
+
+        function isAdminChatTarget(targetKey, meta) {
+            return targetKey === ADMIN_SENDER_KEY || Boolean(meta && meta.isAdmin);
+        }
+
+        function forceLogoutToRegister(messageText) {
+            if (statusInterval) {
+                clearInterval(statusInterval);
+                statusInterval = null;
+            }
+            if (accountWatchRef && accountWatchHandler) {
+                accountWatchRef.off('value', accountWatchHandler);
+                accountWatchRef = null;
+                accountWatchHandler = null;
+            }
+            clearQuestionTimer();
+            clearSyncedAdvanceTimer();
+
+            try {
+                localStorage.removeItem('royal_req_id');
+                localStorage.removeItem('chat_username');
+                localStorage.removeItem('custom_id');
+                localStorage.removeItem('user_key');
+            } catch (e) {}
+
+            currentActiveChatUser = null;
+            document.getElementById('chat-screen').classList.add('hidden');
+            document.getElementById('pending-screen').classList.add('hidden');
+            document.getElementById('active-chat-view').classList.add('hidden');
+            document.getElementById('quiz-match-modal').classList.add('hidden');
+            document.getElementById('quiz-hub-modal').classList.add('hidden');
+            document.getElementById('add-contact-modal').classList.add('hidden');
+            document.getElementById('register-screen').classList.remove('hidden');
+
+            const banner = document.getElementById('session-notice-banner');
+            if (banner) {
+                banner.innerText = messageText || 'تم حذف حسابك أو إنهاء جلستك بواسطة الإدارة. يرجى تسجيل الدخول من جديد.';
+                banner.classList.remove('hidden');
             }
         }
 
@@ -428,7 +481,7 @@
         }
 
         /* ==========================================================================
-           بنك 10,000 سؤال مستقل (سؤال مستقل لكل خانة من 0 إلى 9999) عبر 8 مواضيع
+           بنك 10,000 سؤال مستقل عبر 8 مواضيع
            ========================================================================== */
         const QUIZ_TOPICS = [
             { code: 'general', label: 'سؤال عام' },
@@ -783,8 +836,7 @@
         }
 
         /* ==========================================================================
-           دعوات التحدي، شاشة الجولة الكاملة، صور الحسابات الحية، إطارات الرتب،
-           نقاط السرعة (15 / 10 / 0)، الانتقال المتزامن، ومكافأة الفائز (+15)
+           دعوات التحدي وشاشة الجولة الكاملة
            ========================================================================== */
         let activeMatchId = null;
         let activeMatchData = null;
@@ -908,7 +960,7 @@
         }
 
         function challengeCurrentChatPeer() {
-            if (!currentActiveChatUser || isGroupChat) return;
+            if (!currentActiveChatUser || isGroupChat || isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) return;
             sendChallengeToUserKey(currentActiveChatUser, currentActiveChatMeta.username);
         }
 
@@ -1384,15 +1436,43 @@
         }
 
         /* ==========================================================================
-           لوحة الصدارة ومتابعة نقاط وصورة المستخدم الحالي
+           لوحة الصدارة ومتابعة الحساب (حذف فوري / حظر فوري / نقاط / صورة)
            ========================================================================== */
         function listenToMyPoints() {
             const myKey = localStorage.getItem('user_key');
             if (!myKey) return;
 
-            db.ref('users/' + myKey).on('value', (snap) => {
+            if (accountWatchRef && accountWatchHandler) {
+                accountWatchRef.off('value', accountWatchHandler);
+            }
+
+            accountWatchRef = db.ref('users/' + myKey);
+            accountWatchHandler = (snap) => {
+                if (!snap.exists()) {
+                    forceLogoutToRegister('تم حذف حسابك بواسطة مشرف سؤال. أعد تقديم طلب تسجيل الدخول.');
+                    return;
+                }
+
                 const uData = snap.val();
-                if (!uData) return;
+                if (!uData) {
+                    forceLogoutToRegister('تم حذف حسابك بواسطة مشرف سؤال.');
+                    return;
+                }
+
+                if (uData.status === 'banned') {
+                    const reasonText = uData.banReason ? `السبب: ${uData.banReason}` : 'تم حظر حسابك من قِبل الإدارة.';
+                    forceLogoutToRegister(`حسابك محظور حالياً. ${reasonText}`);
+                    return;
+                }
+
+                if (uData.custom_id) {
+                    localStorage.setItem('custom_id', uData.custom_id);
+                    document.getElementById('my-id-display').innerText = 'ID: ' + uData.custom_id;
+                }
+                if (uData.username) {
+                    localStorage.setItem('chat_username', uData.username);
+                    document.getElementById('my-name-display').innerText = uData.username;
+                }
 
                 if (uData.points === null || uData.points === undefined) {
                     db.ref('users/' + myKey).update({ points: 0 });
@@ -1404,7 +1484,9 @@
                 const cleanAv = sanitizeAvatarUrl(uData.avatar);
                 myCurrentAvatar = cleanAv;
                 applyAvatarElementSafe(document.getElementById('my-avatar-preview'), cleanAv, getRankByPoints(myCurrentPoints).frameColor);
-            });
+            };
+
+            accountWatchRef.on('value', accountWatchHandler);
         }
 
         function loadLeaderboard() {
@@ -1453,9 +1535,10 @@
         }
 
         /* ==========================================================================
-           وظائف التسجيل الصوتي، الإعدادات، المجموعات، والمحادثات المثبتة
+           وظائف التسجيل الصوتي، الإعدادات، المجموعات، والمحادثات
            ========================================================================== */
         async function toggleVoiceRecording() {
+            if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) return;
             const btn = document.getElementById('voice-record-btn');
             const defaultGroup = document.getElementById('default-input-group');
             const previewGroup = document.getElementById('voice-preview-group');
@@ -1522,11 +1605,13 @@
             }
             recordedAudioBase64 = null;
             document.getElementById('voice-preview-group').classList.add('hidden');
-            document.getElementById('default-input-group').classList.remove('hidden');
+            if (!isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
+                document.getElementById('default-input-group').classList.remove('hidden');
+            }
         }
 
         function sendRecordedAudio() {
-            if (!recordedAudioBase64) return;
+            if (!recordedAudioBase64 || isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) return;
             if (previewAudioObj) {
                 previewAudioObj.pause();
                 previewAudioObj = null;
@@ -1555,6 +1640,9 @@
             const usernameInput = document.getElementById('username-input').value.trim();
             if (!usernameInput) return alert('يرجى إدخال اسم المستخدم أولاً.');
 
+            const banner = document.getElementById('session-notice-banner');
+            if (banner) banner.classList.add('hidden');
+
             const requestId = localStorage.getItem('royal_req_id') || ('req_' + Date.now());
             db.ref('users/' + requestId).set({
                 username: usernameInput,
@@ -1579,9 +1667,11 @@
             db.ref('users/' + requestId).on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (!data) {
-                    localStorage.clear();
-                    document.getElementById('pending-screen').classList.add('hidden');
-                    document.getElementById('register-screen').classList.remove('hidden');
+                    forceLogoutToRegister('تم حذف طلبك أو حسابك بواسطة مشرف سؤال.');
+                    return;
+                }
+                if (data.status === 'banned') {
+                    forceLogoutToRegister(data.banReason ? `حسابك محظور: ${data.banReason}` : 'حسابك محظور من قِبل الإدارة.');
                     return;
                 }
                 if (data.status === 'active') {
@@ -1604,7 +1694,15 @@
             const myKey = localStorage.getItem('user_key');
             if (myKey) {
                 db.ref('users/' + myKey).once('value', (snap) => {
+                    if (!snap.exists()) {
+                        forceLogoutToRegister('تم حذف حسابك بواسطة مشرف سؤال.');
+                        return;
+                    }
                     const u = snap.val();
+                    if (u.status === 'banned') {
+                        forceLogoutToRegister(u.banReason ? `حسابك محظور: ${u.banReason}` : 'حسابك محظور من قِبل الإدارة.');
+                        return;
+                    }
                     const av = (u && u.avatar) ? sanitizeAvatarUrl(u.avatar) : sanitizeAvatarUrl(avatarUrl);
                     myCurrentAvatar = av;
                     applyAvatarElementSafe(document.getElementById('my-avatar-preview'), av);
@@ -1621,21 +1719,8 @@
 
             loadSavedChats();
             loadMyGroups();
-            startGlobalAccountWatch();
             listenToMyPoints();
             listenToChallengesAndMatches();
-        }
-
-        function startGlobalAccountWatch() {
-            const myKey = localStorage.getItem('user_key');
-            if (!myKey) return;
-
-            db.ref('users/' + myKey).on('value', (snapshot) => {
-                if (!snapshot.exists()) {
-                    localStorage.clear();
-                    location.reload();
-                }
-            });
         }
 
         function updateProfileAvatar(input) {
@@ -1677,8 +1762,11 @@
 
         function openGroupChat(gId, name, avatar) {
             currentActiveChatUser = gId;
+            currentActiveChatMeta = { username: name, custom_id: '', avatar: sanitizeAvatarUrl(avatar), isAdmin: false };
             isGroupChat = true;
             document.getElementById('challenge-peer-btn').classList.add('hidden');
+            document.getElementById('admin-readonly-group').classList.add('hidden');
+            document.getElementById('default-input-group').classList.remove('hidden');
             document.getElementById('active-chat-view').classList.remove('hidden');
             document.getElementById('chat-header-info').innerHTML = `<img src="${sanitizeAvatarUrl(avatar)}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-500 bg-gray-700"><span class="font-bold text-xs text-yellow-400">${name}</span>`;
             loadGroupMessages(gId);
@@ -1704,24 +1792,52 @@
                 });
                 if (fData) {
                     closeAddContactModal();
-                    openChatWithUser(fKey, fData.username, sId, fData.avatar);
+                    openChatWithUser(fKey, fData.username, sId, fData.avatar, false);
                 } else {
                     alert('لم يتم العثور على مستخدم بهذا الـ ID.');
                 }
             });
         }
 
-        function openChatWithUser(uKey, uName, uId, uAvatar) {
+        function openChatWithUser(uKey, uName, uId, uAvatar, isAdminFlag) {
+            const adminTarget = isAdminChatTarget(uKey, { isAdmin: isAdminFlag });
             currentActiveChatUser = uKey;
             currentActiveChatMeta = {
-                username: uName || 'مستخدم',
-                custom_id: uId || '',
-                avatar: sanitizeAvatarUrl(uAvatar)
+                username: adminTarget ? ADMIN_DISPLAY_NAME : (uName || 'مستخدم'),
+                custom_id: adminTarget ? '' : (uId || ''),
+                avatar: sanitizeAvatarUrl(uAvatar),
+                isAdmin: adminTarget
             };
             isGroupChat = false;
-            document.getElementById('challenge-peer-btn').classList.remove('hidden');
             document.getElementById('active-chat-view').classList.remove('hidden');
-            document.getElementById('chat-header-info').innerHTML = `<img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-500 bg-gray-700"><span class="font-bold text-xs text-yellow-400">${currentActiveChatMeta.username}</span>`;
+
+            const headerInfo = document.getElementById('chat-header-info');
+            const challengeBtn = document.getElementById('challenge-peer-btn');
+            const defaultInputGroup = document.getElementById('default-input-group');
+            const adminReadonlyGroup = document.getElementById('admin-readonly-group');
+            const voicePreviewGroup = document.getElementById('voice-preview-group');
+
+            voicePreviewGroup.classList.add('hidden');
+
+            if (adminTarget) {
+                challengeBtn.classList.add('hidden');
+                defaultInputGroup.classList.add('hidden');
+                adminReadonlyGroup.classList.remove('hidden');
+                headerInfo.innerHTML = `
+                    <img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-9 h-9 rounded-full object-cover border-2 border-blue-400 bg-blue-950 shrink-0">
+                    <div class="flex flex-col leading-tight truncate">
+                        <span class="font-extrabold text-sm text-blue-400 flex items-center gap-1 truncate">
+                            ${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}
+                        </span>
+                        <span class="text-[10px] text-blue-200 truncate">${ADMIN_SUBTITLE}</span>
+                    </div>
+                `;
+            } else {
+                challengeBtn.classList.remove('hidden');
+                adminReadonlyGroup.classList.add('hidden');
+                defaultInputGroup.classList.remove('hidden');
+                headerInfo.innerHTML = `<img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-8 h-8 rounded-full object-cover border border-yellow-500 bg-gray-700"><span class="font-bold text-xs text-yellow-400">${currentActiveChatMeta.username}</span>`;
+            }
 
             loadMessages(uKey);
         }
@@ -1777,16 +1893,20 @@
                     pinnedSection.classList.remove('hidden');
                     pinnedChats.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
                     pinnedChats.forEach(chat => {
-                        const safeName = (chat.data.username || 'مستخدم').replace(/'/g, "\\'");
+                        const isAdminItem = isAdminChatTarget(chat.key, chat.data);
+                        const displayName = isAdminItem ? ADMIN_DISPLAY_NAME : (chat.data.username || 'مستخدم');
+                        const safeName = displayName.replace(/'/g, "\\'");
                         const safeAvatar = sanitizeAvatarUrl(chat.data.avatar);
-                        const previewText = chat.data.lastMessagePreview || 'محادثة مثبتة';
+                        const previewText = chat.data.lastMessagePreview || (isAdminItem ? ADMIN_SUBTITLE : 'محادثة مثبتة');
                         pinnedList.insertAdjacentHTML('beforeend', `
-                            <div id="chat_item_${chat.key}" class="p-3 bg-yellow-900/20 hover:bg-yellow-900/35 rounded-xl flex items-center justify-between space-x-3 space-x-reverse border border-yellow-500/40 transition shadow-sm">
-                                <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}')" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
-                                    <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border border-yellow-500/60 shrink-0 bg-gray-700">
+                            <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-gray-900 border-blue-400/50' : 'bg-yellow-900/20 hover:bg-yellow-900/35 border-yellow-500/40'} rounded-xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
+                                <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}', ${isAdminItem})" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
+                                    <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-yellow-500/60'} shrink-0 bg-gray-700">
                                     <div class="flex-1 truncate">
-                                        <p class="font-bold text-xs text-yellow-300 truncate">📌 ${chat.data.username}</p>
-                                        <p class="text-[10px] text-gray-300 truncate">${previewText}</p>
+                                        <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-yellow-300'} truncate">
+                                            ${isAdminItem ? `${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}` : `📌 ${chat.data.username}`}
+                                        </p>
+                                        <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-300'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                     </div>
                                 </div>
                                 <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', true)" class="bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-yellow-500/30 shrink-0">إلغاء التثبيت</button>
@@ -1799,16 +1919,20 @@
 
                 regularChats.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
                 regularChats.forEach(chat => {
-                    const safeName = (chat.data.username || 'مستخدم').replace(/'/g, "\\'");
+                    const isAdminItem = isAdminChatTarget(chat.key, chat.data);
+                    const displayName = isAdminItem ? ADMIN_DISPLAY_NAME : (chat.data.username || 'مستخدم');
+                    const safeName = displayName.replace(/'/g, "\\'");
                     const safeAvatar = sanitizeAvatarUrl(chat.data.avatar);
-                    const previewText = chat.data.lastMessagePreview || 'انقر لفتح المحادثة';
+                    const previewText = chat.data.lastMessagePreview || (isAdminItem ? ADMIN_SUBTITLE : 'انقر لفتح المحادثة');
                     listDiv.insertAdjacentHTML('beforeend', `
-                        <div id="chat_item_${chat.key}" class="p-3 bg-gray-700/50 hover:bg-gray-700 rounded-xl flex items-center justify-between space-x-3 space-x-reverse border border-gray-700 transition shadow-sm">
-                            <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}')" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
-                                <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border border-gray-600 shrink-0 bg-gray-700">
+                        <div id="chat_item_${chat.key}" class="p-3 ${isAdminItem ? 'bg-gradient-to-l from-blue-950/90 via-indigo-950/80 to-gray-900 border-blue-400/50' : 'bg-gray-700/50 hover:bg-gray-700 border-gray-700'} rounded-xl flex items-center justify-between space-x-3 space-x-reverse border transition shadow-sm">
+                            <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}', ${isAdminItem})" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
+                                <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-gray-600'} shrink-0 bg-gray-700">
                                 <div class="flex-1 truncate">
-                                    <p class="font-bold text-xs text-white truncate">${chat.data.username}</p>
-                                    <p class="text-[10px] text-gray-400 truncate">${previewText}</p>
+                                    <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-white'} truncate">
+                                        ${isAdminItem ? `${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}` : chat.data.username}
+                                    </p>
+                                    <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-400'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                 </div>
                             </div>
                             <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', false)" class="bg-gray-800 hover:bg-gray-900 text-yellow-400 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-gray-600 shrink-0">📌 تثبيت</button>
@@ -1819,6 +1943,9 @@
         }
 
         function sendMessage() {
+            if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
+                return alert('لا يمكنك إرسال رسائل إلى حساب مشرف سؤال.');
+            }
             const input = document.getElementById('message-input');
             const text = input.value.trim();
             if (!text || !currentActiveChatUser) return;
@@ -1827,6 +1954,10 @@
         }
 
         function sendImageMessage(input) {
+            if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
+                input.value = '';
+                return alert('لا يمكنك إرسال صور إلى حساب مشرف سؤال.');
+            }
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = e => saveMessageToDB({ text: e.target.result, type: 'image' });
@@ -1842,6 +1973,11 @@
 
         function saveMessageToDB(msgData) {
             const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+            if (!isGroupChat && isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
+                return alert('لا يمكنك إرسال رسائل إلى حساب مشرف سؤال.');
+            }
+
             const msgId = 'msg_' + Date.now();
             const now = Date.now();
             const preview = formatPreviewText(msgData);
@@ -1910,15 +2046,23 @@
                 snap.forEach(child => {
                     const m = child.val();
                     const isMe = m.sender === myKey;
+                    const isAdminMsg = m.sender === ADMIN_SENDER_KEY;
                     let content = m.type === 'image'
                         ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-gray-600" onclick="openImageModal('${m.content}')">`
                         : (m.type === 'audio'
                             ? `<audio controls class="w-52 h-9"><source src="${m.content}"></audio>`
                             : `<span>${m.content}</span>`);
 
+                    const bubbleStyle = isMe
+                        ? 'bg-yellow-600 text-black font-semibold shadow'
+                        : (isAdminMsg
+                            ? 'bg-blue-950/90 text-blue-100 border border-blue-400/50 shadow'
+                            : 'bg-gray-700 text-white shadow');
+
                     container.innerHTML += `
-                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
-                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold shadow' : 'bg-gray-700 text-white shadow'}">${content}</div>
+                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
+                            ${isAdminMsg ? `<span class="text-[10px] font-extrabold text-blue-400 mb-0.5 flex items-center gap-1">${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}</span>` : ''}
+                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${bubbleStyle}">${content}</div>
                         </div>
                     `;
                 });
