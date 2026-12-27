@@ -180,14 +180,14 @@
         </div>
     </div>
 
-    <!-- إشعار منبثق فوري عند وصول دعوة تحدٍ من لاعب آخر -->
+    <!-- إشعار منبثق في وسط الشاشة عند وصول دعوة تحدٍ من لاعب آخر -->
     <div id="incoming-challenge-popup" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
         <div class="bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-purple-500/50 shadow-2xl space-y-4">
             <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-purple-600/25 border border-purple-400/40 text-2xl mx-auto">
                 ⚔️
             </div>
             <div>
-                <h3 class="text-base font-extrabold text-yellow-400">دعوة تحدٍ جديدة!</h3>
+                <h3 class="text-base font-extrabold text-yellow-400">دعوة تحدٍ جديدة</h3>
                 <p id="popup-challenger-text" class="text-xs text-gray-200 mt-1.5 leading-relaxed">
                     يدعوك لاعب لجولة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال).
                 </p>
@@ -726,8 +726,8 @@
         }
 
         /* ==========================================================================
-           دعوات التحدي بين لاعبين حقيقيين وإشعار منبثق فوري وإدارة الجولة
-           ومؤقت 20 ثانية لكل سؤال
+           دعوات التحدي بين لاعبين حقيقيين وإشعار منبثق في وسط الشاشة
+           وإشعار رفض للمرسل ومؤقت 20 ثانية لكل سؤال
            ========================================================================== */
         let activeMatchId = null;
         let activeMatchData = null;
@@ -735,6 +735,7 @@
         let matchSettled = false;
         let dismissedPopupChallengeId = null;
         let activePopupChallengeId = null;
+        const notifiedDeclinedChallengeIds = new Set();
 
         function clearQuestionTimer() {
             if (questionTimerInterval) {
@@ -783,7 +784,7 @@
             if (!popup || !textEl || !acceptBtn || !declineBtn) return;
 
             activePopupChallengeId = ch.challengeId;
-            textEl.innerText = `أرسل لك (${ch.fromName || 'لاعب'}) دعوة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال). هل تريد القبول الآن؟`;
+            textEl.innerText = `أرسل لك (${ch.fromName || 'لاعب'}) دعوة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال). هل تقبل التحدي؟`;
 
             acceptBtn.onclick = () => {
                 const targetId = activePopupChallengeId;
@@ -853,18 +854,28 @@
             const challengeId = 'ch_' + Date.now();
             const questions = await pickSevenQuestionsWithCooldown(myKey, targetKey);
 
+            await db.ref('quiz_challenge_responses/' + myKey + '/' + challengeId).set({
+                challengeId,
+                fromKey: myKey,
+                fromName: myName,
+                toKey: targetKey,
+                toName: targetName || 'الطرف الآخر',
+                status: 'pending',
+                createdAt: Date.now()
+            });
+
             await db.ref('quiz_challenges/' + targetKey + '/' + challengeId).set({
                 challengeId,
                 fromKey: myKey,
                 fromName: myName,
                 toKey: targetKey,
-                toName: targetName,
+                toName: targetName || 'لاعب',
                 status: 'pending',
                 questions,
                 createdAt: Date.now()
             });
 
-            alert(`تم إرسال دعوة التحدي إلى ${targetName}. سيظهر له إشعار فوري للموافقة!`);
+            alert(`تم إرسال دعوة التحدي إلى ${targetName || 'الطرف الآخر'}. بانتظار قبوله أو رفضه.`);
         }
 
         function listenToChallengesAndMatches() {
@@ -916,10 +927,17 @@
                 }
             });
 
-            db.ref('quiz_matches').orderByChild('player1Key').equalTo(myKey).on('child_changed', (snap) => {
-                const m = snap.val();
-                if (m && m.status === 'active' && !activeMatchId) {
-                    startQuizMatchSession(m.matchId);
+            db.ref('quiz_challenge_responses/' + myKey).on('child_changed', (snap) => {
+                const resp = snap.val();
+                if (!resp || !resp.challengeId) return;
+
+                if (resp.status === 'accepted' && resp.matchId && !activeMatchId) {
+                    db.ref('quiz_challenge_responses/' + myKey + '/' + resp.challengeId).remove();
+                    startQuizMatchSession(resp.matchId);
+                } else if (resp.status === 'declined' && !notifiedDeclinedChallengeIds.has(resp.challengeId)) {
+                    notifiedDeclinedChallengeIds.add(resp.challengeId);
+                    alert(`قام (${resp.toName || 'الطرف الآخر'}) برفض دعوة التحدي.`);
+                    db.ref('quiz_challenge_responses/' + myKey + '/' + resp.challengeId).remove();
                 }
             });
         }
@@ -957,10 +975,12 @@
                 };
 
                 db.ref('quiz_matches/' + matchId).set(matchObj).then(() => {
-                    db.ref('quiz_challenges/' + myKey + '/' + challengeId).update({
+                    db.ref('quiz_challenge_responses/' + ch.fromKey + '/' + challengeId).update({
                         status: 'accepted',
+                        toName: myName,
                         matchId
                     });
+                    db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
                     startQuizMatchSession(matchId);
                 });
             });
@@ -968,9 +988,21 @@
 
         function declineChallenge(challengeId) {
             const myKey = localStorage.getItem('user_key');
+            const myName = localStorage.getItem('chat_username') || 'لاعب';
             if (!myKey || !challengeId) return;
+
             hideIncomingChallengePopup();
-            db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
+
+            db.ref('quiz_challenges/' + myKey + '/' + challengeId).once('value').then((snap) => {
+                const ch = snap.val();
+                if (ch && ch.fromKey) {
+                    db.ref('quiz_challenge_responses/' + ch.fromKey + '/' + challengeId).update({
+                        status: 'declined',
+                        toName: myName
+                    });
+                }
+                db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
+            });
         }
 
         function startQuizMatchSession(matchId) {
