@@ -167,7 +167,6 @@
       text-align: center;
     }
 
-    /* Contest Boxes */
     .ranking-box-card {
       background: linear-gradient(145deg, rgba(245,158,11,0.16), rgba(37,99,235,0.14));
       border: 1px solid rgba(251, 191, 36, 0.45);
@@ -179,7 +178,6 @@
     }
     .ranking-box-card:active { transform: scale(0.985); }
 
-    /* Top 3 Podium Box */
     .podium-box-card {
       background: linear-gradient(180deg, rgba(251,191,36,0.12), rgba(19,24,38,0.96));
       border: 1px solid rgba(251, 191, 36, 0.35);
@@ -359,7 +357,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0,0,0,0.72);
+      background: rgba(0,0,0,0.78);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -449,7 +447,7 @@
       <div style="display:flex; justify-content:center; margin-bottom:12px;" id="authLogoBox"></div>
       <h2 style="margin:6px 0;">مرحباً بك في سؤال</h2>
       <p style="color:var(--text-muted); font-size:13px; line-height:1.6;">
-        سجّل دخولك بحساب Google للمنافسة في الوضع المصنّف، الألعاب، الأسئلة، والفرق.
+        سجّل دخولك بحساب Google للمنافسة في التصنيف، الألعاب، والفرق.
       </p>
       <div id="authErrorBox" style="color:#fca5a5; font-size:13px; margin:10px 0;"></div>
       <button class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="signInWithGoogle()">
@@ -497,17 +495,73 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: Home (7 Questions System) -->
-      <section id="tab-home" class="app-tab">
+      <!-- Tab 1: Ranking (Top 100 Box + 7-Question Ranked Opponent Search Box) -->
+      <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-            <h3 style="margin:0;">نظام الـ 7 أسئلة (نمط جواب)</h3>
-            <span style="font-size:12px; color:#fbbf24; font-weight:700;" id="quizRewardBadge">+5 عملات لكل سؤال | +15 للفوز</span>
+        <div id="rankingMainView">
+          <div class="ranking-box-card" onclick="openTop100LeaderboardScreen()">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:52px; height:52px; border-radius:14px; background:rgba(251,191,36,0.2); border:1px solid rgba(251,191,36,0.5); display:flex; align-items:center; justify-content:center; font-size:26px;">
+                  🏅
+                </div>
+                <div>
+                  <div style="font-size:19px; font-weight:900; color:#fde68a;">التصنيف</div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">منصة التتويج للثلاثة الأوائل وأول 100 لاعب</div>
+                </div>
+              </div>
+              <span style="font-size:18px; color:#fbbf24;">←</span>
+            </div>
           </div>
-          <div class="grid-2" id="quizTopicsGrid"></div>
-          <div id="quizArena" class="hidden" style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+
+          <div class="ranking-box-card" style="background: linear-gradient(145deg, rgba(37,99,235,0.18), rgba(16,185,129,0.12)); border-color: rgba(96,165,250,0.48);" onclick="startRanked7QuestionsMatch()">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:52px; height:52px; border-radius:14px; background:rgba(37,99,235,0.24); border:1px solid rgba(96,165,250,0.55); display:flex; align-items:center; justify-content:center; font-size:26px;">
+                  ⚔️
+                </div>
+                <div>
+                  <div style="font-size:18px; font-weight:900; color:#93c5fd;">البحث عن خصم (7 أسئلة مصنّفة)</div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="rankedMatchSubText">+5 عملات لكل إجابة صحيحة • +15 عملة للفوز بالجولة</div>
+                </div>
+              </div>
+              <span style="font-size:18px; color:#60a5fa;">←</span>
+            </div>
+          </div>
+
+          <div id="rankedMatchStatusNote" style="font-size:12px; color:#fca5a5; margin-bottom:8px;"></div>
+
+          <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:24px 14px;">
+            <div id="searchingAppIcon" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
+            <div style="font-weight:900; font-size:16px;" id="searchingStatusText">جاري البحث عن خصم...</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">يتم مطابقة اللاعبين الباحثين عن مسابقة تصنيف من 7 أسئلة</div>
+            <button class="btn btn-dark" style="margin-top:12px;" onclick="cancelOpponentSearch()">إلغاء البحث</button>
+          </div>
+        </div>
+
+        <div id="top100LeaderboardView" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="btn btn-dark" onclick="backToRankingMain()">→ رجوع</button>
+            <h3 style="margin:0;">التصنيف (أول 100 لاعب)</h3>
+            <button class="btn btn-dark" style="padding:6px 10px; font-size:12px; font-weight:900;" onclick="openRanksGuide()">؟</button>
+          </div>
+
+          <div class="podium-box-card">
+            <div class="podium-grid" id="top3PodiumGrid"></div>
+          </div>
+
+          <div class="card">
+            <div id="ranks4To100List"></div>
+          </div>
+        </div>
+
+        <div id="rankedQuizArena" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="btn btn-dark" style="padding:6px 10px; font-size:12px;" onclick="exitRankedQuizArena()">→ رجوع</button>
+            <span style="font-size:12px; font-weight:800; color:#93c5fd;" id="rankedOpponentBadge">الخصم: -</span>
+          </div>
+          <div class="card">
             <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:6px;">
               <span id="quizProgressText">سؤال 1 من 7</span>
               <span id="quizEarnedText">مكاسب الجولة: 0 عملة</span>
@@ -520,95 +574,27 @@
         </div>
       </section>
 
-      <!-- Tab 2: Contests -> Ranking Box + Ranked Opponent Search Box -->
+      <!-- Tab 2: Contests (Games Only) -->
       <section id="tab-contests" class="app-tab hidden">
-        <div id="contestsMainView">
-          <!-- Ranking Box Card -->
-          <div class="ranking-box-card" onclick="openTop100LeaderboardScreen()">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:52px; height:52px; border-radius:14px; background:rgba(251,191,36,0.2); border:1px solid rgba(251,191,36,0.5); display:flex; align-items:center; justify-content:center; font-size:26px;">
-                  🏅
-                </div>
-                <div>
-                  <div style="font-size:19px; font-weight:900; color:#fde68a;">التصنيف</div>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">اضغط لعرض منصة التتويج وأول 100 لاعب</div>
-                </div>
-              </div>
-              <span style="font-size:18px; color:#fbbf24;">←</span>
-            </div>
-          </div>
-
-          <!-- Ranked Opponent Search / Contest Entry Box Card -->
-          <div class="card" style="border-color: rgba(59,130,246,0.4);">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer;" onclick="startRealTimeOpponentSearch()">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:52px; height:52px; border-radius:14px; background:rgba(37,99,235,0.2); border:1px solid rgba(59,130,246,0.5); display:flex; align-items:center; justify-content:center; font-size:26px;">
-                  ⚔️
-                </div>
-                <div>
-                  <div style="font-size:18px; font-weight:900; color:#93c5fd;">البحث عن خصم (اللاعب المصنّف)</div>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">مطابقة فورية في الوقت الفعلي ضد لاعب آخر</div>
-                </div>
-              </div>
-              <span style="font-size:18px; color:#60a5fa;">←</span>
-            </div>
-
-            <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <span style="font-size:12px; color:var(--text-muted);">غرف أونو ولودو</span>
-              <button class="btn btn-gold" style="padding:7px 12px; font-size:12px;" onclick="openContestGamesSelector()">دخول المسابقة</button>
-            </div>
-            <div id="contestEntryMsg" style="font-size:12px; color:#fca5a5; margin-top:8px;"></div>
-          </div>
-
-          <!-- Games Selector (Only shown after clicking "دخول المسابقة") -->
-          <div id="contestGamesChooser" class="card hidden">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h4 style="margin:0;">اختر المسابقة</h4>
-              <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="document.getElementById('contestGamesChooser').classList.add('hidden')">إغلاق</button>
-            </div>
-            <div class="grid-2">
+        <div id="contestsGamesMainView">
+          <div class="card">
+            <h3 style="margin-top:0;">المسابقات (الألعاب)</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">اختر اللعبة للدخول إلى غرف المنافسة.</p>
+            <div class="grid-2" id="gamesCatalogGrid">
               <div class="card" style="text-align:center; cursor:pointer; margin:0;" onclick="openGameIntro('uno')">
-                <div style="font-size:34px;">🃏</div>
-                <div style="font-weight:900; margin-top:4px;">أونو (UNO)</div>
+                <div style="font-size:36px;">🃏</div>
+                <div style="font-weight:900; margin-top:6px;">أونو (UNO)</div>
               </div>
               <div class="card" style="text-align:center; cursor:pointer; margin:0;" onclick="openGameIntro('ludo')">
-                <div style="font-size:34px;">🎲</div>
-                <div style="font-weight:900; margin-top:4px;">لودو (Ludo)</div>
+                <div style="font-size:36px;">🎲</div>
+                <div style="font-weight:900; margin-top:6px;">لودو (Ludo)</div>
               </div>
             </div>
-          </div>
-
-          <!-- Searching Opponent Screen -->
-          <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:24px 14px;">
-            <div id="searchingAppIcon" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
-            <div style="font-weight:900; font-size:16px;" id="searchingStatusText">جاري البحث عن خصم...</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">يتم مطابقة اللاعبين الباحثين الآن في الوقت الفعلي</div>
-            <button class="btn btn-dark" style="margin-top:12px;" onclick="cancelOpponentSearch()">إلغاء البحث</button>
-          </div>
-        </div>
-
-        <!-- Top 100 Leaderboard Screen (Opened when clicking "التصنيف") -->
-        <div id="top100LeaderboardView" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <button class="btn btn-dark" onclick="backToContestsMain()">→ رجوع</button>
-            <h3 style="margin:0;">التصنيف (أول 100 لاعب)</h3>
-            <button class="btn btn-dark" style="padding:6px 10px; font-size:12px; font-weight:900;" onclick="openRanksGuide()">؟</button>
-          </div>
-
-          <!-- Podium Box for Top 3: #1 highest center, #2 right slightly lower, #3 left lower -->
-          <div class="podium-box-card">
-            <div class="podium-grid" id="top3PodiumGrid"></div>
-          </div>
-
-          <!-- Ranks 4 to 100 listed below each other -->
-          <div class="card">
-            <div id="ranks4To100List"></div>
           </div>
         </div>
 
         <div id="gameIntroView" class="hidden">
-          <button class="btn btn-dark" style="margin-bottom:10px;" onclick="backToContestsMain()">← العودة للمسابقات</button>
+          <button class="btn btn-dark" style="margin-bottom:10px;" onclick="backToGamesCatalog()">← العودة للمسابقات</button>
           <div class="card">
             <h3 id="introGameTitle" style="margin-top:0;"></h3>
             <div id="introGameRules" style="font-size:13px; line-height:1.75; color:#d1d5db; white-space:pre-line;"></div>
@@ -731,7 +717,7 @@
         </div>
       </section>
 
-      <!-- Tab 5: Profile (ID Visible, Owner-Only Pencils for Name/Bio/Country, Avatar Click Upload, Logout + Delete Account) -->
+      <!-- Tab 5: Profile -->
       <section id="tab-profile" class="app-tab hidden">
         <div class="profile-hero">
           <div class="avatar-ring" id="profileAvatarRing" title="تغيير الصورة الشخصية" onclick="handleAvatarClick()">
@@ -761,6 +747,15 @@
             <button id="editBioPencilBtn" class="pencil-btn hidden" title="تعديل النبذة" onclick="editBioWithPencil()">✏️</button>
           </div>
 
+          <div class="card" style="max-width:480px; margin:14px auto 0; text-align:center;">
+            <button id="igFollowRewardBtn" class="btn btn-gold" style="width:100%;" onclick="openInstagramAndClaimReward()">
+              تابعنا على الإنستغرام واحصل على مكافأة 100 عملة
+            </button>
+            <div id="igRewardStatusText" style="font-size:12px; color:var(--text-muted); margin-top:8px; line-height:1.6;">
+              ادخل إلى صفحة اللعبة على إنستغرام لمتابعتنا أو مراسلة الدعم الفني، واحصل على 100 عملة مرة واحدة.
+            </div>
+          </div>
+
           <div id="ownerAccountActions" class="hidden" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
             <button class="btn btn-dark" style="padding:9px 14px; font-size:12px;" onclick="logoutUser()">تسجيل الخروج</button>
             <button class="btn btn-danger" style="padding:9px 14px; font-size:12px;" onclick="deleteUserAccountPermanently()">حذف الحساب</button>
@@ -771,8 +766,8 @@
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-        <span>❓</span><span>الأسئلة</span>
+      <button class="nav-btn active" data-tab="ranking" onclick="switchTab('ranking')">
+        <span>🏅</span><span>التصنيف</span>
       </button>
       <button class="nav-btn" data-tab="contests" onclick="switchTab('contests')">
         <span>🏆</span><span>المسابقات</span>
@@ -788,6 +783,19 @@
         <span>👤</span><span>حسابي</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Admin Action Modal (Suspended / Deleted with Reason + 1h Cooldown + Instagram Link) -->
+  <div id="adminDecisionModal" class="modal-backdrop hidden" style="z-index:200;">
+    <div class="modal-box" style="text-align:center; border-color:#ef4444;">
+      <h3 id="decisionTitle" style="margin-top:0; color:#fca5a5;"></h3>
+      <p id="decisionReasonText" style="font-size:14px; font-weight:800; line-height:1.7; margin:10px 0;"></p>
+      <p id="decisionAppealText" style="font-size:12px; color:var(--text-muted); line-height:1.7; margin:10px 0 14px;"></p>
+      <a id="decisionIgLink" href="https://www.instagram.com/game.soal?lqvp=MWs5OTl3cGRnNGRkNA==" target="_blank" rel="noopener noreferrer"
+         class="btn btn-gold" style="display:inline-block; text-decoration:none; width:100%;">
+        إدارة التطبيق
+      </a>
+    </div>
   </div>
 
   <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal()">
@@ -812,6 +820,9 @@
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     import { firebaseConfig, ADMIN_UID, DEFAULT_GAME_ECONOMY } from "./config.js";
+
+    const GAME_INSTAGRAM_URL = "https://www.instagram.com/game.soal?lqvp=MWs5OTl3cGRnNGRkNA==";
+    const ONE_HOUR_MS = 60 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -849,7 +860,7 @@
       ranks: DEFAULT_RANKS_15
     };
 
-    let currentTab = "home";
+    let currentTab = "ranking";
     let activeChatPeerId = null;
     let activeTeamId = null;
     let activeRoomId = null;
@@ -862,6 +873,76 @@
     let isQuizQuestionActive = false;
     let rankedCheatStrikes = 0;
     let lastCheatAlertTime = 0;
+
+    function showAdminDecisionPopup(type, reason) {
+      const modal = document.getElementById("adminDecisionModal");
+      const titleEl = document.getElementById("decisionTitle");
+      const reasonEl = document.getElementById("decisionReasonText");
+      const appealEl = document.getElementById("decisionAppealText");
+      const linkEl = document.getElementById("decisionIgLink");
+
+      linkEl.href = GAME_INSTAGRAM_URL;
+
+      if (type === "suspended") {
+        titleEl.textContent = "تم تعطيل حسابك من قبل مشرف سؤال";
+        reasonEl.textContent = `بسبب: ${reason || "مخالفة قوانين التطبيق"}`;
+        appealEl.textContent = "إذا كنت تظن أن هناك خطأ في قرارنا نرجو التواصل مع إدارة التطبيق.";
+        linkEl.textContent = "إدارة التطبيق";
+      } else {
+        titleEl.textContent = "تم حذف حسابك من قبل مشرف";
+        reasonEl.textContent = `بسبب: ${reason || "مخالفة قوانين اللعبة"}`;
+        appealEl.textContent = "إذا كنت تظن أن هناك خطأ في قرارنا نرجو التواصل معنا عبر إدارة اللعبة.";
+        linkEl.textContent = "إدارة التطبيق";
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    async function checkOneHourCooldownByEmail(email) {
+      if (!email) return { blocked: false, remainingMinutes: 0, data: null };
+      const snap = await getDoc(doc(db, "account_restrictions", email.toLowerCase()));
+      if (!snap.exists()) return { blocked: false, remainingMinutes: 0, data: null };
+
+      const data = snap.data();
+      const actionAtMs = Number(data.actionAtMs || 0);
+      const elapsed = Date.now() - actionAtMs;
+      if (elapsed < ONE_HOUR_MS) {
+        const remainingMinutes = Math.max(1, Math.ceil((ONE_HOUR_MS - elapsed) / 60000));
+        return { blocked: true, remainingMinutes, data };
+      }
+      return { blocked: false, remainingMinutes: 0, data: null };
+    }
+
+    window.openInstagramAndClaimReward = async function() {
+      if (!currentAuthUser || !currentProfile) return;
+      const statusEl = document.getElementById("igRewardStatusText");
+
+      if (currentProfile.instagramRewardClaimed) {
+        statusEl.style.color = "#93c5fd";
+        statusEl.textContent = "لقد حصلت مسبقاً على مكافأة الـ 100 عملة لمتابعة الإنستغرام.";
+        window.open(GAME_INSTAGRAM_URL, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      window.open(GAME_INSTAGRAM_URL, "_blank", "noopener,noreferrer");
+      statusEl.style.color = "#fde68a";
+      statusEl.textContent = "جاري إضافة مكافأة 100 عملة إلى رصيدك...";
+
+      await runTransaction(db, async (tx) => {
+        const uRef = doc(db, "users", currentProfile.uid);
+        const snap = await tx.get(uRef);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.instagramRewardClaimed) return;
+        tx.update(uRef, {
+          coins: Number(data.coins ?? 0) + 100,
+          instagramRewardClaimed: true
+        });
+      });
+
+      statusEl.style.color = "#34d399";
+      statusEl.textContent = "تمت إضافة 100 عملة إلى رصيدك بنجاح!";
+    };
 
     function triggerSmartNotification({ title, body, chatPeerId = null, teamId = null, roomId = null }) {
       if (currentTab === "chats" && chatPeerId && activeChatPeerId === chatPeerId) return;
@@ -934,7 +1015,7 @@
       if (lockMessage) {
         topBanner.textContent = lockMessage;
         topBanner.classList.remove("hidden");
-        if (isQuizQuestionActive && !document.getElementById("quizArena").classList.contains("hidden")) {
+        if (isQuizQuestionActive && !document.getElementById("rankedQuizArena").classList.contains("hidden")) {
           blockBox.textContent = lockMessage;
           blockBox.classList.remove("hidden");
           optionButtons.forEach(btn => { btn.disabled = true; });
@@ -951,7 +1032,7 @@
       navigator.mediaDevices.getDisplayMedia = async (...args) => {
         isScreenRecordingDetected = true;
         refreshQuestionLockUI();
-        await reportCheatDetection("تسجيل أو مشاركة الشاشة", "جولات الأسئلة والتصنيف");
+        await reportCheatDetection("تسجيل أو مشاركة الشاشة", "مسابقة التصنيف (7 أسئلة)");
         const stream = await origGetDisplayMedia(...args);
         stream.getTracks().forEach(track => {
           track.addEventListener("ended", () => {
@@ -970,7 +1051,7 @@
         }
         isScreenRecordingDetected = true;
         refreshQuestionLockUI();
-        await reportCheatDetection("الخروج من التطبيق أو تسجيل الشاشة أثناء الجولة", "جولات التصنيف والأسئلة");
+        await reportCheatDetection("الخروج من التطبيق أو تسجيل الشاشة أثناء الجولة", "مسابقة التصنيف (7 أسئلة)");
       } else {
         isScreenRecordingDetected = false;
         refreshQuestionLockUI();
@@ -981,7 +1062,7 @@
       if (isQuizQuestionActive) {
         exitedDuringCurrentQuestion = true;
         refreshQuestionLockUI();
-        await reportCheatDetection("مغادرة نافذة الأسئلة أثناء السؤال", "جولات التصنيف والأسئلة");
+        await reportCheatDetection("مغادرة نافذة الأسئلة أثناء السؤال", "مسابقة التصنيف (7 أسئلة)");
       }
     });
 
@@ -1109,12 +1190,11 @@
       return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-weight:900;align-items:center;justify-content:center;font-size:${Math.round(size*0.55)}px;">س</span>`;
     }
 
-    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني، وإذا حذفت الإدارة حساباً مخالفاً يُمنع بريده من التسجيل مجدداً. اسم المستخدم فريد ولا يتكرر إلا بعد حذفه أو تغييره، والـ ID يتكون من 8 أرقام فريدة.
-2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة وترجمة العبارات إلى العربية.
-3. نظام العملات: العملات للعب والمنافسة فقط وتُدار عبر معاملات آمنة. يُمنع دخول الغرفة دون خصم الرسوم (50 عملة افتراضياً)، وإذا كان الرصيد أقل تظهر رسالة: "عملاتك غير كافية". جائزة الفوز (100 عملة افتراضياً). في نظام الـ 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
-4. البوتات والمغادرة والعودة: إذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت؛ وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت. مؤقت أونو 15 ثانية ولودو 20 ثانية؛ عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة. البوت لا يدفع ولا يأخذ جائزة، ولا تُرد الرسوم بدخول البوت. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على الثلاثة الباقين.
-5. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ عند الإلغاء يختفي الملف من الطرفين. الفرق (حد أقصى 100 عضو و100 رسالة، وحذف الأقدم تلقائياً عند تجاوز 100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑 وصلاحيات إدارة ونقل قيادة وحذف.
-6. الإشعارات والتخصيص: تُطلب صلاحية الإشعارات عند التسجيل، وتظهر التنبيهات باسم التطبيق وأيقونته والمرسل/الفريق خارج المحادثة النشطة.`;
+    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني، وإذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة. اسم المستخدم فريد والـ ID يتكون من 8 أرقام فريدة.
+2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة.
+3. نظام العملات: العملات للعب والمنافسة فقط وتُدار عبر معاملات آمنة. رسوم الدخول 50 عملة افتراضياً وجائزة الفوز 100 عملة. في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
+4. البوتات والمغادرة والعودة: إذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت؛ وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت. مؤقت أونو 15 ثانية ولودو 20 ثانية؛ عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على الثلاثة الباقين.
+5. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ عند الإلغاء يختفي الملف من الطرفين. الفرق (حد أقصى 100 عضو و100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑 وصلاحيات إدارة ونقل قيادة وحذف.`;
 
     function initCountrySelects() {
       const html = WORLD_COUNTRIES.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join("");
@@ -1216,12 +1296,23 @@
     };
 
     window.completeOnboarding = async function() {
+      const errEl = document.getElementById("obError");
+      errEl.textContent = "";
+
+      const emailLower = (currentAuthUser?.email || "").toLowerCase();
+      const cooldown = await checkOneHourCooldownByEmail(emailLower);
+      if (cooldown.blocked) {
+        showAdminDecisionPopup(
+          cooldown.data?.actionType || "deleted",
+          `${cooldown.data?.reason || "تم اتخاذ إجراء إداري"} — لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي تقريباً ${cooldown.remainingMinutes} دقيقة).`
+        );
+        return;
+      }
+
       const rawName = document.getElementById("obUsername").value.trim();
       const countryCode = document.getElementById("obCountry").value;
       const bio = document.getElementById("obBio").value.trim();
       const agreed = document.getElementById("obAgreeTerms").checked;
-      const errEl = document.getElementById("obError");
-      errEl.textContent = "";
 
       if (!agreed) {
         errEl.textContent = "يجب الموافقة على الشروط والأحكام أولاً.";
@@ -1245,7 +1336,7 @@
       const id8 = await generateUnique8DigitId();
       const newProfile = {
         uid: currentAuthUser.uid,
-        email: (currentAuthUser.email || "").toLowerCase(),
+        email: emailLower,
         id8,
         username: rawName,
         usernameLower: rawName.toLowerCase(),
@@ -1261,6 +1352,9 @@
         termsAccepted: true,
         verified: currentAuthUser.uid === ADMIN_UID,
         bluePin: currentAuthUser.uid === ADMIN_UID,
+        instagramRewardClaimed: false,
+        accountStatus: "active",
+        suspensionReason: "",
         createdAt: serverTimestamp()
       };
 
@@ -1282,13 +1376,21 @@
       document.getElementById("authLogoBox").innerHTML = renderAppIcon(56);
       document.getElementById("searchingAppIcon").innerHTML = renderAppIcon(52);
       document.getElementById("headerCoinSvg").innerHTML = renderCoinSVG(22);
-      document.getElementById("quizRewardBadge").textContent = `+${appSettings.questionReward ?? 5} عملات لكل سؤال | +${appSettings.quizWinBonus ?? 15} للفوز`;
+      document.getElementById("rankedMatchSubText").textContent =
+        `+${appSettings.questionReward ?? 5} عملات لكل إجابة صحيحة • +${appSettings.quizWinBonus ?? 15} عملة للفوز بالجولة`;
       renderTop100Leaderboard();
       if (currentProfile) renderProfileUI();
     });
 
+    let userDocUnsub = null;
+
     onAuthStateChanged(auth, async (user) => {
       currentAuthUser = user;
+      if (userDocUnsub) {
+        userDocUnsub();
+        userDocUnsub = null;
+      }
+
       if (!user) {
         document.getElementById("authScreen").classList.remove("hidden");
         document.getElementById("onboardingScreen").classList.add("hidden");
@@ -1307,14 +1409,31 @@
         }
       }
 
-      onSnapshot(doc(db, "users", user.uid), (snap) => {
+      userDocUnsub = onSnapshot(doc(db, "users", user.uid), async (snap) => {
         if (!snap.exists()) {
+          const cooldown = await checkOneHourCooldownByEmail(email);
+          if (cooldown.blocked) {
+            showAdminDecisionPopup(
+              cooldown.data?.actionType || "deleted",
+              `${cooldown.data?.reason || "تم اتخاذ إجراء إداري"} — لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي تقريباً ${cooldown.remainingMinutes} دقيقة).`
+            );
+            return;
+          }
+          document.getElementById("adminDecisionModal").classList.add("hidden");
           document.getElementById("authScreen").classList.add("hidden");
           document.getElementById("appShell").classList.add("hidden");
           document.getElementById("onboardingScreen").classList.remove("hidden");
           return;
         }
-        currentProfile = { id: snap.id, ...snap.data() };
+
+        const profData = snap.data();
+        if (profData.accountStatus === "suspended") {
+          showAdminDecisionPopup("suspended", profData.suspensionReason || "تعطيل مؤقت بواسطة المشرف");
+          return;
+        }
+
+        document.getElementById("adminDecisionModal").classList.add("hidden");
+        currentProfile = { id: snap.id, ...profData };
         document.getElementById("authScreen").classList.add("hidden");
         document.getElementById("onboardingScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
@@ -1364,6 +1483,15 @@
 
       document.getElementById("profilePresenceSub").textContent = `${rank.name} • ${currentProfile.online ? "متصل الآن" : "آخر ظهور مؤخراً"}`;
       document.getElementById("profileBioPlain").textContent = currentProfile.bio || "";
+
+      const igStatus = document.getElementById("igRewardStatusText");
+      if (currentProfile.instagramRewardClaimed) {
+        igStatus.style.color = "#34d399";
+        igStatus.textContent = "تم استلام مكافأة الـ 100 عملة لمتابعة صفحة الإنستغرام مسبقاً.";
+      } else {
+        igStatus.style.color = "var(--text-muted)";
+        igStatus.textContent = "ادخل إلى صفحة اللعبة على إنستغرام لمتابعتنا أو مراسلة الدعم الفني، واحصل على 100 عملة مرة واحدة.";
+      }
 
       const isOwner = currentAuthUser && currentProfile.uid === currentAuthUser.uid;
       document.getElementById("editNamePencilBtn").classList.toggle("hidden", !isOwner);
@@ -1463,17 +1591,28 @@
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
-      if (tabName === "contests") {
+      if (tabName === "ranking") {
         document.getElementById("top100LeaderboardView").classList.add("hidden");
-        document.getElementById("contestsMainView").classList.remove("hidden");
+        document.getElementById("rankedQuizArena").classList.add("hidden");
+        document.getElementById("rankingMainView").classList.remove("hidden");
+      }
+      if (tabName === "contests") {
+        document.getElementById("gameIntroView").classList.add("hidden");
+        document.getElementById("activeGameRoomView").classList.add("hidden");
+        document.getElementById("contestsGamesMainView").classList.remove("hidden");
       }
       if (tabName === "teams" && !activeTeamId) loadTeamsList();
     };
 
+    window.backToRankingMain = function() {
+      document.getElementById("top100LeaderboardView").classList.add("hidden");
+      document.getElementById("rankedQuizArena").classList.add("hidden");
+      document.getElementById("rankingMainView").classList.remove("hidden");
+    };
+
     window.openTop100LeaderboardScreen = function() {
-      document.getElementById("contestsMainView").classList.add("hidden");
-      document.getElementById("gameIntroView").classList.add("hidden");
-      document.getElementById("activeGameRoomView").classList.add("hidden");
+      document.getElementById("rankingMainView").classList.add("hidden");
+      document.getElementById("rankedQuizArena").classList.add("hidden");
       document.getElementById("top100LeaderboardView").classList.remove("hidden");
       renderTop100Leaderboard();
     };
@@ -1504,7 +1643,7 @@
       if (!podiumEl || !restEl) return;
 
       const sorted = Object.values(usersCache || {})
-        .filter(u => u && u.username)
+        .filter(u => u && u.username && u.accountStatus !== "suspended")
         .sort((a, b) => Number(b.rankedPoints || 0) - Number(a.rankedPoints || 0))
         .slice(0, 100);
 
@@ -1512,7 +1651,6 @@
       const second = sorted[1] || null;
       const third = sorted[2] || null;
 
-      // Right (#2), Center Top (#1), Left (#3) in RTL grid
       podiumEl.innerHTML =
         renderPodiumSlot(second, 2, "pillar-2") +
         renderPodiumSlot(first, 1, "pillar-1") +
@@ -1538,17 +1676,29 @@
       }).join("");
     }
 
-    window.openContestGamesSelector = function() {
-      document.getElementById("contestGamesChooser").classList.toggle("hidden");
-    };
+    const ALL_7_QUESTIONS_POOL = [
+      { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "الحصان", "النمر"], ans: 0 },
+      { q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
+      { q: "ما هي أول سورة في القرآن الكريم؟", opts: ["البقرة", "الفاتحة", "الإخلاص", "الناس"], ans: 1 },
+      { q: "أي شركة تصنع سيارة كورولا؟", opts: ["هيونداي", "تويوتا", "نيسان", "مازدا"], ans: 1 },
+      { q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1 },
+      { q: "من هو بطل أنمي One Piece؟", opts: ["ناروتو", "مونكي دي لوفي", "إيتشيغو", "غون"], ans: 1 },
+      { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
+      { q: "كم عدد لاعبي فريق كرة القدم في الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
+      { q: "ما هي أكبر دولة عربية من حيث المساحة؟", opts: ["السعودية", "الجزائر", "مصر", "السودان"], ans: 1 },
+      { q: "ما هو أصلب مادة طبيعية معروفة؟", opts: ["الذهب", "الحديد", "الألماس", "الرخام"], ans: 2 },
+      { q: "ما هي عاصمة اليابان؟", opts: ["أوساكا", "كيوتو", "طوكيو", "ناغويا"], ans: 2 },
+      { q: "ما هو أكبر محيط على وجه الأرض؟", opts: ["الأطلسي", "الهندي", "الهادئ", "المتجمد"], ans: 2 }
+    ];
 
     let matchmakingUnsub = null;
+    let quizState = null;
 
-    window.startRealTimeOpponentSearch = async function() {
-      const msgEl = document.getElementById("contestEntryMsg");
-      msgEl.textContent = "";
+    window.startRanked7QuestionsMatch = async function() {
+      const noteEl = document.getElementById("rankedMatchStatusNote");
+      noteEl.textContent = "";
       if (isScreenRecordingDetected) {
-        await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "التصنيف");
+        await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "مسابقة التصنيف (7 أسئلة)");
         refreshQuestionLockUI();
         return;
       }
@@ -1561,6 +1711,7 @@
         uid: currentProfile.uid,
         username: currentProfile.username,
         rankedPoints: currentProfile.rankedPoints || 0,
+        mode: "ranked_7q",
         status: "searching",
         matchedWith: null,
         updatedAtMs: Date.now()
@@ -1568,33 +1719,29 @@
 
       if (matchmakingUnsub) matchmakingUnsub();
       matchmakingUnsub = onSnapshot(collection(db, "matchmaking_queue"), async (snap) => {
-        const activeSeekers = snap.docs
+        const seekers = snap.docs
           .map(d => d.data())
           .filter(item => item.status === "searching" && (Date.now() - (item.updatedAtMs || 0) < 60000));
 
-        const me = activeSeekers.find(s => s.uid === currentProfile.uid);
+        const me = seekers.find(s => s.uid === currentProfile.uid);
         if (me && me.status === "matched" && me.matchedWith) {
-          document.getElementById("searchingStatusText").textContent = `تم إيجاد خصم: ${me.matchedWith.username}!`;
+          if (matchmakingUnsub) matchmakingUnsub();
+          document.getElementById("searchingOpponentBox").classList.add("hidden");
+          begin7QuestionsRankedRound(me.matchedWith.username || "خصم");
           return;
         }
 
-        if (activeSeekers.length >= 2) {
-          const shuffled = [...activeSeekers].sort(() => Math.random() - 0.5);
+        if (seekers.length >= 2) {
+          const shuffled = [...seekers].sort(() => Math.random() - 0.5);
           const pA = shuffled[0];
           const pB = shuffled[1];
           if (pA.uid === currentProfile.uid || pB.uid === currentProfile.uid) {
             const opponent = pA.uid === currentProfile.uid ? pB : pA;
             await updateDoc(doc(db, "matchmaking_queue", pA.uid), { status: "matched", matchedWith: pB }).catch(() => {});
             await updateDoc(doc(db, "matchmaking_queue", pB.uid), { status: "matched", matchedWith: pA }).catch(() => {});
-
-            const won = Math.random() >= 0.45;
-            const delta = won ? 25 : -10;
-            const nextPts = Math.max(0, (currentProfile.rankedPoints || 0) + delta);
-            await updateDoc(doc(db, "users", currentProfile.uid), { rankedPoints: nextPts });
-
-            document.getElementById("searchingStatusText").textContent = won
-              ? `تمت المواجهة ضد ${opponent.username} — فزت (+25 نقطة)!`
-              : `تمت المواجهة ضد ${opponent.username} — خسرت (${delta} نقطة).`;
+            if (matchmakingUnsub) matchmakingUnsub();
+            document.getElementById("searchingOpponentBox").classList.add("hidden");
+            begin7QuestionsRankedRound(opponent.username || "خصم");
           }
         }
       });
@@ -1608,90 +1755,39 @@
       document.getElementById("searchingOpponentBox").classList.add("hidden");
     };
 
-    const QUIZ_TOPICS = ["معلومات عامة", "دينية", "سيارات", "جغرافيا", "مسلسلات", "أنمي"];
-    const QUESTION_BANK = {
-      "معلومات عامة": [
-        { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "الحصان", "النمر"], ans: 0 },
-        { q: "كم عدد ألوان قوس المطر التقليدية؟", opts: ["5", "6", "7", "8"], ans: 2 },
-        { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
-        { q: "ما هو أصلب مادة طبيعية معروفة؟", opts: ["الذهب", "الحديد", "الألماس", "الرخام"], ans: 2 },
-        { q: "كم عدد لاعبي فريق كرة القدم في الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
-        { q: "ما هو أكبر محيط على وجه الأرض؟", opts: ["الأطلسي", "الهندي", "الهادئ", "المتجمد"], ans: 2 },
-        { q: "في أي قارة تقع مصر؟", opts: ["آسيا", "أفريقيا", "أوروبا", "أستراليا"], ans: 1 }
-      ],
-      "دينية": [
-        { q: "ما هي أول سورة في القرآن الكريم؟", opts: ["البقرة", "الفاتحة", "الإخلاص", "الناس"], ans: 1 },
-        { q: "كم عدد ركعات صلاة الفجر المفروضة؟", opts: ["2", "3", "4", "1"], ans: 0 },
-        { q: "ما هو الشهر التاسع في التقويم الهجري؟", opts: ["شعبان", "رمضان", "محرم", "ذو الحجة"], ans: 1 },
-        { q: "أين أُنزل الوحي أول مرة؟", opts: ["غار ثور", "غار حراء", "جبل أحد", "منى"], ans: 1 },
-        { q: "ما هي السورة التي تعدل ثلث القرآن؟", opts: ["الفلق", "الإخلاص", "الكوثر", "العصر"], ans: 1 },
-        { q: "كم عدد أركان الإسلام؟", opts: ["4", "5", "6", "7"], ans: 1 },
-        { q: "ما هي القبلة الأولى للمسلمين؟", opts: ["الكعبة", "المسجد الأقصى", "مسجد قباء", "عرفة"], ans: 1 }
-      ],
-      "سيارات": [
-        { q: "أي شركة تصنع سيارة كورولا؟", opts: ["هيونداي", "تويوتا", "نيسان", "مازدا"], ans: 1 },
-        { q: "ماذا يرمز حرف V في محرك V6؟", opts: ["شكل الأسطوانات", "السرعة القصوى", "نوع الوقود", "الدفع الرباعي"], ans: 0 },
-        { q: "أي شركة ألمانية شعارها ثلاث حلقات؟", opts: ["BMW", "مرسيدس", "أودي", "بورش"], ans: 2 },
-        { q: "ما وظيفة نظام ABS في السيارة؟", opts: ["منع انغلاق المكابح", "تبريد المحرك", "ضبط المرايا", "زيادة الوقود"], ans: 0 },
-        { q: "ما معنى AWD في السيارات؟", opts: ["دفع أمامي", "دفع خلفي", "دفع كلي مستمر", "ناقل حركة يدوي"], ans: 2 },
-        { q: "أي شركة تصنع سيارة موستانغ؟", opts: ["شيفروليه", "فورد", "دودج", "كاديلاك"], ans: 1 },
-        { q: "ما هو السائل المسؤول عن تبريد المحرك؟", opts: ["زيت الفرامل", "سائل التبريد/الراديتر", "زيت التوجيه", "سائل المساحات"], ans: 1 }
-      ],
-      "جغرافيا": [
-        { q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
-        { q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1 },
-        { q: "ما هي أكبر دولة عربية من حيث المساحة؟", opts: ["السعودية", "الجزائر", "مصر", "السودان"], ans: 1 },
-        { q: "أين يقع مضيق جبل طارق؟", opts: ["بين آسيا وأمريكا", "بين أوروبا وأفريقيا", "بين الخليج والهند", "بين مصر والسعودية"], ans: 1 },
-        { q: "ما هي عاصمة اليابان؟", opts: ["أوساكا", "كيوتو", "طوكيو", "ناغويا"], ans: 2 },
-        { q: "ما هو أعلى جبل في العالم؟", opts: ["كيليمنجارو", "إيفرست", "مونت بلان", "الألب"], ans: 1 },
-        { q: "في أي بلد تقع أهرامات الجيزة؟", opts: ["الأردن", "مصر", "تونس", "العراق"], ans: 1 }
-      ],
-      "مسلسلات": [
-        { q: "مسلسل درامي شهير تدور أحداثه في عالم الجريمة والمخدرات؟", opts: ["Breaking Bad", "Friends", "Sherlock", "The Crown"], ans: 0 },
-        { q: "مسلسل كوميدي أمريكي تدور قصته حول ستة أصدقاء في نيويورك؟", opts: ["Dark", "Friends", "Vikings", "Lost"], ans: 1 },
-        { q: "مسلسل خيال علمي وألغاز ألماني يبدأ باختفاء أطفال في بلدة ويندن؟", opts: ["Dark", "Suits", "Peaky Blinders", "Rome"], ans: 0 },
-        { q: "مسلسل تاريخي يدور حول عصابة في برمنغهام بعد الحرب العالمية الأولى؟", opts: ["Peaky Blinders", "Dexter", "House", "Prison Break"], ans: 0 },
-        { q: "مسلسل إثارة عن هروب شقيقين من سجن مشدد الحراسة؟", opts: ["Prison Break", "Hannibal", "Merlin", "Chuck"], ans: 0 },
-        { q: "مسلسل دراما قانونية تدور أحداثه في مكتب محاماة بنيويورك؟", opts: ["Suits", "Fargo", "Ozark", "Narcos"], ans: 0 },
-        { q: "مسلسل فانتازيا مقتبس من روايات أغنية الجليد والنار؟", opts: ["Game of Thrones", "The Witcher", "True Detective", "Gotham"], ans: 0 }
-      ],
-      "أنمي": [
-        { q: "من هو بطل أنمي One Piece؟", opts: ["ناروتو", "مونكي دي لوفي", "إيتشيغو", "غون"], ans: 1 },
-        { q: "ما اسم قرية النينجا التي ينتمي إليها ناروتو أوزوماكي؟", opts: ["الورقة المخفية (كونوها)", "الرمل", "الضباب", "الصخر"], ans: 0 },
-        { q: "في أنمي Death Note، ما اسم الدفتر الذي يقتل من يُكتب اسمه فيه؟", opts: ["مذكرة الموت", "كتاب الظلال", "سجل الأرواح", "مخطوطة النور"], ans: 0 },
-        { q: "من هو بطل أنمي Attack on Titan؟", opts: ["إيرين ييغر", "ليفاي", "أرمين", "زيك"], ans: 0 },
-        { q: "ما اسم كرة التنين التي يجمعها سون غوكو؟", opts: ["Dragon Ball", "Bleach", "Hunter x Hunter", "Gintama"], ans: 0 },
-        { q: "من هو بطل أنمي Hunter x Hunter؟", opts: ["غون فريكس", "كيلوا", "هيسوكا", "كورولو"], ans: 0 },
-        { q: "ما اسم السيف الشهير لإيتشيغو في أنمي Bleach؟", opts: ["زانغيتسو", "إكسكاليبر", "رايكيري", "تشيدوري"], ans: 0 }
-      ]
-    };
-
-    function renderQuizTopics() {
-      document.getElementById("quizTopicsGrid").innerHTML = QUIZ_TOPICS.map(topic =>
-        `<button class="btn btn-dark" onclick="startQuizRound('${topic}')">${topic}</button>`
-      ).join("");
-    }
-    renderQuizTopics();
-
-    let quizState = null;
-
-    window.startQuizRound = function(topic) {
-      const pool = QUESTION_BANK[topic] || QUESTION_BANK["معلومات عامة"];
-      const questions = [...pool].sort(() => Math.random() - 0.5).slice(0, 7);
-      quizState = { topic, questions, idx: 0, correctCount: 0, earnedCoins: 0 };
+    function begin7QuestionsRankedRound(opponentName) {
+      const questions = [...ALL_7_QUESTIONS_POOL].sort(() => Math.random() - 0.5).slice(0, 7);
+      quizState = {
+        opponentName,
+        questions,
+        idx: 0,
+        correctCount: 0,
+        earnedCoins: 0
+      };
       isQuizQuestionActive = true;
       exitedDuringCurrentQuestion = false;
-      document.getElementById("quizArena").classList.remove("hidden");
-      renderQuizStep();
+
+      document.getElementById("rankingMainView").classList.add("hidden");
+      document.getElementById("top100LeaderboardView").classList.add("hidden");
+      document.getElementById("rankedQuizArena").classList.remove("hidden");
+      document.getElementById("rankedOpponentBadge").textContent = `الخصم: ${opponentName}`;
+      renderRankedQuizStep();
+    }
+
+    window.exitRankedQuizArena = function() {
+      isQuizQuestionActive = false;
+      exitedDuringCurrentQuestion = false;
+      quizState = null;
+      backToRankingMain();
     };
 
-    function renderQuizStep() {
+    function renderRankedQuizStep() {
       if (!quizState) return;
       exitedDuringCurrentQuestion = false;
       isQuizQuestionActive = true;
 
-      const { topic, questions, idx, earnedCoins } = quizState;
-      document.getElementById("quizProgressText").textContent = `${topic} — سؤال ${idx + 1} من ${questions.length}`;
+      const { questions, idx, earnedCoins } = quizState;
+      document.getElementById("quizProgressText").textContent = `سؤال ${idx + 1} من ${questions.length}`;
       document.getElementById("quizEarnedText").textContent = `مكاسب الجولة: ${earnedCoins} عملة`;
 
       const currentQ = questions[idx];
@@ -1699,51 +1795,56 @@
       document.getElementById("quizFeedbackBox").textContent = "";
 
       document.getElementById("quizOptionsBox").innerHTML = currentQ.opts.map((opt, i) =>
-        `<button class="btn btn-dark" style="text-align:right;" onclick="answerQuizOption(${i})">${opt}</button>`
+        `<button class="btn btn-dark" style="text-align:right;" onclick="answerRankedQuizOption(${i})">${opt}</button>`
       ).join("");
 
       refreshQuestionLockUI();
     }
 
-    window.answerQuizOption = async function(selectedIdx) {
+    window.answerRankedQuizOption = async function(selectedIdx) {
       if (!quizState) return;
 
       if (isScreenRecordingDetected) {
-        await reportCheatDetection("تسجيل الشاشة أثناء الإجابة على السؤال", "نظام الـ 7 أسئلة");
+        await reportCheatDetection("تسجيل الشاشة أثناء الإجابة على السؤال", "مسابقة التصنيف (7 أسئلة)");
         refreshQuestionLockUI();
         return;
       }
 
       if (exitedDuringCurrentQuestion) {
-        await reportCheatDetection("الخروج والعودة أثناء السؤال", "نظام الـ 7 أسئلة");
+        await reportCheatDetection("الخروج والعودة أثناء السؤال", "مسابقة التصنيف (7 أسئلة)");
         refreshQuestionLockUI();
         return;
       }
 
       const qObj = quizState.questions[quizState.idx];
       const isCorrect = selectedIdx === qObj.ans;
+      const perQuestionCoins = Number(appSettings.questionReward ?? 5);
+      const winBonusCoins = Number(appSettings.quizWinBonus ?? 15);
       let deltaCoins = 0;
 
       if (isCorrect) {
         quizState.correctCount += 1;
-        deltaCoins += Number(appSettings.questionReward ?? 5);
+        deltaCoins += perQuestionCoins;
       }
 
       quizState.idx += 1;
       const finished = quizState.idx >= quizState.questions.length;
-      if (finished) {
-        isQuizQuestionActive = false;
-        if (quizState.correctCount >= 4) {
-          deltaCoins += Number(appSettings.quizWinBonus ?? 15);
-        }
+      const wonRound = finished && quizState.correctCount >= 4;
+      if (wonRound) {
+        deltaCoins += winBonusCoins;
       }
 
-      if (deltaCoins > 0) {
+      if (deltaCoins > 0 || finished) {
+        const ptsDelta = finished ? (wonRound ? 25 : -10) : 0;
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const uSnap = await tx.get(uRef);
-          const prev = Number(uSnap.data()?.coins || 0);
-          tx.update(uRef, { coins: prev + deltaCoins });
+          const prevCoins = Number(uSnap.data()?.coins || 0);
+          const prevPts = Number(uSnap.data()?.rankedPoints || 0);
+          tx.update(uRef, {
+            coins: prevCoins + deltaCoins,
+            rankedPoints: Math.max(0, prevPts + ptsDelta)
+          });
         });
         quizState.earnedCoins += deltaCoins;
       }
@@ -1751,17 +1852,20 @@
       const fb = document.getElementById("quizFeedbackBox");
       fb.style.color = isCorrect ? "#34d399" : "#fca5a5";
       fb.textContent = isCorrect
-        ? `إجابة صحيحة! (+${appSettings.questionReward ?? 5} عملات)`
+        ? `إجابة صحيحة! (+${perQuestionCoins} عملات)`
         : `إجابة خاطئة. الصحيحة هي: ${qObj.opts[qObj.ans]}`;
 
       setTimeout(() => {
         if (finished) {
+          isQuizQuestionActive = false;
           fb.style.color = "#fbbf24";
-          fb.textContent = `انتهت الجولة (7/7)! إجابات صحيحة: ${quizState.correctCount} | إجمالي العملات المكتسبة: ${quizState.earnedCoins}`;
-          document.getElementById("quizOptionsBox").innerHTML = `<button class="btn btn-gold" onclick="startQuizRound('${quizState.topic}')">لعب جولة جديدة</button>`;
+          fb.textContent = wonRound
+            ? `فزت بالجولة ضد ${quizState.opponentName}! إجابات صحيحة: ${quizState.correctCount}/7 (+${winBonusCoins} مكافأة الفوز) | إجمالي العملات: ${quizState.earnedCoins}`
+            : `انتهت الجولة (7/7) ضد ${quizState.opponentName}. إجابات صحيحة: ${quizState.correctCount}/7 | إجمالي العملات: ${quizState.earnedCoins}`;
+          document.getElementById("quizOptionsBox").innerHTML = `<button class="btn btn-gold" onclick="startRanked7QuestionsMatch()">بحث عن خصم لجولة جديدة</button>`;
           refreshQuestionLockUI();
         } else {
-          renderQuizStep();
+          renderRankedQuizStep();
         }
       }, 850);
     };
@@ -1772,8 +1876,7 @@
 
     window.openGameIntro = function(type) {
       pendingGameType = type;
-      document.getElementById("contestsMainView").classList.add("hidden");
-      document.getElementById("top100LeaderboardView").classList.add("hidden");
+      document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
 
@@ -1801,10 +1904,9 @@
       }
     };
 
-    window.backToContestsMain = function() {
-      document.getElementById("top100LeaderboardView").classList.add("hidden");
+    window.backToGamesCatalog = function() {
       document.getElementById("gameIntroView").classList.add("hidden");
-      document.getElementById("contestsMainView").classList.remove("hidden");
+      document.getElementById("contestsGamesMainView").classList.remove("hidden");
     };
 
     function createInitialSeats(creatorProfile) {
@@ -1938,8 +2040,7 @@
     function subscribeToRoom(roomId) {
       activeRoomId = roomId;
       document.getElementById("gameIntroView").classList.add("hidden");
-      document.getElementById("contestsMainView").classList.add("hidden");
-      document.getElementById("top100LeaderboardView").classList.add("hidden");
+      document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.remove("hidden");
 
       if (roomUnsub) roomUnsub();
@@ -2177,7 +2278,7 @@
       if (gameTimerInterval) clearInterval(gameTimerInterval);
       activeRoomId = null;
       document.getElementById("activeGameRoomView").classList.add("hidden");
-      document.getElementById("contestsMainView").classList.remove("hidden");
+      document.getElementById("contestsGamesMainView").classList.remove("hidden");
     };
 
     let usersCache = {};
