@@ -180,6 +180,29 @@
         </div>
     </div>
 
+    <!-- إشعار منبثق فوري عند وصول دعوة تحدٍ من لاعب آخر -->
+    <div id="incoming-challenge-popup" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+        <div class="bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-purple-500/50 shadow-2xl space-y-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-purple-600/25 border border-purple-400/40 text-2xl mx-auto">
+                ⚔️
+            </div>
+            <div>
+                <h3 class="text-base font-extrabold text-yellow-400">دعوة تحدٍ جديدة!</h3>
+                <p id="popup-challenger-text" class="text-xs text-gray-200 mt-1.5 leading-relaxed">
+                    يدعوك لاعب لجولة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال).
+                </p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-1">
+                <button id="popup-accept-btn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow">
+                    قبول التحدي ✓
+                </button>
+                <button id="popup-decline-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow">
+                    رفض ✖
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- نافذة إضافة شخص بالـ ID -->
     <div id="add-contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
         <div class="bg-gray-800 p-6 rounded-2xl w-80 text-center border border-blue-500/40 shadow-2xl">
@@ -703,12 +726,15 @@
         }
 
         /* ==========================================================================
-           دعوات التحدي بين لاعبين حقيقيين وإدارة الجولة ومؤقت 20 ثانية لكل سؤال
+           دعوات التحدي بين لاعبين حقيقيين وإشعار منبثق فوري وإدارة الجولة
+           ومؤقت 20 ثانية لكل سؤال
            ========================================================================== */
         let activeMatchId = null;
         let activeMatchData = null;
         let matchListenerRef = null;
         let matchSettled = false;
+        let dismissedPopupChallengeId = null;
+        let activePopupChallengeId = null;
 
         function clearQuestionTimer() {
             if (questionTimerInterval) {
@@ -747,6 +773,38 @@
                     submitAnswerForMatch(idxToAdvance, false);
                 }
             }, 1000);
+        }
+
+        function showIncomingChallengePopup(ch) {
+            const popup = document.getElementById('incoming-challenge-popup');
+            const textEl = document.getElementById('popup-challenger-text');
+            const acceptBtn = document.getElementById('popup-accept-btn');
+            const declineBtn = document.getElementById('popup-decline-btn');
+            if (!popup || !textEl || !acceptBtn || !declineBtn) return;
+
+            activePopupChallengeId = ch.challengeId;
+            textEl.innerText = `أرسل لك (${ch.fromName || 'لاعب'}) دعوة تحدٍ من 7 أسئلة (20 ثانية لكل سؤال). هل تريد القبول الآن؟`;
+
+            acceptBtn.onclick = () => {
+                const targetId = activePopupChallengeId;
+                hideIncomingChallengePopup();
+                if (targetId) acceptChallenge(targetId);
+            };
+
+            declineBtn.onclick = () => {
+                const targetId = activePopupChallengeId;
+                dismissedPopupChallengeId = targetId;
+                hideIncomingChallengePopup();
+                if (targetId) declineChallenge(targetId);
+            };
+
+            popup.classList.remove('hidden');
+        }
+
+        function hideIncomingChallengePopup() {
+            const popup = document.getElementById('incoming-challenge-popup');
+            if (popup) popup.classList.add('hidden');
+            activePopupChallengeId = null;
         }
 
         function openQuizHubModal() {
@@ -806,7 +864,7 @@
                 createdAt: Date.now()
             });
 
-            alert(`تم إرسال دعوة التحدي إلى ${targetName}. بانتظار قبول الدعوة!`);
+            alert(`تم إرسال دعوة التحدي إلى ${targetName}. سيظهر له إشعار فوري للموافقة!`);
         }
 
         function listenToChallengesAndMatches() {
@@ -815,33 +873,47 @@
 
             db.ref('quiz_challenges/' + myKey).on('value', (snap) => {
                 const container = document.getElementById('incoming-challenges-list');
-                if (!container) return;
-                container.innerHTML = '';
+                if (container) container.innerHTML = '';
 
-                if (!snap.exists()) return;
+                if (!snap.exists()) {
+                    hideIncomingChallengePopup();
+                    return;
+                }
+
+                let newestPending = null;
 
                 snap.forEach(child => {
                     const ch = child.val();
                     if (!ch) return;
 
                     if (ch.status === 'pending') {
-                        container.innerHTML += `
-                            <div class="bg-gray-800 p-2.5 rounded-xl border border-yellow-500/40 flex items-center justify-between gap-2 text-xs">
-                                <div class="truncate">
-                                    <span class="font-bold text-yellow-400">${ch.fromName}</span>
-                                    <span class="text-gray-300"> يدعوك لجولة تحدٍ (7 أسئلة • 20 ث لكل سؤال)</span>
+                        newestPending = ch;
+                        if (container) {
+                            container.innerHTML += `
+                                <div class="bg-gray-800 p-2.5 rounded-xl border border-yellow-500/40 flex items-center justify-between gap-2 text-xs">
+                                    <div class="truncate">
+                                        <span class="font-bold text-yellow-400">${ch.fromName}</span>
+                                        <span class="text-gray-300"> يدعوك لجولة تحدٍ (7 أسئلة • 20 ث لكل سؤال)</span>
+                                    </div>
+                                    <div class="flex space-x-1.5 space-x-reverse shrink-0">
+                                        <button onclick="acceptChallenge('${ch.challengeId}')" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold">قبول</button>
+                                        <button onclick="declineChallenge('${ch.challengeId}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold">رفض</button>
+                                    </div>
                                 </div>
-                                <div class="flex space-x-1.5 space-x-reverse shrink-0">
-                                    <button onclick="acceptChallenge('${ch.challengeId}')" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold">قبول</button>
-                                    <button onclick="declineChallenge('${ch.challengeId}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold">رفض</button>
-                                </div>
-                            </div>
-                        `;
+                            `;
+                        }
                     } else if (ch.status === 'accepted' && ch.matchId) {
+                        hideIncomingChallengePopup();
                         db.ref('quiz_challenges/' + myKey + '/' + ch.challengeId).remove();
                         startQuizMatchSession(ch.matchId);
                     }
                 });
+
+                if (newestPending && !activeMatchId && newestPending.challengeId !== dismissedPopupChallengeId) {
+                    showIncomingChallengePopup(newestPending);
+                } else if (!newestPending) {
+                    hideIncomingChallengePopup();
+                }
             });
 
             db.ref('quiz_matches').orderByChild('player1Key').equalTo(myKey).on('child_changed', (snap) => {
@@ -856,6 +928,8 @@
             const myKey = localStorage.getItem('user_key');
             const myName = localStorage.getItem('chat_username') || 'لاعب';
             if (!myKey || !challengeId) return;
+
+            hideIncomingChallengePopup();
 
             db.ref('quiz_challenges/' + myKey + '/' + challengeId).once('value').then((snap) => {
                 const ch = snap.val();
@@ -895,11 +969,13 @@
         function declineChallenge(challengeId) {
             const myKey = localStorage.getItem('user_key');
             if (!myKey || !challengeId) return;
+            hideIncomingChallengePopup();
             db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
         }
 
         function startQuizMatchSession(matchId) {
             if (!matchId) return;
+            hideIncomingChallengePopup();
             activeMatchId = matchId;
             matchSettled = false;
             clearQuestionTimer();
