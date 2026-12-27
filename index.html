@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">ROYAL</title>
-    <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ROYAL%22%2C%22short_name%22%3A%22ROYAL%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+    <title id="page-title">سؤال</title>
+    <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22short_name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -34,6 +34,12 @@
             animation: pulseRedAdvanced 1.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
         }
 
+        .sual-admin-profile-banner {
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.35), rgba(15, 23, 42, 0.96) 55%, rgba(79, 70, 229, 0.3));
+            border: 1.5px solid rgba(96, 165, 250, 0.55);
+            box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.5);
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #111827; }
         ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
@@ -49,7 +55,7 @@
         <div class="flex justify-center mb-4">
             <img id="app-logo-register" src="" alt="شعار التطبيق" class="w-20 h-20 rounded-full object-cover border-2 border-yellow-500 shadow-xl bg-gray-700">
         </div>
-        <h1 id="app-title-register" class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
+        <h1 id="app-title-register" class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">سؤال</h1>
         <p class="text-gray-400 text-xs mb-4">نظام المحادثة والمسابقات الخاص والمشفر</p>
         <div id="session-notice-banner" class="hidden mb-4 p-2.5 rounded-xl bg-red-900/40 border border-red-500/50 text-red-200 text-xs font-semibold"></div>
         <div class="space-y-4">
@@ -60,7 +66,7 @@
 
     <!-- شاشة الانتظار -->
     <div id="pending-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl text-center border border-gray-700 my-auto royal-transition">
-        <h1 id="app-title-pending" class="text-2xl font-bold mb-2 text-yellow-500">ROYAL</h1>
+        <h1 id="app-title-pending" class="text-2xl font-bold mb-2 text-yellow-500">سؤال</h1>
         <div class="py-4">
             <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-yellow-500 border-t-transparent mb-3"></div>
             <h2 class="text-sm font-bold mb-1 text-gray-200">طلبك قيد المراجعة</h2>
@@ -81,7 +87,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center space-x-1 space-x-reverse">
-                        <span id="app-title-header" class="text-base font-extrabold text-yellow-500 tracking-wider">ROYAL</span>
+                        <span id="app-title-header" class="text-base font-extrabold text-yellow-500 tracking-wider">سؤال</span>
                     </div>
                     <div class="flex items-center flex-wrap gap-1 mt-0.5">
                         <span id="my-name-display" class="font-bold text-xs text-gray-200">اسم المستخدم</span>
@@ -122,7 +128,7 @@
                         <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center shadow border border-gray-600 shrink-0">
                             ➔ رجوع
                         </button>
-                        <div id="chat-header-info" class="flex items-center space-x-2 space-x-reverse truncate"></div>
+                        <div id="chat-header-info" onclick="openCurrentPeerProfile()" class="flex items-center space-x-2 space-x-reverse truncate cursor-pointer hover:opacity-85 transition rounded-lg py-0.5 px-1" title="عرض الملف الشخصي"></div>
                     </div>
                     <button id="challenge-peer-btn" onclick="challengeCurrentChatPeer()" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px] transition shadow shrink-0">
                         ⚔️ تحدٍ (7 أسئلة)
@@ -165,6 +171,39 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <!-- نافذة الملف الشخصي (لمستخدم أو لحساب مشرف سؤال) -->
+    <div id="user-profile-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+        <div id="profile-modal-card" class="bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-gray-700 shadow-2xl space-y-4 relative">
+            <button onclick="closeUserProfileModal()" class="absolute top-4 left-4 bg-gray-700 hover:bg-gray-600 text-gray-200 w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center transition">✖</button>
+
+            <div class="flex justify-center pt-1">
+                <img id="profile-modal-avatar" src="" alt="الصورة الشخصية" class="w-24 h-24 rounded-full object-cover shadow-xl bg-gray-900">
+            </div>
+
+            <!-- محتوى ملف المستخدم العادي -->
+            <div id="standard-profile-details" class="space-y-2.5">
+                <h3 id="profile-modal-name" class="text-lg font-extrabold text-white">اسم المستخدم</h3>
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                    <span id="profile-modal-id" class="text-xs bg-gray-900 px-3 py-1 rounded-lg text-yellow-400 font-bold border border-gray-700">ID: ---</span>
+                    <span id="profile-modal-rank" class="text-xs px-3 py-1 rounded-lg font-extrabold">برونزي</span>
+                </div>
+                <div class="bg-gray-900/75 p-3 rounded-xl border border-gray-700/80 flex items-center justify-between text-xs">
+                    <span class="text-gray-400">النقاط والحالة:</span>
+                    <span id="profile-modal-points-status" class="font-extrabold text-green-400">0 نقطة</span>
+                </div>
+                <button id="profile-challenge-btn" onclick="challengeFromProfile()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition shadow-lg">
+                    ⚔️ إرسال تحدٍ (7 أسئلة)
+                </button>
+            </div>
+
+            <!-- محتوى ملف حساب مشرف سؤال (بدون ID وبدون رتبة) -->
+            <div id="admin-profile-details" class="hidden space-y-2 pt-1">
+                <h3 id="admin-profile-name-row" class="text-xl font-black text-blue-400 flex items-center justify-center gap-1.5"></h3>
+                <p class="text-sm font-extrabold text-blue-400">مشرف موثق من سؤال</p>
+            </div>
         </div>
     </div>
 
@@ -324,7 +363,7 @@
         let currentActiveChatMeta = { username: '', custom_id: '', avatar: DEFAULT_AVATAR_DATA_URI, isAdmin: false };
         let isGroupChat = false;
         let statusInterval = null;
-        let currentAppName = 'ROYAL';
+        let currentAppName = 'سؤال';
         let myCurrentPoints = 0;
         let myCurrentAvatar = DEFAULT_AVATAR_DATA_URI;
         let accountWatchRef = null;
@@ -388,12 +427,104 @@
             }
         }
 
-        function verifiedBadgeSvg() {
-            return `<span title="${ADMIN_SUBTITLE}" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-500 text-white text-[10px] font-black shadow shrink-0">✓</span>`;
+        /* علامة توثيق نجمة ثمانية زرقاء بداخلها صح أبيض (مثل إكس ويوتيوب) */
+        function verifiedBadgeSvg(sizeClass = 'w-4 h-4') {
+            return `
+                <svg viewBox="0 0 24 24" class="${sizeClass} inline-block shrink-0 align-middle" aria-label="${ADMIN_SUBTITLE}">
+                    <title>${ADMIN_SUBTITLE}</title>
+                    <path fill="#1D9BF0" d="M12 1.5l2.75 2.15 3.45-.45.95 3.35 3.1 1.55-.85 3.35.85 3.35-3.1 1.55-.95 3.35-3.45-.45L12 22.5l-2.75-2.15-3.45.45-.95-3.35-3.1-1.55.85-3.35-.85-3.35 3.1-1.55.95-3.35 3.45.45L12 1.5z"/>
+                    <path fill="#FFFFFF" d="M10.35 15.85l-3.1-3.1 1.4-1.4 1.7 1.7 5.05-5.05 1.4 1.4-6.45 6.45z"/>
+                </svg>
+            `;
         }
 
         function isAdminChatTarget(targetKey, meta) {
             return targetKey === ADMIN_SENDER_KEY || Boolean(meta && meta.isAdmin);
+        }
+
+        /* ==========================================================================
+           الملف الشخصي عند الضغط على صورة أو اسم الطرف في أعلى المحادثة
+           ========================================================================== */
+        function openCurrentPeerProfile() {
+            if (!currentActiveChatUser || isGroupChat) return;
+
+            const modal = document.getElementById('user-profile-modal');
+            const card = document.getElementById('profile-modal-card');
+            const avatarEl = document.getElementById('profile-modal-avatar');
+            const standardBox = document.getElementById('standard-profile-details');
+            const adminBox = document.getElementById('admin-profile-details');
+            const adminNameRow = document.getElementById('admin-profile-name-row');
+
+            if (isAdminChatTarget(currentActiveChatUser, currentActiveChatMeta)) {
+                card.className = 'sual-admin-profile-banner p-6 rounded-2xl w-full max-w-sm text-center space-y-4 relative';
+                standardBox.classList.add('hidden');
+                adminBox.classList.remove('hidden');
+                if (adminNameRow) {
+                    adminNameRow.innerHTML = `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-5 h-5')}`;
+                }
+
+                db.ref('app_settings/logo').once('value').then((snap) => {
+                    const logoUrl = sanitizeAvatarUrl(snap.val() || currentActiveChatMeta.avatar);
+                    applyAvatarElementSafe(avatarEl, logoUrl, '#1D9BF0');
+                }).catch(() => {
+                    applyAvatarElementSafe(avatarEl, currentActiveChatMeta.avatar, '#1D9BF0');
+                });
+
+                modal.classList.remove('hidden');
+                return;
+            }
+
+            card.className = 'bg-gray-800 p-6 rounded-2xl w-full max-w-sm text-center border border-gray-700 shadow-2xl space-y-4 relative';
+            adminBox.classList.add('hidden');
+            standardBox.classList.remove('hidden');
+
+            const fallbackName = currentActiveChatMeta.username || 'مستخدم';
+            const fallbackId = currentActiveChatMeta.custom_id || '---';
+            const fallbackAvatar = sanitizeAvatarUrl(currentActiveChatMeta.avatar);
+            const fallbackRank = getRankByPoints(0);
+
+            document.getElementById('profile-modal-name').innerText = fallbackName;
+            document.getElementById('profile-modal-id').innerText = `ID: ${fallbackId}`;
+            document.getElementById('profile-modal-rank').innerText = fallbackRank.name;
+            document.getElementById('profile-modal-rank').setAttribute('style', fallbackRank.badgeStyle);
+            document.getElementById('profile-modal-points-status').innerText = '0 نقطة • جاري التحقق...';
+            applyAvatarElementSafe(avatarEl, fallbackAvatar, fallbackRank.frameColor);
+
+            modal.classList.remove('hidden');
+
+            db.ref('users/' + currentActiveChatUser).once('value').then((snap) => {
+                const u = snap.val();
+                if (!u) return;
+
+                const uName = u.username || fallbackName;
+                const uId = u.custom_id || fallbackId;
+                const uPoints = Math.max(0, Number(u.points) || 0);
+                const uRank = getRankByPoints(uPoints);
+                const uAvatar = sanitizeAvatarUrl(u.avatar || fallbackAvatar);
+                const isOnline = Boolean(u.online) && (Date.now() - (Number(u.lastSeen) || 0) < 25000);
+                const statusLabel = u.status === 'banned' ? 'محظور' : (isOnline ? 'متصل الآن' : 'غير متصل');
+
+                currentActiveChatMeta.username = uName;
+                currentActiveChatMeta.custom_id = uId;
+                currentActiveChatMeta.avatar = uAvatar;
+
+                document.getElementById('profile-modal-name').innerText = uName;
+                document.getElementById('profile-modal-id').innerText = `ID: ${uId}`;
+                document.getElementById('profile-modal-rank').innerText = uRank.name;
+                document.getElementById('profile-modal-rank').setAttribute('style', uRank.badgeStyle);
+                document.getElementById('profile-modal-points-status').innerText = `${uPoints} نقطة • ${statusLabel}`;
+                applyAvatarElementSafe(avatarEl, uAvatar, uRank.frameColor);
+            }).catch(() => {});
+        }
+
+        function closeUserProfileModal() {
+            const modal = document.getElementById('user-profile-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function challengeFromProfile() {
+            closeUserProfileModal();
+            challengeCurrentChatPeer();
         }
 
         function forceLogoutToRegister(messageText) {
@@ -417,6 +548,7 @@
             } catch (e) {}
 
             currentActiveChatUser = null;
+            closeUserProfileModal();
             document.getElementById('chat-screen').classList.add('hidden');
             document.getElementById('pending-screen').classList.add('hidden');
             document.getElementById('active-chat-view').classList.add('hidden');
@@ -1621,7 +1753,7 @@
         }
 
         db.ref('app_settings/name').on('value', (snap) => {
-            currentAppName = snap.val() || 'ROYAL';
+            currentAppName = snap.val() || 'سؤال';
             document.getElementById('page-title').innerText = currentAppName;
             document.getElementById('app-title-register').innerText = currentAppName;
             document.getElementById('app-title-pending').innerText = currentAppName;
@@ -1774,6 +1906,7 @@
 
         function closeActiveChat() {
             currentActiveChatUser = null;
+            closeUserProfileModal();
             document.getElementById('active-chat-view').classList.add('hidden');
         }
 
@@ -1827,7 +1960,7 @@
                     <img src="${currentActiveChatMeta.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-9 h-9 rounded-full object-cover border-2 border-blue-400 bg-blue-950 shrink-0">
                     <div class="flex flex-col leading-tight truncate">
                         <span class="font-extrabold text-sm text-blue-400 flex items-center gap-1 truncate">
-                            ${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}
+                            <span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}
                         </span>
                         <span class="text-[10px] text-blue-200 truncate">${ADMIN_SUBTITLE}</span>
                     </div>
@@ -1904,7 +2037,7 @@
                                     <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-yellow-500/60'} shrink-0 bg-gray-700">
                                     <div class="flex-1 truncate">
                                         <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-yellow-300'} truncate">
-                                            ${isAdminItem ? `${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}` : `📌 ${chat.data.username}`}
+                                            ${isAdminItem ? `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}` : `📌 ${chat.data.username}`}
                                         </p>
                                         <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-300'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                     </div>
@@ -1930,7 +2063,7 @@
                                 <img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR_DATA_URI}';" class="w-10 h-10 rounded-full object-cover border ${isAdminItem ? 'border-blue-400' : 'border-gray-600'} shrink-0 bg-gray-700">
                                 <div class="flex-1 truncate">
                                     <p class="font-extrabold text-xs ${isAdminItem ? 'text-blue-400 flex items-center gap-1' : 'text-white'} truncate">
-                                        ${isAdminItem ? `${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}` : chat.data.username}
+                                        ${isAdminItem ? `<span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-4 h-4')}` : chat.data.username}
                                     </p>
                                     <p class="text-[10px] ${isAdminItem ? 'text-blue-200' : 'text-gray-400'} truncate">${isAdminItem ? ADMIN_SUBTITLE + ' • ' + previewText : previewText}</p>
                                 </div>
@@ -2061,7 +2194,7 @@
 
                     container.innerHTML += `
                         <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col ${isMe ? 'items-start' : 'items-end'}">
-                            ${isAdminMsg ? `<span class="text-[10px] font-extrabold text-blue-400 mb-0.5 flex items-center gap-1">${ADMIN_DISPLAY_NAME} ${verifiedBadgeSvg()}</span>` : ''}
+                            ${isAdminMsg ? `<span class="text-[10px] font-extrabold text-blue-400 mb-0.5 flex items-center gap-1"><span>${ADMIN_DISPLAY_NAME}</span>${verifiedBadgeSvg('w-3.5 h-3.5')}</span>` : ''}
                             <div class="p-2.5 rounded-xl max-w-xs text-xs ${bubbleStyle}">${content}</div>
                         </div>
                     `;
