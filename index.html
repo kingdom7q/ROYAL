@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سؤال" />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%20%E2%80%94%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D9%84%D8%A7%D8%B9%D8%A8%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D9%85%D9%86%D8%A7%D9%81%D8%B3%D8%A7%D8%AA%22%2C%22short_name%22%3A%22%D8%B3%D8%A4%D8%A7%D9%84%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0e17%22%2C%22theme_color%22%3A%22%230b0e17%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bcharset%3Dutf-8%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%2523f59e0b%27%2F%253E%253Ctext%2520x%3D%2796%27%2520y%3D%27124%27%2520text-anchor%3D%27middle%27%2520font-size%3D%27104%27%2520font-weight%3D%27900%27%2520fill%3D%27%2523111318%27%253E%D8%B3%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <title>سؤال — تطبيق اللاعبين والمنافسات</title>
   <style>
     :root {
@@ -382,8 +388,21 @@
     }
     .ludo-home {
       border-radius: 14px;
-      padding: 10px;
+      padding: 12px;
       border: 2px solid rgba(255,255,255,0.2);
+    }
+    .ludo-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .ludo-fill {
+      height: 100%;
+      background: #fbbf24;
+      transition: width 0.25s ease;
     }
     .uno-hand {
       display: flex;
@@ -404,6 +423,7 @@
       cursor: pointer;
       border: 2px solid rgba(255,255,255,0.45);
       flex-shrink: 0;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
     }
     .leaderboard-item {
       display: flex;
@@ -425,6 +445,7 @@
       <span class="brand-title" id="appTitleText">سؤال</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
+      <button id="installAppBtn" class="btn btn-gold hidden" style="padding:7px 10px; font-size:12px;" onclick="installPwaApp()">تثبيت</button>
       <div class="coin-pill" id="headerCoinBox" title="رصيد العملات الذهبية">
         <span id="headerCoinSvg"></span>
         <span id="headerCoinsVal">0</span>
@@ -452,6 +473,9 @@
       <div id="authErrorBox" style="color:#fca5a5; font-size:13px; margin:10px 0;"></div>
       <button class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="signInWithGoogle()">
         تسجيل الدخول عبر Google
+      </button>
+      <button id="authInstallBtn" class="btn btn-dark hidden" style="width:100%; padding:11px; font-size:13px; margin-top:10px;" onclick="installPwaApp()">
+        تثبيت التطبيق وإنشاء اختصار على الجهاز
       </button>
     </div>
   </div>
@@ -495,7 +519,7 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: Ranking (Top 100 Box + 7-Question Ranked Opponent Search Box) -->
+      <!-- Tab 1: Ranking -->
       <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
@@ -620,6 +644,7 @@
             </div>
             <div id="roomSeatsGrid" class="grid-2" style="margin-top:12px;"></div>
             <div id="liveGameBoard" style="margin-top:12px;"></div>
+            <div id="gameActionStatus" style="margin-top:8px; font-size:12px; color:#fde68a;"></div>
           </div>
         </div>
       </section>
@@ -785,7 +810,7 @@
     </nav>
   </div>
 
-  <!-- Admin Action Modal (Suspended / Deleted with Reason + 1h Cooldown + Instagram Link) -->
+  <!-- Admin Action Modal -->
   <div id="adminDecisionModal" class="modal-backdrop hidden" style="z-index:200;">
     <div class="modal-box" style="text-align:center; border-color:#ef4444;">
       <h3 id="decisionTitle" style="margin-top:0; color:#fca5a5;"></h3>
@@ -811,7 +836,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, deleteUser
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, deleteUser,
+      setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection,
@@ -823,11 +849,108 @@
 
     const GAME_INSTAGRAM_URL = "https://www.instagram.com/game.soal?lqvp=MWs5OTl3cGRnNGRkNA==";
     const ONE_HOUR_MS = 60 * 60 * 1000;
+    const SESSION_FLAG_KEY = "soal_registered_session_v1";
+
+    // ==================== PWA التثبيت عبر Google Chrome وإنشاء اختصار ====================
+    let deferredInstallPrompt = null;
+
+    function buildPwaIconDataUrl(customSvg = "") {
+      const svgMarkup = customSvg && customSvg.trim().startsWith("<svg")
+        ? customSvg
+        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#f59e0b"/><text x="96" y="124" text-anchor="middle" font-size="104" font-weight="900" fill="#111318">س</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+    }
+
+    function syncManifestAndIcons(customSvg = "") {
+      const iconUrl = buildPwaIconDataUrl(customSvg);
+      const manifest = {
+        name: "سؤال — تطبيق اللاعبين والمنافسات",
+        short_name: "سؤال",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#0b0e17",
+        theme_color: "#0b0e17",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const linkEl = document.getElementById("pwaManifestLink");
+      if (linkEl) {
+        linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
+      }
+    }
+
+    function registerInlineServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+      const swCode = `
+        self.addEventListener("install", () => self.skipWaiting());
+        self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+        self.addEventListener("fetch", (event) => {
+          if (event.request.mode === "navigate") {
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+          }
+        });
+      `;
+      const blob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    function refreshInstallButtonsVisibility() {
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      const headerBtn = document.getElementById("installAppBtn");
+      const authBtn = document.getElementById("authInstallBtn");
+      const show = !isStandalone && Boolean(deferredInstallPrompt);
+      if (headerBtn) headerBtn.classList.toggle("hidden", !show);
+      if (authBtn) authBtn.classList.toggle("hidden", !show);
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      refreshInstallButtonsVisibility();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      refreshInstallButtonsVisibility();
+    });
+
+    window.installPwaApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        refreshInstallButtonsVisibility();
+        return;
+      }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        openModal(
+          "تثبيت التطبيق على iPhone / iPad",
+          `<p style="font-size:13px; line-height:1.7;">افتح القائمة في المتصفح ثم اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> لإنشاء اختصار التطبيق.</p>`
+        );
+      } else {
+        openModal(
+          "تثبيت التطبيق عبر Google Chrome",
+          `<p style="font-size:13px; line-height:1.7;">افتح قائمة المتصفح (⋮) في Google Chrome واختر <strong>«تثبيت التطبيق» (Install app)</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong> لإنشاء اختصار تثبيت.</p>`
+        );
+      }
+    };
+
+    registerInlineServiceWorker();
+    syncManifestAndIcons("");
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const DEFAULT_RANKS_15 = [
       { id: "bronze", name: "برونزي", minPoints: 0, maxPoints: 500, borderColor: "#b45309", nameColor: "#cd7f32" },
@@ -1190,7 +1313,7 @@
       return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-weight:900;align-items:center;justify-content:center;font-size:${Math.round(size*0.55)}px;">س</span>`;
     }
 
-    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني، وإذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة. اسم المستخدم فريد والـ ID يتكون من 8 أرقام فريدة.
+    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني ويُحفظ تسجيلك تلقائياً دون إعادتك لصفحة تسجيل الدخول إلا في حال حذف الحساب أو تعطيله/حظره من المشرف. إذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة. اسم المستخدم فريد والـ ID يتكون من 8 أرقام فريدة.
 2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة.
 3. نظام العملات: العملات للعب والمنافسة فقط وتُدار عبر معاملات آمنة. رسوم الدخول 50 عملة افتراضياً وجائزة الفوز 100 عملة. في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
 4. البوتات والمغادرة والعودة: إذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت؛ وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت. مؤقت أونو 15 ثانية ولودو 20 ثانية؛ عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على الثلاثة الباقين.
@@ -1243,16 +1366,19 @@
     window.signInWithGoogle = async function() {
       document.getElementById("authErrorBox").textContent = "";
       try {
+        await setPersistence(auth, browserLocalPersistence);
         const cred = await signInWithPopup(auth, googleProvider);
         const email = (cred.user.email || "").toLowerCase();
         if (email) {
           const banSnap = await getDoc(doc(db, "banned_emails", email));
           if (banSnap.exists()) {
+            localStorage.removeItem(SESSION_FLAG_KEY);
             await signOut(auth);
-            document.getElementById("authErrorBox").textContent = "هذا البريد الإلكتروني محظور من استخدام التطبيق.";
+            showAdminDecisionPopup("suspended", banSnap.data()?.reason || "تم حظر هذا البريد الإلكتروني من قبل المشرف");
             return;
           }
         }
+        localStorage.setItem(SESSION_FLAG_KEY, cred.user.uid);
       } catch (err) {
         document.getElementById("authErrorBox").textContent = err.message || "تعذر تسجيل الدخول عبر Google.";
       }
@@ -1267,16 +1393,28 @@
           });
         } catch (_) {}
       }
+      localStorage.removeItem(SESSION_FLAG_KEY);
       await signOut(auth);
     };
 
     window.deleteUserAccountPermanently = async function() {
       if (!currentAuthUser || !currentProfile) return;
       if (!confirm("هل أنت متأكد من حذف حسابك نهائياً من التطبيق؟")) return;
+      const emailLower = (currentAuthUser.email || currentProfile.email || "").toLowerCase();
       try {
+        if (emailLower) {
+          await setDoc(doc(db, "account_restrictions", emailLower), {
+            email: emailLower,
+            actionType: "deleted",
+            reason: "حذف الحساب بطلب المستخدم",
+            actionAtMs: Date.now()
+          }, { merge: true });
+        }
         await deleteDoc(doc(db, "users", currentAuthUser.uid));
+        localStorage.removeItem(SESSION_FLAG_KEY);
         await deleteUser(currentAuthUser);
       } catch (err) {
+        localStorage.removeItem(SESSION_FLAG_KEY);
         await signOut(auth);
       }
     };
@@ -1359,6 +1497,7 @@
       };
 
       await setDoc(doc(db, "users", currentAuthUser.uid), newProfile);
+      localStorage.setItem(SESSION_FLAG_KEY, currentAuthUser.uid);
     };
 
     onSnapshot(doc(db, "settings", "global"), (snap) => {
@@ -1372,6 +1511,7 @@
       }
       document.documentElement.style.setProperty("--my-msg-bg", appSettings.myMsgColor || "#eab308");
       document.documentElement.style.setProperty("--other-msg-bg", appSettings.otherMsgColor || "#111318");
+      syncManifestAndIcons(appSettings.appIconSvg || "");
       document.getElementById("appIconContainer").innerHTML = renderAppIcon(30);
       document.getElementById("authLogoBox").innerHTML = renderAppIcon(56);
       document.getElementById("searchingAppIcon").innerHTML = renderAppIcon(52);
@@ -1383,6 +1523,7 @@
     });
 
     let userDocUnsub = null;
+    let hadActiveProfileOnce = false;
 
     onAuthStateChanged(auth, async (user) => {
       currentAuthUser = user;
@@ -1392,6 +1533,11 @@
       }
 
       if (!user) {
+        const savedUid = localStorage.getItem(SESSION_FLAG_KEY);
+        if (savedUid && hadActiveProfileOnce) {
+          showAdminDecisionPopup("deleted", "تم حذف الحساب أو إنهاء الجلسة من الإدارة");
+        }
+        currentProfile = null;
         document.getElementById("authScreen").classList.remove("hidden");
         document.getElementById("onboardingScreen").classList.add("hidden");
         document.getElementById("appShell").classList.add("hidden");
@@ -1400,17 +1546,29 @@
 
       const email = (user.email || "").toLowerCase();
       if (email) {
-        const banSnap = await getDoc(doc(db, "banned_emails", email));
-        if (banSnap.exists()) {
-          await signOut(auth);
-          document.getElementById("authScreen").classList.remove("hidden");
-          document.getElementById("authErrorBox").textContent = "تم حظر هذا البريد الإلكتروني من استخدام التطبيق.";
-          return;
-        }
+        try {
+          const banSnap = await getDoc(doc(db, "banned_emails", email));
+          if (banSnap.exists()) {
+            localStorage.removeItem(SESSION_FLAG_KEY);
+            await signOut(auth);
+            showAdminDecisionPopup("suspended", banSnap.data()?.reason || "تم حظر هذا البريد الإلكتروني من قبل المشرف");
+            return;
+          }
+        } catch (_) {}
       }
 
       userDocUnsub = onSnapshot(doc(db, "users", user.uid), async (snap) => {
         if (!snap.exists()) {
+          if (hadActiveProfileOnce) {
+            localStorage.removeItem(SESSION_FLAG_KEY);
+            currentProfile = null;
+            document.getElementById("appShell").classList.add("hidden");
+            document.getElementById("onboardingScreen").classList.add("hidden");
+            document.getElementById("authScreen").classList.remove("hidden");
+            showAdminDecisionPopup("deleted", "تم حذف حسابك");
+            return;
+          }
+
           const cooldown = await checkOneHourCooldownByEmail(email);
           if (cooldown.blocked) {
             showAdminDecisionPopup(
@@ -1432,6 +1590,8 @@
           return;
         }
 
+        hadActiveProfileOnce = true;
+        localStorage.setItem(SESSION_FLAG_KEY, user.uid);
         document.getElementById("adminDecisionModal").classList.add("hidden");
         currentProfile = { id: snap.id, ...profData };
         document.getElementById("authScreen").classList.add("hidden");
@@ -1441,6 +1601,8 @@
         updateDoc(doc(db, "users", user.uid), { online: true, lastSeen: serverTimestamp() }).catch(() => {});
         renderProfileUI();
         subscribeSocialAndNotifications();
+      }, () => {
+        // عند انقطاع مؤقت أو خطأ شبكة لا نعيد المستخدم لصفحة تسجيل الدخول
       });
     });
 
@@ -1870,12 +2032,43 @@
       }, 850);
     };
 
+    // ==================== أونو (UNO) ولودو (Ludo) ====================
     let pendingGameType = null;
     let roomUnsub = null;
     let gameTimerInterval = null;
+    let botStepBusy = false;
+
+    const UNO_COLORS = ["red", "green", "yellow", "blue"];
+    const UNO_VALUES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
+
+    function randomUnoCard() {
+      return {
+        color: UNO_COLORS[Math.floor(Math.random() * UNO_COLORS.length)],
+        val: UNO_VALUES[Math.floor(Math.random() * UNO_VALUES.length)]
+      };
+    }
+
+    function generateUnoHand(count = 7) {
+      return Array.from({ length: count }, () => randomUnoCard());
+    }
+
+    function canPlayUnoCard(card, topCard) {
+      if (!card || !topCard) return true;
+      return card.color === topCard.color || card.val === topCard.val;
+    }
+
+    function getNextSeatIndex(currentSeat, direction = 1) {
+      return (((currentSeat + direction) % 4) + 4) % 4;
+    }
+
+    function setGameStatusNote(msg) {
+      const el = document.getElementById("gameActionStatus");
+      if (el) el.textContent = msg || "";
+    }
 
     window.openGameIntro = function(type) {
       pendingGameType = type;
+      document.getElementById("gameLobbyMsg").textContent = "";
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
@@ -1890,6 +2083,7 @@
         document.getElementById("introGameRules").textContent = `• رسوم الدخول / إنشاء الغرفة: ${fee} عملة (تُخصم فوراً، وإذا لم يكفِ الرصيد تظهر: "عملاتك غير كافية").
 • جائزة الفوز: ${prize} عملة.
 • توزيع الأوراق عشوائي بالكامل في كل جولة، ومؤقت اختيار الورقة 15 ثانية.
+• تطابق اللون أو الرقم/الرمز، مع دعم سحب ورقة وبطاقات (+2، skip، rev).
 • إذا لم يكتمل اللاعبون خلال 5 دقائق يدخل بوت للمقاعد الفارغة، وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت.
 • عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة.
 • البوت لا يدفع ولا يأخذ جائزة، ولا تُرد الرسوم بدخول البوت. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على اللاعبين الثلاثة الباقين.`;
@@ -1920,7 +2114,7 @@
         idleTurns: 0,
         color: colors[0],
         ludoPos: 0,
-        unoHand: generateUnoHand()
+        unoHand: generateUnoHand(7)
       } : {
         seatIndex: idx,
         uid: null,
@@ -1930,17 +2124,8 @@
         idleTurns: 0,
         color: colors[idx],
         ludoPos: 0,
-        unoHand: generateUnoHand()
+        unoHand: generateUnoHand(7)
       });
-    }
-
-    function generateUnoHand() {
-      const cols = ["red", "green", "yellow", "blue"];
-      const vals = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
-      return Array.from({ length: 7 }, () => ({
-        color: cols[Math.floor(Math.random() * cols.length)],
-        val: vals[Math.floor(Math.random() * vals.length)]
-      }));
     }
 
     window.createGameRoom = async function() {
@@ -1959,13 +2144,14 @@
           }
           tx.update(uRef, { coins: coins - fee });
           tx.set(roomRef, {
-            gameType: pendingGameType,
+            gameType: pendingGameType || "uno",
             hostUid: currentProfile.uid,
             entryFee: fee,
             winPrize: Number(appSettings.winPrize ?? 100),
             status: "active",
             createdAtMs: Date.now(),
             turnSeat: 0,
+            turnDirection: 1,
             turnStartedAtMs: Date.now(),
             lastDice: 1,
             topCard: { color: "red", val: "5" },
@@ -1986,7 +2172,7 @@
 
       let roomIdToJoin = targetRoomId;
       if (!roomIdToJoin) {
-        const snap = await getDocs(query(collection(db, "rooms"), where("gameType", "==", pendingGameType), where("status", "==", "active")));
+        const snap = await getDocs(query(collection(db, "rooms"), where("gameType", "==", pendingGameType || "uno"), where("status", "==", "active")));
         const openRoom = snap.docs.find(d => (d.data().seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
         if (!openRoom) {
           msgEl.textContent = "لا توجد غرف متاحة حالياً، أنشئ غرفة جديدة.";
@@ -2039,6 +2225,7 @@
 
     function subscribeToRoom(roomId) {
       activeRoomId = roomId;
+      setGameStatusNote("");
       document.getElementById("gameIntroView").classList.add("hidden");
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.remove("hidden");
@@ -2054,7 +2241,73 @@
       gameTimerInterval = setInterval(() => enforceRoomTimers(roomId), 1000);
     }
 
+    async function applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx = null) {
+      let direction = room.turnDirection || 1;
+      const hand = [...(seats[seatIdx].unoHand || [])];
+      let nextTop = room.topCard || { color: "red", val: "5" };
+      let stepAdvance = 1;
+
+      if (cardIdx !== null && hand[cardIdx]) {
+        const played = hand.splice(cardIdx, 1)[0];
+        nextTop = played;
+        seats[seatIdx].unoHand = hand;
+        seats[seatIdx].idleTurns = 0;
+
+        if (hand.length === 0) {
+          await finishGameWithWinner(roomId, room, seats, seatIdx);
+          return;
+        }
+
+        if (played.val === "rev") {
+          direction = direction * -1;
+        } else if (played.val === "skip") {
+          stepAdvance = 2;
+        } else if (played.val === "+2") {
+          const victimIdx = getNextSeatIndex(seatIdx, direction);
+          const victimHand = [...(seats[victimIdx].unoHand || []), randomUnoCard(), randomUnoCard()];
+          seats[victimIdx].unoHand = victimHand;
+          stepAdvance = 2;
+        }
+      } else {
+        hand.push(randomUnoCard());
+        seats[seatIdx].unoHand = hand;
+      }
+
+      let nextTurn = seatIdx;
+      for (let i = 0; i < stepAdvance; i++) {
+        nextTurn = getNextSeatIndex(nextTurn, direction);
+      }
+
+      await updateDoc(doc(db, "rooms", roomId), {
+        seats,
+        topCard: nextTop,
+        turnDirection: direction,
+        turnSeat: nextTurn,
+        turnStartedAtMs: Date.now()
+      });
+    }
+
+    async function applyLudoTurnMove(roomId, room, seats, seatIdx) {
+      const dice = Math.floor(Math.random() * 6) + 1;
+      seats[seatIdx].ludoPos = Math.min(56, (seats[seatIdx].ludoPos || 0) + dice);
+      seats[seatIdx].idleTurns = 0;
+
+      if (seats[seatIdx].ludoPos >= 56) {
+        await finishGameWithWinner(roomId, room, seats, seatIdx);
+        return;
+      }
+
+      const nextSeat = dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1);
+      await updateDoc(doc(db, "rooms", roomId), {
+        seats,
+        lastDice: dice,
+        turnSeat: nextSeat,
+        turnStartedAtMs: Date.now()
+      });
+    }
+
     async function enforceRoomTimers(roomId) {
+      if (botStepBusy) return;
       const rRef = doc(db, "rooms", roomId);
       const rSnap = await getDoc(rRef);
       if (!rSnap.exists()) return;
@@ -2076,39 +2329,42 @@
 
       const limitMs = room.gameType === "uno" ? 15000 : 20000;
       const turnSeat = room.turnSeat || 0;
-      if (now - (room.turnStartedAtMs || now) >= limitMs) {
-        const curSeat = seats[turnSeat];
-        if (curSeat && !curSeat.isBot && curSeat.uid) {
-          curSeat.idleTurns = (curSeat.idleTurns || 0) + 1;
-          if (curSeat.idleTurns >= 2) {
-            curSeat.isBot = true;
-            curSeat.leftAfterPay = true;
-            curSeat.username = `${curSeat.username} (بوت)`;
+      const curSeat = seats[turnSeat];
+
+      if (curSeat && curSeat.isBot && now - (room.turnStartedAtMs || now) >= 2000) {
+        botStepBusy = true;
+        try {
+          if (room.gameType === "ludo") {
+            await applyLudoTurnMove(roomId, room, seats, turnSeat);
+          } else {
+            const playableIdx = (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard));
+            await applyUnoTurnMove(roomId, room, seats, turnSeat, playableIdx >= 0 ? playableIdx : null);
           }
+        } finally {
+          botStepBusy = false;
         }
-        const nextSeat = (turnSeat + 1) % 4;
-        const updates = {
-          seats,
-          turnSeat: nextSeat,
-          turnStartedAtMs: now
-        };
-        if (room.gameType === "ludo") {
-          updates.lastDice = Math.floor(Math.random() * 6) + 1;
-          if (curSeat) {
-            curSeat.ludoPos = Math.min(56, (curSeat.ludoPos || 0) + updates.lastDice);
-            if (curSeat.ludoPos >= 56) {
-              await finishGameWithWinner(roomId, room, seats, turnSeat);
-              return;
+        return;
+      }
+
+      if (now - (room.turnStartedAtMs || now) >= limitMs) {
+        botStepBusy = true;
+        try {
+          if (curSeat && !curSeat.isBot && curSeat.uid) {
+            curSeat.idleTurns = (curSeat.idleTurns || 0) + 1;
+            if (curSeat.idleTurns >= 2) {
+              curSeat.isBot = true;
+              curSeat.leftAfterPay = true;
+              curSeat.username = `${curSeat.username} (بوت)`;
             }
           }
-        } else if (curSeat && curSeat.unoHand?.length) {
-          curSeat.unoHand.splice(0, 1);
-          if (curSeat.unoHand.length === 0) {
-            await finishGameWithWinner(roomId, room, seats, turnSeat);
-            return;
+          if (room.gameType === "ludo") {
+            await applyLudoTurnMove(roomId, room, seats, turnSeat);
+          } else {
+            await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
           }
+        } finally {
+          botStepBusy = false;
         }
-        await updateDoc(rRef, updates);
         return;
       }
 
@@ -2174,77 +2430,76 @@
 
       const board = document.getElementById("liveGameBoard");
       const mySeat = seats.find(s => s.uid === currentProfile?.uid && !s.isBot);
-      const isMyTurn = mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active";
+      const isMyTurn = Boolean(mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active");
 
       if (room.gameType === "uno") {
         const top = room.topCard || { color: "red", val: "5" };
         board.innerHTML = `<div style="text-align:center; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">البطاقة الحالية على الطاولة</div>
           <span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span>
         </div>
-        ${mySeat ? `<div style="font-size:12px; font-weight:700; margin-bottom:4px;">أوراقك ${isMyTurn ? "(دورك الآن)" : ""}:</div>
-        <div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) =>
-          `<div class="uno-card" style="background:${c.color};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`
-        ).join("")}</div>` : ""}`;
+        ${mySeat ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:700;">أوراقك (${(mySeat.unoHand || []).length}) ${isMyTurn ? "• دورك الآن" : ""}</span>
+          <button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button>
+        </div>
+        <div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => {
+          const valid = canPlayUnoCard(c, top);
+          return `<div class="uno-card" style="background:${c.color}; opacity:${valid ? '1' : '0.55'};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`;
+        }).join("")}</div>` : ""}`;
       } else {
-        board.innerHTML = `<div class="ludo-board">${seats.map(s =>
-          `<div class="ludo-home" style="background:${s.color}22;">
+        board.innerHTML = `<div class="ludo-board">${seats.map(s => {
+          const pct = Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100));
+          return `<div class="ludo-home" style="background:${s.color}22;">
             <strong>${s.username}</strong> (${s.color})
-            <div>تقدم الحجر: ${s.ludoPos || 0} / 56</div>
-          </div>`
-        ).join("")}</div>
-        ${isMyTurn ? `<button class="btn btn-gold" style="width:100%;" onclick="rollLudoDice('${roomId}', ${mySeat.seatIndex})">🎲 رمي النرد وتحريك الحجر (النرد السابق: ${room.lastDice || 1})</button>` : ""}`;
+            <div style="font-size:12px; margin-top:4px;">تقدم الحجر: ${s.ludoPos || 0} / 56</div>
+            <div class="ludo-track"><div class="ludo-fill" style="width:${pct}%;"></div></div>
+          </div>`;
+        }).join("")}</div>
+        <button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">
+          🎲 رمي النرد وتحريك الحجر (النرد السابق: ${room.lastDice || 1})
+        </button>`;
       }
     }
 
+    window.drawUnoCard = async function(roomId, seatIdx) {
+      setGameStatusNote("");
+      const rRef = doc(db, "rooms", roomId);
+      const rSnap = await getDoc(rRef);
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      if (room.turnSeat !== seatIdx || room.status !== "active") return;
+      await applyUnoTurnMove(roomId, room, [...(room.seats || [])], seatIdx, null);
+    };
+
     window.playUnoCard = async function(roomId, seatIdx, cardIdx) {
+      setGameStatusNote("");
       const rRef = doc(db, "rooms", roomId);
       const rSnap = await getDoc(rRef);
       if (!rSnap.exists()) return;
       const room = rSnap.data();
       if (room.turnSeat !== seatIdx || room.status !== "active") return;
 
-      const seats = [...room.seats];
-      const hand = [...(seats[seatIdx].unoHand || [])];
-      const played = hand.splice(cardIdx, 1)[0];
-      seats[seatIdx].unoHand = hand;
-      seats[seatIdx].idleTurns = 0;
+      const seats = [...(room.seats || [])];
+      const chosenCard = (seats[seatIdx]?.unoHand || [])[cardIdx];
+      if (!chosenCard) return;
 
-      if (hand.length === 0) {
-        await finishGameWithWinner(roomId, room, seats, seatIdx);
+      if (!canPlayUnoCard(chosenCard, room.topCard)) {
+        setGameStatusNote("هذه البطاقة لا تطابق اللون أو القيمة الحالية؛ اختر بطاقة مطابقة أو اسحب ورقة.");
         return;
       }
 
-      await updateDoc(rRef, {
-        seats,
-        topCard: played,
-        turnSeat: (seatIdx + 1) % 4,
-        turnStartedAtMs: Date.now()
-      });
+      await applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx);
     };
 
     window.rollLudoDice = async function(roomId, seatIdx) {
+      setGameStatusNote("");
       const rRef = doc(db, "rooms", roomId);
       const rSnap = await getDoc(rRef);
       if (!rSnap.exists()) return;
       const room = rSnap.data();
       if (room.turnSeat !== seatIdx || room.status !== "active") return;
 
-      const dice = Math.floor(Math.random() * 6) + 1;
-      const seats = [...room.seats];
-      seats[seatIdx].ludoPos = Math.min(56, (seats[seatIdx].ludoPos || 0) + dice);
-      seats[seatIdx].idleTurns = 0;
-
-      if (seats[seatIdx].ludoPos >= 56) {
-        await finishGameWithWinner(roomId, room, seats, seatIdx);
-        return;
-      }
-
-      await updateDoc(rRef, {
-        seats,
-        lastDice: dice,
-        turnSeat: (seatIdx + 1) % 4,
-        turnStartedAtMs: Date.now()
-      });
+      await applyLudoTurnMove(roomId, room, [...(room.seats || [])], seatIdx);
     };
 
     window.inviteFriendToSeat = async function(roomId, seatIdx) {
@@ -2281,6 +2536,7 @@
       document.getElementById("contestsGamesMainView").classList.remove("hidden");
     };
 
+    // ==================== المحادثات والرقابة والفرق ====================
     let usersCache = {};
     let adminBroadcastsCache = [];
 
