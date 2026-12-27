@@ -3,73 +3,1885 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>التطبيق تحت الصيانة</title>
+    <title id="page-title">ROYAL</title>
+    <link id="manifest-link" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ROYAL%22%2C%22short_name%22%3A%22ROYAL%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111827%22%2C%22theme_color%22%3A%22%23111827%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22https%3A%2F%2Fvia.placeholder.com%2F192%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <style>
-        /* تنسيق الصفحة الأساسية */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --royal-bg-main: #111827;
+            --royal-bg-card: #1f2937;
+            --royal-gold: #FFD700;
+            --royal-border: #374151;
         }
 
         body {
-            background-color: #0b192c; /* لون كحلي داكن وأنيق */
-            background: radial-gradient(circle at center, #112240 0%, #0a192f 100%);
-            color: #ffffff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
+            background-color: var(--royal-bg-main);
+            margin: 0;
             overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* تنسيق صندوق الرسالة */
-        .maintenance-box {
-            max-width: 600px;
-            padding: 40px 25px;
-            border-radius: 15px;
-            background-color: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 1s ease-in-out;
+        .gold-text {
+            color: var(--royal-gold);
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
         }
 
-        /* تنسيق العبارة المطلوبة */
-        h1 {
-            font-size: 26px;
-            line-height: 1.8;
-            font-weight: bold;
-            letter-spacing: 0.5px;
+        @keyframes pulseRedAdvanced {
+            0% { background-color: rgba(239, 68, 68, 1); transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { background-color: rgba(185, 28, 28, 0.7); transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { background-color: rgba(239, 68, 68, 1); transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
 
-        /* حركة بسيطة للظهور */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .recording-pulse {
+            animation: pulseRedAdvanced 1.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
         }
 
-        /* تحسين حجم الخط للشاشات الصغيرة */
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 20px;
-            }
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+        .royal-transition { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
 </head>
-<body>
+<body class="bg-gray-900 text-white h-[100dvh] flex flex-col justify-between overflow-hidden">
 
-    <div class="maintenance-box">
-        <h1>🛠️⚙️التطبيق تحت الصيانة الان انتظروا التحديث القادم💣🔥</h1>
+    <!-- شاشة تسجيل الدخول وطلب تفعيل الحساب -->
+    <div id="register-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl text-center border border-gray-700 my-auto royal-transition">
+        <div class="flex justify-center mb-4">
+            <img id="app-logo-register" src="https://via.placeholder.com/60" class="w-20 h-20 rounded-full object-cover border-2 border-yellow-500 shadow-xl">
+        </div>
+        <h1 id="app-title-register" class="text-3xl font-extrabold mb-1 text-yellow-500 tracking-wider">ROYAL</h1>
+        <p class="text-gray-400 text-xs mb-6">نظام المحادثة والمسابقات الخاص والمشفر</p>
+        <div class="space-y-4">
+            <input type="text" id="username-input" placeholder="أدخل اسمك..." class="w-full p-3.5 bg-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 royal-transition shadow-inner">
+            <button onclick="checkUsername()" class="w-full bg-yellow-500 hover:bg-yellow-600 text-black p-3.5 rounded-xl font-bold transition shadow-lg text-xs royal-transition">قدم طلب تفعيل الحساب</button>
+        </div>
     </div>
 
+    <!-- نافذة الرمز السري للأدمن (العرّاب) -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+        <div class="bg-gray-800 p-6 rounded-2xl w-80 text-center border border-yellow-500/40 shadow-2xl">
+            <h3 class="text-lg font-bold mb-2 text-yellow-400">حساب الأدمن (العرّاب)</h3>
+            <p class="text-gray-400 text-xs mb-4">هذا الاسم محمي. أدخل الرمز السري للمتابعة:</p>
+            <input type="password" id="admin-secret-pin" placeholder="أدخل رمز الـ PIN" class="w-full p-3 bg-gray-700 rounded-xl mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 shadow-inner">
+            <button onclick="verifyAdminLogin()" class="bg-yellow-500 hover:bg-yellow-600 text-black w-full p-3 rounded-xl font-bold transition shadow text-xs">دخول الأدمن</button>
+            <button onclick="closeAdminLoginModal()" class="mt-3 text-gray-400 text-xs hover:text-white transition">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- شاشة الانتظار -->
+    <div id="pending-screen" class="hidden w-full max-w-sm mx-auto p-6 bg-gray-800 rounded-2xl shadow-2xl text-center border border-gray-700 my-auto royal-transition">
+        <h1 id="app-title-pending" class="text-2xl font-bold mb-2 text-yellow-500">ROYAL</h1>
+        <div class="py-4">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-yellow-500 border-t-transparent mb-3"></div>
+            <h2 class="text-sm font-bold mb-1 text-gray-200">طلبك قيد المراجعة</h2>
+            <p class="text-gray-400 text-xs">بانتظار موافقة الأدمن (العرّاب) ومنحك الـ ID الخاص بك...</p>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية للتطبيق -->
+    <div id="chat-screen" class="hidden w-full h-[100dvh] bg-gray-800 flex flex-col justify-between overflow-hidden royal-transition">
+
+        <!-- الشريط العلوي -->
+        <div class="bg-gray-800 p-3 flex justify-between items-center border-b border-gray-700 shadow-md shrink-0">
+            <div class="flex items-center space-x-2.5 space-x-reverse min-w-0">
+                <img id="app-logo-header" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 shadow-sm shrink-0">
+                <div class="relative shrink-0">
+                    <img id="my-avatar-preview" src="https://via.placeholder.com/40" class="w-10 h-10 rounded-full object-cover border border-yellow-500 cursor-pointer hover:opacity-85 transition shadow" onclick="document.getElementById('avatar-input').click()" title="تغيير الصورة الشخصية">
+                    <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="updateProfileAvatar(this)">
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center space-x-1 space-x-reverse">
+                        <span id="app-title-header" class="text-base font-extrabold text-yellow-500 tracking-wider">ROYAL</span>
+                        <span id="admin-badge" class="hidden text-yellow-400 font-bold text-[10px] bg-yellow-900/65 px-1.5 py-0.5 rounded border border-yellow-500/30">★ الأدمن</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-1 mt-0.5">
+                        <span id="my-name-display" class="font-bold text-xs text-gray-200">اسم المستخدم</span>
+                        <span id="my-id-display" class="text-[10px] bg-gray-700 px-1.5 py-0.5 rounded text-gray-400 border border-gray-600">ID: ---</span>
+                        <span id="my-points-badge" class="text-[10px] bg-gray-700 px-1.5 py-0.5 rounded font-bold border border-gray-600">0 نقطة</span>
+                        <span id="my-rank-badge" class="text-[10px] px-2 py-0.5 rounded font-extrabold border border-white/15">برونزي</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-1.5 space-x-reverse shrink-0">
+                <button onclick="openQuizHubModal()" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow">🏆 مسابقات</button>
+                <button onclick="openAddContactModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition shadow flex items-center justify-center" title="إضافة صديق بالـ ID">+</button>
+                <button id="admin-btn" class="hidden bg-yellow-500 hover:bg-yellow-600 text-black px-2.5 py-1.5 rounded-lg font-bold text-xs transition shadow" onclick="openAdminDashboard()">لوحة التحكم</button>
+            </div>
+        </div>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <div id="app-view-container" class="flex-1 flex flex-col overflow-hidden relative">
+
+            <!-- قائمة المحادثات المثبتة والمجموعات النشطة -->
+            <div id="chats-list-view" class="flex-1 p-3 overflow-y-auto space-y-4">
+                <div id="pinned-chats-section" class="hidden">
+                    <h3 class="text-xs font-bold text-yellow-400 mb-2 px-1">📌 المحادثات المثبتة</h3>
+                    <div id="pinned-chats-list" class="flex flex-col space-y-2"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-xs font-bold text-gray-400 mb-2 px-1">الدردشات والمجموعات النشطة</h3>
+                    <div id="saved-chats-list" class="flex flex-col space-y-2">
+                        <p class="text-xs text-gray-500 text-center mt-10" id="no-chats-placeholder">لا توجد محادثات حالياً. اضغط على زر (+) لإضافة صديق بالـ ID أو أرسل أول رسالة لتثبيت المحادثة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نافذة المحادثة النشطة -->
+            <div id="active-chat-view" class="hidden absolute inset-0 bg-gray-800 flex flex-col z-10 royal-transition">
+                <div class="p-2.5 bg-gray-800 border-b border-gray-700 flex items-center justify-between shadow shrink-0">
+                    <div class="flex items-center space-x-2 space-x-reverse truncate">
+                        <button onclick="closeActiveChat()" class="bg-gray-700 hover:bg-gray-600 text-yellow-400 px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center shadow border border-gray-600 shrink-0">
+                            ➔ رجوع
+                        </button>
+                        <div id="chat-header-info" class="flex items-center space-x-2 space-x-reverse truncate"></div>
+                    </div>
+                    <button id="challenge-peer-btn" onclick="challengeCurrentChatPeer()" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px] transition shadow shrink-0">
+                        ⚔️ تحدٍ (7 أسئلة)
+                    </button>
+                </div>
+
+                <!-- صندوق الرسائل -->
+                <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2.5 flex flex-col text-gray-300"></div>
+
+                <!-- شريط إرسال الرسائل ومعاينة الصوت المنظمة -->
+                <div id="message-input-area" class="p-2.5 bg-gray-800 border-t border-gray-700 flex items-center space-x-2 space-x-reverse shrink-0">
+                    <div id="default-input-group" class="flex items-center space-x-2 space-x-reverse w-full">
+                        <label class="bg-gray-700 hover:bg-gray-600 p-2.5 rounded-lg cursor-pointer text-yellow-400 transition shrink-0 border border-gray-600 flex items-center justify-center shadow" title="إرسال صورة">
+                            📷
+                            <input type="file" id="image-file-input" accept="image/*" class="hidden" onchange="sendImageMessage(this)">
+                        </label>
+                        <button id="voice-record-btn" onclick="toggleVoiceRecording()" class="bg-gray-700 hover:bg-gray-600 p-2.5 rounded-lg text-yellow-400 transition shrink-0 border border-gray-600 flex items-center justify-center shadow" title="تسجيل صوتي">
+                            🎤
+                        </button>
+                        <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." class="flex-1 p-2.5 bg-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 text-xs border border-gray-600 shadow-inner">
+                        <button onclick="sendMessage()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2.5 rounded-lg font-bold text-xs transition shrink-0 shadow">إرسال</button>
+                    </div>
+
+                    <!-- شريط معاينة التسجيل الصوتي المخصص -->
+                    <div id="voice-preview-group" class="hidden flex items-center justify-between w-full bg-gray-700 p-2 rounded-lg border border-gray-600 shadow-inner">
+                        <div class="flex items-center space-x-2.5 space-x-reverse flex-1">
+                            <button onclick="playPreviewAudio()" id="preview-play-btn" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-1.5 rounded-lg font-bold text-xs transition shadow">▶ تشغيل</button>
+                            <span id="preview-status-text" class="text-xs text-yellow-300 font-medium">تسجيل صوتي جاهز للإرسال</span>
+                        </div>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <button onclick="cancelRecordedAudio()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow">إلغاء ❌</button>
+                            <button onclick="sendRecordedAudio()" class="bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow">إرسال ✓</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- نافذة إضافة شخص بالـ ID -->
+    <div id="add-contact-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+        <div class="bg-gray-800 p-6 rounded-2xl w-80 text-center border border-blue-500/40 shadow-2xl">
+            <h3 class="text-lg font-bold mb-2 text-blue-400">إضافة مستخدم جديد</h3>
+            <p class="text-gray-400 text-xs mb-4">أدخل الـ ID الخاص بصديقك لبدء المحادثة:</p>
+            <input type="text" id="search-id-input" placeholder="مثلاً: 1002" class="w-full p-3 bg-gray-700 rounded-lg mb-4 text-center text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs border border-gray-600 shadow-inner">
+            <button onclick="searchAndStartChat()" class="bg-blue-600 hover:bg-blue-700 text-white w-full p-3 rounded-lg font-bold transition shadow text-xs">بحث ومراسلة</button>
+            <button onclick="closeAddContactModal()" class="mt-3 text-gray-400 text-xs hover:text-white transition">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة المسابقات ولوحة الصدارة والرتب -->
+    <div id="quiz-hub-modal" class="hidden fixed inset-0 bg-black bg-opacity-85 flex justify-center items-center z-50 p-3 backdrop-blur-md royal-transition">
+        <div class="bg-gray-800 p-5 rounded-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto border border-purple-500/40 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-700 pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-purple-400">🏆 نظام المسابقات ولوحة الصدارة</h3>
+                    <p class="text-[11px] text-gray-400">7 أسئلة (20 ثانية لكل سؤال) • لا يعاد السؤال قبل 300 جولة • +10 صحيح / +15 فائز / -15 خاسر</p>
+                </div>
+                <button onclick="closeQuizHubModal()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs transition">إغلاق</button>
+            </div>
+
+            <!-- إرسال دعوة تحدٍ للاعب حقيقي بالـ ID -->
+            <div class="bg-gray-900/70 p-3.5 rounded-xl border border-purple-500/25 space-y-2.5">
+                <h4 class="text-xs font-bold text-yellow-400">⚔️ إرسال دعوة تحدٍ إلى لاعب حقيقي</h4>
+                <div class="flex space-x-2 space-x-reverse">
+                    <input type="text" id="challenge-target-id" placeholder="أدخل ID اللاعب المنافس (مثلاً: 1002)" class="flex-1 p-2.5 bg-gray-800 rounded-lg text-white text-xs border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button onclick="sendChallengeById()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-lg font-bold text-xs transition shadow">إرسال الدعوة</button>
+                </div>
+                <div id="incoming-challenges-list" class="space-y-2 pt-1"></div>
+            </div>
+
+            <!-- لوحة الصدارة والرتب -->
+            <div class="bg-gray-900/70 p-3.5 rounded-xl border border-gray-700 space-y-2.5">
+                <div class="flex justify-between items-center">
+                    <h4 class="text-xs font-bold text-yellow-400">🏅 لوحة الصدارة والرتب</h4>
+                    <button onclick="toggleRanksGuide()" class="text-[11px] text-blue-400 hover:underline">دليل الرتب والألوان (15 رتبة)</button>
+                </div>
+                <div id="leaderboard-list" class="space-y-2">
+                    <p class="text-xs text-gray-400">جاري تحميل لوحة الصدارة...</p>
+                </div>
+                <div id="ranks-guide-panel" class="hidden pt-2 border-t border-gray-700 space-y-1.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة لعب الجولة التفاعلية (7 أسئلة • 20 ثانية لكل سؤال) -->
+    <div id="quiz-match-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex justify-center items-center z-50 p-3 backdrop-blur-md royal-transition">
+        <div class="bg-gray-800 p-5 rounded-2xl w-full max-w-lg border border-yellow-500/40 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-700 pb-2.5 gap-2">
+                <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="match-question-counter" class="text-xs font-extrabold text-yellow-400">السؤال 1 من 7</span>
+                        <span id="match-topic-badge" class="text-[10px] bg-purple-900/70 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">سؤال عام</span>
+                        <span id="match-timer-badge" class="text-xs font-extrabold bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-lg border border-amber-400/40">⏱️ 20 ث</span>
+                    </div>
+                    <p id="match-opponent-label" class="text-[11px] text-gray-400 mt-1">المنافس: ---</p>
+                </div>
+                <div class="text-left shrink-0">
+                    <span id="match-my-score" class="text-xs font-bold text-green-400 block">نقاطك في الجولة: 0</span>
+                    <span id="match-opp-score" class="text-[11px] text-gray-300 block">نقاط المنافس: 0</span>
+                </div>
+            </div>
+
+            <div id="match-question-box" class="space-y-3">
+                <p id="match-question-text" class="text-sm font-bold text-white leading-relaxed bg-gray-900/70 p-3.5 rounded-xl border border-gray-700"></p>
+                <div id="match-options-container" class="space-y-2"></div>
+            </div>
+
+            <div id="match-result-box" class="hidden text-center space-y-3 py-2">
+                <h4 id="match-outcome-title" class="text-lg font-extrabold text-yellow-400"></h4>
+                <p id="match-outcome-details" class="text-xs text-gray-300 leading-relaxed"></p>
+                <button onclick="closeQuizMatchModal()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-5 py-2.5 rounded-xl font-bold text-xs transition shadow">العودة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم الأدمن الشاملة (للعرّاب) -->
+    <div id="admin-dashboard" class="hidden fixed inset-0 bg-gray-900 z-50 p-4 overflow-y-auto royal-transition">
+        <div class="max-w-4xl mx-auto bg-gray-800 p-6 rounded-2xl shadow-2xl border border-yellow-500/50">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-3">
+                <h1 id="admin-panel-title" class="text-xl font-extrabold text-yellow-400">لوحة تحكم تطبيق ROYAL — (العرّاب)</h1>
+                <button onclick="closeAdminDashboard()" class="bg-red-600 hover:bg-red-700 px-3.5 py-1.5 rounded-lg font-bold text-xs transition shadow">إغلاق اللوحة</button>
+            </div>
+
+            <!-- تعديل اسم التطبيق -->
+            <div class="bg-gray-750 p-4 rounded-xl mb-4 border border-yellow-500/30 bg-gray-700/30">
+                <h2 class="text-sm mb-2 font-semibold text-yellow-400">تعديل اسم التطبيق</h2>
+                <div class="flex space-x-2 space-x-reverse">
+                    <input type="text" id="new-app-name-input" placeholder="أدخل اسم التطبيق الجديد..." class="flex-1 p-3 bg-gray-700 rounded-lg text-white text-xs focus:outline-none border border-gray-600 shadow-inner">
+                    <button onclick="updateAppName()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-3 rounded-lg font-bold text-xs transition shadow">حفظ الاسم</button>
+                </div>
+            </div>
+
+            <!-- تغيير شعار التطبيق -->
+            <div class="bg-gray-750 p-4 rounded-xl mb-4 border border-yellow-500/30 bg-gray-700/30">
+                <h2 class="text-sm mb-2 font-semibold text-yellow-400">تغيير شعار التطبيق (Logo)</h2>
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <label class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-2 rounded-lg font-bold text-xs cursor-pointer transition shadow">
+                        اختر صورة الشعار
+                        <input type="file" id="app-logo-file" accept="image/*" class="hidden">
+                    </label>
+                    <span id="app-logo-status" class="text-xs text-gray-400">يتم التحديث مباشرة لجميع المستخدمين</span>
+                </div>
+            </div>
+
+            <!-- إنشاء مجموعة جديدة -->
+            <div class="bg-gray-750 p-4 rounded-xl mb-4 border border-yellow-500/30 bg-gray-700/30">
+                <h2 class="text-sm mb-2 font-semibold text-yellow-400">إنشاء مجموعة جديدة</h2>
+                <div class="space-y-3">
+                    <input type="text" id="group-name-input" placeholder="اسم المجموعة..." class="w-full p-3 bg-gray-700 rounded-lg text-white text-xs border border-gray-600 focus:outline-none shadow-inner">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <label class="bg-gray-700 hover:bg-gray-600 px-3.5 py-2 rounded-lg text-xs cursor-pointer text-yellow-400 border border-gray-600 transition shadow">
+                            صورة المجموعة
+                            <input type="file" id="group-avatar-file" accept="image/*" class="hidden">
+                        </label>
+                        <span id="group-avatar-name" class="text-xs text-gray-400">بدون صورة مختارة</span>
+                    </div>
+                    <input type="text" id="group-members-input" placeholder="IDs الأعضاء مفصولة بفواصل (مثال: A001,A002,1003)" class="w-full p-3 bg-gray-700 rounded-lg text-white text-xs border border-gray-600 focus:outline-none shadow-inner">
+                    <button onclick="createGroup()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-4 py-3 rounded-lg font-bold text-xs transition shadow">إنشاء المجموعة الآن</button>
+                </div>
+            </div>
+
+            <!-- إدارة وتعديل المجموعات الحالية -->
+            <div class="bg-gray-750 p-4 rounded-xl mb-6 border border-blue-500/30 bg-gray-700/30">
+                <h2 class="text-sm mb-2 font-semibold text-blue-400">إدارة وتعديل المجموعات الحالية</h2>
+                <div class="space-y-3">
+                    <select id="admin-groups-select" onchange="onAdminGroupSelect()" class="w-full p-3 bg-gray-700 rounded-lg text-white text-xs border border-gray-600 focus:outline-none shadow-inner">
+                        <option value="">اختر المجموعة للتعديل...</option>
+                    </select>
+                    <input type="text" id="edit-group-name-input" placeholder="تعديل اسم المجموعة..." class="w-full p-3 bg-gray-700 rounded-lg text-white text-xs border border-gray-600 focus:outline-none shadow-inner">
+                    <input type="text" id="add-more-members-input" placeholder="إضافة ID مستخدم إضافي للمجموعة..." class="w-full p-3 bg-gray-700 rounded-lg text-white text-xs border border-gray-600 focus:outline-none shadow-inner">
+                    <div class="flex space-x-2 space-x-reverse">
+                        <button onclick="updateGroupInfo()" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black p-3 rounded-lg font-bold text-xs transition shadow">حفظ تعديلات المجموعة</button>
+                        <button onclick="deleteCurrentGroup()" class="bg-red-600 hover:bg-red-700 text-white px-4 p-3 rounded-lg font-bold text-xs transition shadow">حذف المجموعة</button>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-sm mb-2 font-semibold text-gray-200">الطلبات المعلقة:</h2>
+            <div id="pending-users-list" class="space-y-2 mb-6">
+                <p class="text-gray-400 text-xs">جاري التحميل...</p>
+            </div>
+
+            <h2 class="text-sm mb-2 font-semibold text-gray-200">جميع المستخدمين (إدارة وحذف):</h2>
+            <div id="all-users-list" class="space-y-2">
+                <p class="text-gray-400 text-xs">جاري التحميل...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تكبير الصورة -->
+    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-95 flex flex-col justify-center items-center z-50 p-4 backdrop-blur-md royal-transition">
+        <button onclick="closeImageModal()" class="absolute top-5 left-5 bg-red-600 hover:bg-red-700 text-white w-10 h-10 rounded-full font-bold text-lg flex items-center justify-center shadow-xl transition z-50">✖</button>
+        <img id="modal-img" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain">
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            databaseURL: "https://royal-3cbc1-default-rtdb.firebaseio.com/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let currentActiveChatUser = null;
+        let currentActiveChatMeta = { username: '', custom_id: '', avatar: 'https://via.placeholder.com/150' };
+        let isGroupChat = false;
+        let statusInterval = null;
+        let groupAvatarBase64 = 'https://via.placeholder.com/150';
+        let selectedAdminGroupId = null;
+        let currentAppName = 'ROYAL';
+        let myCurrentPoints = 0;
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordedAudioBase64 = null;
+        let previewAudioObj = null;
+
+        const QUESTION_COOLDOWN_ROUNDS = 300;
+        const QUESTION_TIME_LIMIT_SEC = 20;
+        const TOTAL_BANK_SIZE = 10000;
+
+        let questionTimerInterval = null;
+        let remainingSeconds = QUESTION_TIME_LIMIT_SEC;
+        let activeTimerQuestionIdx = -1;
+
+        /* ==========================================================================
+           نظام الرتب والألوان (15 رتبة حسب عدد النقاط)
+           ========================================================================== */
+        const RANKS_CONFIG = [
+            { min: 0, max: 500, name: 'برونزي', badgeStyle: 'background:#CD7F32;color:#111827;' },
+            { min: 501, max: 1000, name: 'فضي', badgeStyle: 'background:#C0C0C0;color:#111827;' },
+            { min: 1001, max: 1500, name: 'بلاتيني', badgeStyle: 'background:#E5E4E2;color:#111827;' },
+            { min: 1501, max: 2000, name: 'ذهبي', badgeStyle: 'background:#FFD700;color:#111827;' },
+            { min: 2001, max: 2500, name: 'المحارب', badgeStyle: 'background:#046307;color:#FFFFFF;' },
+            { min: 2501, max: 3000, name: 'المقاتل', badgeStyle: 'background:#800020;color:#FFFFFF;' },
+            { min: 3001, max: 3500, name: 'المخضرم', badgeStyle: 'background:#002366;color:#FFFFFF;' },
+            { min: 3501, max: 4000, name: 'الصاعقة', badgeStyle: 'background:#FF1493;color:#FFFFFF;' },
+            { min: 4001, max: 5000, name: 'العنقاء', badgeStyle: 'background:linear-gradient(90deg,#B9F2FF,#00FF41);color:#111827;' },
+            { min: 5001, max: 6000, name: 'شمسي', badgeStyle: 'background:linear-gradient(90deg,#FDB813,#FFFFFF);color:#111827;' },
+            { min: 6001, max: 7000, name: 'قمري', badgeStyle: 'background:linear-gradient(90deg,#F4F6F0,#002366);color:#FFFFFF;' },
+            { min: 7001, max: 8000, name: 'عبقري', badgeStyle: 'background:linear-gradient(90deg,#50C878,#FFD700);color:#111827;' },
+            { min: 8001, max: 9000, name: 'خارق', badgeStyle: 'background:#ACE1AF;color:#111827;' },
+            { min: 9001, max: 10000, name: 'البطل', badgeStyle: 'background:#007BA7;color:#FFFFFF;' },
+            { min: 10001, max: Infinity, name: 'لا يقهر', badgeStyle: 'background:linear-gradient(90deg,#7851A9,#808080);color:#FFFFFF;' }
+        ];
+
+        function getRankByPoints(pts) {
+            const safePts = Math.max(0, Number(pts) || 0);
+            for (const r of RANKS_CONFIG) {
+                if (safePts >= r.min && safePts <= r.max) return r;
+            }
+            return RANKS_CONFIG[0];
+        }
+
+        function updateMyPointsAndRankUI(points) {
+            myCurrentPoints = Math.max(0, Number(points) || 0);
+            const rank = getRankByPoints(myCurrentPoints);
+            const ptsEl = document.getElementById('my-points-badge');
+            const rankEl = document.getElementById('my-rank-badge');
+            if (ptsEl) ptsEl.innerText = `${myCurrentPoints} نقطة`;
+            if (rankEl) {
+                rankEl.innerText = rank.name;
+                rankEl.setAttribute('style', rank.badgeStyle);
+            }
+        }
+
+        function renderRanksGuide() {
+            const panel = document.getElementById('ranks-guide-panel');
+            if (!panel) return;
+            panel.innerHTML = RANKS_CONFIG.map((r, idx) => {
+                const rangeLabel = r.max === Infinity ? 'أعلى من 10000' : `${r.min} إلى ${r.max}`;
+                return `
+                    <div class="flex items-center justify-between text-[11px] bg-gray-800/80 px-2.5 py-1.5 rounded-lg border border-gray-700/70">
+                        <span class="text-gray-300">${idx + 1}. ${rangeLabel} نقطة</span>
+                        <span class="px-2 py-0.5 rounded font-bold" style="${r.badgeStyle}">${r.name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleRanksGuide() {
+            const panel = document.getElementById('ranks-guide-panel');
+            if (!panel) return;
+            if (panel.classList.contains('hidden')) renderRanksGuide();
+            panel.classList.toggle('hidden');
+        }
+
+        /* ==========================================================================
+           بنك الأسئلة الحقيقي الموسع عبر المواضيع الثمانية
+           (سؤال عام، ديني، كروي، جغرافيا، حيوانات، سيارات، ألعاب، أنمي)
+           مع قاعدة عدم تكرار السؤال قبل 300 جولة وتبديل ترتيب الخيارات
+           وتنظيف السجلات الأقدم من 300 جولة
+           ========================================================================== */
+        const QUIZ_TOPICS = [
+            { code: 'general', label: 'سؤال عام' },
+            { code: 'religious', label: 'ديني' },
+            { code: 'football', label: 'كروي' },
+            { code: 'geography', label: 'جغرافيا' },
+            { code: 'animals', label: 'حيوانات' },
+            { code: 'cars', label: 'سيارات' },
+            { code: 'games', label: 'ألعاب' },
+            { code: 'anime', label: 'أنمي' }
+        ];
+
+        const SEED_QUESTIONS_BY_TOPIC = {
+            general: [
+                { q: "ما هو أكبر كوكب في المجموعة الشمسية؟", options: ["المشتري", "زحل", "الأرض", "نبتون"], answer: "المشتري" },
+                { q: "كم عدد ألوان قوس قزح التقليدية؟", options: ["7 ألوان", "5 ألوان", "6 ألوان", "8 ألوان"], answer: "7 ألوان" },
+                { q: "ما هو العنصر الكيميائي الذي رمزه (O)؟", options: ["الأكسجين", "الذهب", "الفضة", "الهيدروجين"], answer: "الأكسجين" },
+                { q: "كم عدد أيام السنة الكبيسة؟", options: ["366 يوماً", "365 يوماً", "364 يوماً", "360 يوماً"], answer: "366 يوماً" },
+                { q: "كم عدد ساعات اليوم الواحد؟", options: ["24 ساعة", "12 ساعة", "20 ساعة", "36 ساعة"], answer: "24 ساعة" },
+                { q: "كم يساوي ناتج (12 × 12)؟", options: ["144", "124", "132", "156"], answer: "144" },
+                { q: "ما هو أصلب معدن أو مادة طبيعية معروفة على سطح الأرض؟", options: ["الألماس", "الحديد", "الكوارتز", "الجرانيت"], answer: "الألماس" },
+                { q: "كم عدد عظام جسم الإنسان البالغ في الحالة الطبيعية؟", options: ["206 عظمة", "196 عظمة", "216 عظمة", "226 عظمة"], answer: "206 عظمة" },
+                { q: "في أي عام هبط الإنسان لأول مرة على سطح القمر؟", options: ["1969", "1965", "1973", "1979"], answer: "1969" },
+                { q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", options: ["النيتروجين", "الأكسجين", "ثاني أكسيد الكربون", "الأرجون"], answer: "النيتروجين" },
+                { q: "كم عدد كواكب المجموعة الشمسية المعتمدة؟", options: ["8 كواكب", "7 كواكب", "9 كواكب", "10 كواكب"], answer: "8 كواكب" },
+                { q: "ما هو رمز الذهب في الجدول الدوري للعناصر؟", options: ["Au", "Go", "Ag", "Gd"], answer: "Au" },
+                { q: "كم عدد أضلاع الشكل السداسي المنتظم؟", options: ["6 أضلاع", "5 أضلاع", "7 أضلاع", "8 أضلاع"], answer: "6 أضلاع" },
+                { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", options: ["القلب", "الرئة", "الكبد", "الكلية"], answer: "القلب" },
+                { q: "ما هي وحدة قياس شدة التيار الكهربائي؟", options: ["الأمبير", "الفولت", "الأوم", "الواط"], answer: "الأمبير" },
+                { q: "كم عدد حروف اللغة العربية؟", options: ["28 حرفاً", "26 حرفاً", "29 حرفاً", "30 حرفاً"], answer: "28 حرفاً" }
+            ],
+            religious: [
+                { q: "ما هي أول سورة في القرآن الكريم؟", options: ["الفاتحة", "البقرة", "الإخلاص", "الناس"], answer: "الفاتحة" },
+                { q: "كم عدد ركعات صلاة الفجر المفروضة؟", options: ["ركعتان", "3 ركعات", "4 ركعات", "ركعة واحدة"], answer: "ركعتان" },
+                { q: "ما هي السورة التي تُعرف بقلب القرآن؟", options: ["يس", "الرحمن", "الملك", "الكهف"], answer: "يس" },
+                { q: "في أي شهر هجري يُفرض صيام رمضان؟", options: ["رمضان", "شعبان", "رجب", "شوال"], answer: "رمضان" },
+                { q: "من هو خاتم الأنبياء والمرسلين؟", options: ["محمد ﷺ", "إبراهيم عليه السلام", "موسى عليه السلام", "عيسى عليه السلام"], answer: "محمد ﷺ" },
+                { q: "كم عدد أركان الإسلام؟", options: ["5 أركان", "4 أركان", "6 أركان", "7 أركان"], answer: "5 أركان" },
+                { q: "ما هي أطول سورة في القرآن الكريم؟", options: ["البقرة", "آل عمران", "النساء", "المائدة"], answer: "البقرة" },
+                { q: "ما هي أقصر سورة في القرآن الكريم؟", options: ["الكوثر", "الإخلاص", "الفلق", "الناس"], answer: "الكوثر" },
+                { q: "ما اسم الغار الذي كان النبي ﷺ يتعبد فيه قبل البعثة؟", options: ["غار حراء", "غار ثور", "غار أحد", "غار بدر"], answer: "غار حراء" },
+                { q: "ما اسم الليلة التي هي خير من ألف شهر؟", options: ["ليلة القدر", "ليلة الإسراء", "ليلة النصف من شعبان", "ليلة العيد"], answer: "ليلة القدر" },
+                { q: "كم عدد ركعات صلاة المغرب المفروضة؟", options: ["3 ركعات", "ركعتان", "4 ركعات", "ركعة واحدة"], answer: "3 ركعات" },
+                { q: "ما هو الركن الثاني من أركان الإسلام بعد الشهادتين؟", options: ["إقام الصلاة", "إيتاء الزكاة", "صوم رمضان", "حج البيت"], answer: "إقام الصلاة" },
+                { q: "ما هي القبلة الأولى للمسلمين؟", options: ["المسجد الأقصى", "المسجد الحرام", "مسجد قباء", "المسجد النبوي"], answer: "المسجد الأقصى" },
+                { q: "في أي مدينة وُلد النبي محمد ﷺ؟", options: ["مكة المكرمة", "المدينة المنورة", "الطائف", "القدس"], answer: "مكة المكرمة" },
+                { q: "ما اسم الشهر الهجري الذي يلي شهر رمضان؟", options: ["شوال", "ذو القعدة", "شعبان", "محرم"], answer: "شوال" },
+                { q: "كم عدد الأشهر الحرم في السنة الهجرية؟", options: ["4 أشهر", "3 أشهر", "5 أشهر", "6 أشهر"], answer: "4 أشهر" }
+            ],
+            football: [
+                { q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب؟", options: ["11 لاعباً", "10 لاعبين", "9 لاعبين", "12 لاعباً"], answer: "11 لاعباً" },
+                { q: "ما هو المنتخب الأكثر تتويجاً بكأس العالم؟", options: ["البرازيل", "الأرجنتين", "ألمانيا", "إيطاليا"], answer: "البرازيل" },
+                { q: "كم تبلغ مدة شوطي مباراة كرة القدم الرسمية دون وقت إضافي؟", options: ["90 دقيقة", "80 دقيقة", "60 دقيقة", "100 دقيقة"], answer: "90 دقيقة" },
+                { q: "ما هي البطاقة التي تعني الطرد المباشر من المباراة؟", options: ["البطاقة الحمراء", "البطاقة الصفراء", "البطاقة الخضراء", "البطاقة الزرقاء"], answer: "البطاقة الحمراء" },
+                { q: "أين تُقام بطولة دوري أبطال أوروبا؟", options: ["أوروبا", "آسيا", "أمريكا الجنوبية", "أفريقيا"], answer: "أوروبا" },
+                { q: "ما اسم الركلة التي تُنفذ من داخل منطقة الجزاء بعد خطأ؟", options: ["ركلة جزاء", "ركلة ركنية", "رمية تماس", "ركلة مرمى"], answer: "ركلة جزاء" },
+                { q: "كم عدد التبديلات المسموحة في معظم المباريات الرسمية الحديثة؟", options: ["5 تبديلات", "3 تبديلات", "4 تبديلات", "6 تبديلات"], answer: "5 تبديلات" },
+                { q: "أي منتخب تُوج بكأس العالم 2022 في قطر؟", options: ["الأرجنتين", "فرنسا", "كرواتيا", "المغرب"], answer: "الأرجنتين" },
+                { q: "ما هو اللون المعتاد للبطاقة التحذيرية الأولى في كرة القدم؟", options: ["الصفراء", "الحمراء", "البيضاء", "البرتقالية"], answer: "الصفراء" },
+                { q: "كم عدد دقائق الشوط الواحد في كرة القدم؟", options: ["45 دقيقة", "30 دقيقة", "40 دقيقة", "50 دقيقة"], answer: "45 دقيقة" },
+                { q: "ما اسم المسابقة القارية للأندية في أوروبا؟", options: ["دوري أبطال أوروبا", "كوبا ليبرتادوريس", "دوري أبطال آسيا", "كأس الكونفدرالية"], answer: "دوري أبطال أوروبا" },
+                { q: "ما اسم خط المنتصف الذي يقسم الملعب إلى نصفين متساويين؟", options: ["خط المنتصف", "خط المرمى", "خط التماس", "قوس الجزاء"], answer: "خط المنتصف" },
+                { q: "ما اسم اللاعب الذي يحمي المرمى ولا يجوز له لمس الكرة بيده خارج منطقة الجزاء؟", options: ["حارس المرمى", "قلب الدفاع", "المحور", "الجناح"], answer: "حارس المرمى" },
+                { q: "كم مرة تُقام بطولة كأس العالم للمنتخبات؟", options: ["كل 4 سنوات", "كل سنتين", "كل 3 سنوات", "كل 5 سنوات"], answer: "كل 4 سنوات" },
+                { q: "ما هو اللقب الشهير لمنتخب البرازيل لكرة القدم؟", options: ["السيليساو", "الأزوري", "المانشافت", "التانغو"], answer: "السيليساو" },
+                { q: "ماذا يُسمى تسجيل 3 أهداف للاعب واحد في مباراة واحدة؟", options: ["هاتريك", "دوبليه", "سوبر هاتريك", "أسيست"], answer: "هاتريك" }
+            ],
+            geography: [
+                { q: "ما هي عاصمة اليابان؟", options: ["طوكيو", "سول", "بكين", "بانكوك"], answer: "طوكيو" },
+                { q: "في أي قارة تقع مصر؟", options: ["أفريقيا", "آسيا", "أوروبا", "أمريكا الجنوبية"], answer: "أفريقيا" },
+                { q: "ما هو أطول نهر في العالم؟", options: ["نهر النيل", "نهر الأمازون", "نهر الفرات", "نهر الدانوب"], answer: "نهر النيل" },
+                { q: "ما هو أكبر محيط على سطح الأرض؟", options: ["المحيط الهادئ", "المحيط الأطلسي", "المحيط الهندي", "المحيط المتجمد"], answer: "المحيط الهادئ" },
+                { q: "ما هي أصغر دولة في العالم من حيث المساحة؟", options: ["الفاتيكان", "موناكو", "سان مارينو", "ليختنشتاين"], answer: "الفاتيكان" },
+                { q: "ما هو أطول جبل في العالم فوق مستوى سطح البحر؟", options: ["إيفرست", "كي 2", "كانغشينجونغا", "ماكالو"], answer: "إيفرست" },
+                { q: "ما هي عاصمة أستراليا؟", options: ["كانبرا", "سيدني", "ملبورن", "بريسبان"], answer: "كانبرا" },
+                { q: "أي بحر يفصل بين آسيا وأفريقيا في مصر؟", options: ["البحر الأحمر", "البحر الأسود", "بحر قزوين", "بحر الشمال"], answer: "البحر الأحمر" },
+                { q: "ما هي عاصمة كندا؟", options: ["أوتاوا", "تورنتو", "فانكوفر", "مونتريال"], answer: "أوتاوا" },
+                { q: "ما هي أكبر قارة من حيث المساحة؟", options: ["آسيا", "أفريقيا", "أمريكا الشمالية", "أوروبا"], answer: "آسيا" },
+                { q: "ما هي عاصمة فرنسا؟", options: ["باريس", "ليون", "مارسيليا", "نيس"], answer: "باريس" },
+                { q: "ما هي عاصمة إيطاليا؟", options: ["روما", "ميلانو", "نابولي", "البندقية"], answer: "روما" },
+                { q: "ما هو المضيق الذي يفصل إسبانيا عن المغرب؟", options: ["مضيق جبل طارق", "مضيق هرمز", "مضيق البوسفور", "مضيق باب المندب"], answer: "مضيق جبل طارق" },
+                { q: "ما هي عاصمة تركيا؟", options: ["أنقرة", "إسطنبول", "إزمير", "أنطاليا"], answer: "أنقرة" },
+                { q: "في أي قارة تقع البرازيل؟", options: ["أمريكا الجنوبية", "أوروبا", "آسيا", "أفريقيا"], answer: "أمريكا الجنوبية" },
+                { q: "ما هي أكبر دولة عربية من حيث المساحة؟", options: ["الجزائر", "السعودية", "السودان", "مصر"], answer: "الجزائر" }
+            ],
+            animals: [
+                { q: "ما هو أسرع حيوان بري في العالم؟", options: ["الفهد الصياد", "الأسد", "الغزال", "النمر"], answer: "الفهد الصياد" },
+                { q: "ما هو الحيوان الثديي القادر على الطيران الحقيقي؟", options: ["الخفاش", "السنجاب الطائر", "البطريق", "النعامة"], answer: "الخفاش" },
+                { q: "ما هو أبطأ حيوان في الحركة على الأشجار؟", options: ["الكسلان", "السلحفاة", "القنفذ", "الكوالا"], answer: "الكسلان" },
+                { q: "ما هو أضخم حيوان يعيش على وجه الأرض؟", options: ["الحوت الأزرق", "الفيل الأفريقي", "الزرافة", "وحيد القرن"], answer: "الحوت الأزرق" },
+                { q: "أي طائر لا يستطيع الطيران ويعيش في المناطق القطبية؟", options: ["البطريق", "النورس", "الصقر", "البومة"], answer: "البطريق" },
+                { q: "كم عدد قلوب الأخطبوط؟", options: ["3 قلوب", "قلب واحد", "قلبان", "4 قلوب"], answer: "3 قلوب" },
+                { q: "ما هو أطول حيوان بري في العالم؟", options: ["الزرافة", "الفيل", "النعامة", "الجمل"], answer: "الزرافة" },
+                { q: "ما هو الحيوان المعروف بلقب سفينة الصحراء؟", options: ["الجمل", "الحصان", "المها", "الغزال"], answer: "الجمل" },
+                { q: "كم عدد أرجل العنكبوت العادي؟", options: ["8 أرجل", "6 أرجل", "10 أرجل", "4 أرجل"], answer: "8 أرجل" },
+                { q: "ما هو الحيوان الذي يغير لون جلده للتخفي غالباً؟", options: ["الحرباء", "الضبع", "الثعلب", "الكنغر"], answer: "الحرباء" },
+                { q: "أي حيوان يُعرف بملك الغابة؟", options: ["الأسد", "النمر", "الدب", "الذئب"], answer: "الأسد" },
+                { q: "ما هو أكبر طائر لا يطير في العالم؟", options: ["النعامة", "البطريق", "الطاووس", "البجع"], answer: "النعامة" },
+                { q: "ما هي الحيوانات التي تلد ولا تبيض غالباً وتُرضع صغارها؟", options: ["الثدييات", "الزواحف", "البرمائيات", "الحشرات"], answer: "الثدييات" },
+                { q: "أي كائن بحري يمتلك أذرعاً لاسعة وشكلاً يشبه المظلة؟", options: ["قنديل البحر", "نجم البحر", "السلطعون", "الحصان البحري"], answer: "قنديل البحر" },
+                { q: "ما هو الحيوان الجرابي الشهير في أستراليا؟", options: ["الكنغر", "الراكون", "الباندا", "الوشق"], answer: "الكنغر" },
+                { q: "كم عدد ألوان عيون الحرباء المستقلة في الحركة غالباً؟", options: ["حركة مستقلة لكل عين", "عين واحدة فقط", "عينان ثابتتان", "3 عيون"], answer: "حركة مستقلة لكل عين" }
+            ],
+            cars: [
+                { q: "ما هي الشركة المصنعة لسيارة (موستانج) الشهيرة؟", options: ["فورد", "تويوتا", "بي إم دبليو", "نيسان"], answer: "فورد" },
+                { q: "ماذا يرمز حرف (EV) في عالم السيارات؟", options: ["سيارة كهربائية", "ناقل حركة يدوي", "دفع رباعي", "محرك ديزل"], answer: "سيارة كهربائية" },
+                { q: "ما هي الشركة اليابانية المنتجة لطراز (لاند كروزر)؟", options: ["تويوتا", "هيونداي", "مرسيدس", "أودي"], answer: "تويوتا" },
+                { q: "ما اسم القطعة المسؤولة عن إبطاء وإيقاف السيارة؟", options: ["المكابح (الفرامل)", "المقود", "الرادياتير", "البطارية"], answer: "المكابح (الفرامل)" },
+                { q: "أي علامة ألمانية شعارها أربع حلقات متداخلة؟", options: ["أودي", "بورش", "فولكس فاجن", "أوبل"], answer: "أودي" },
+                { q: "ما اسم السائل الذي يبرد محرك السيارة؟", options: ["سائل التبريد", "زيت الفرامل", "سائل الزجاج", "وقود الاحتراق"], answer: "سائل التبريد" },
+                { q: "ماذا تعني عبارة (AWD) أو (4WD) في السيارات؟", options: ["نظام الدفع الرباعي", "نظام الملاحة", "تكييف الهواء", "مثبت السرعة"], answer: "نظام الدفع الرباعي" },
+                { q: "ما اسم القطعة التي توضح سرعة دوران المحرك (RPM)؟", options: ["عداد دورات المحرك", "عداد الوقود", "مؤشر الحرارة", "مؤشر الزيت"], answer: "عداد دورات المحرك" },
+                { q: "أي شركة يابانية تنتج سيارة (جي تي آر - GT-R)؟", options: ["نيسان", "مازدا", "سوبارو", "هوندا"], answer: "نيسان" },
+                { q: "ما اسم وسيلة الأمان التي تنتفخ لحماية السائق والركاب عند الاصطدام؟", options: ["الوسادة الهوائية", "حزام الأمان", "مصد الصدمات", "مانع الانغلاق"], answer: "الوسادة الهوائية" },
+                { q: "ماذا يعني اختصار (ABS) في أنظمة السيارة؟", options: ["مانع انغلاق المكابح", "مساعد صعود المرتفعات", "حساس المطر", "إضاءة تلقائية"], answer: "مانع انغلاق المكابح" },
+                { q: "أي علامة فاخرة شعارها نجمة ثلاثية داخل دائرة؟", options: ["مرسيدس بنز", "لكزس", "جاكوار", "فولفو"], answer: "مرسيدس بنز" },
+                { q: "ما اسم القطعة التي تتحكم في اتجاه السيارة؟", options: ["المقود (عجلة القيادة)", "الكلتش", "الجنط", "الدينامو"], answer: "المقود (عجلة القيادة)" },
+                { q: "ما هي الشركة المصنعة لسيارة (سيفيك)؟", options: ["هوندا", "كيا", "ميتسوبيشي", "رينو"], answer: "هوندا" },
+                { q: "ما وظيفة شمعات الإشعال (البواجي) في محرك البنزين؟", options: ["إشعال خليط الوقود والهواء", "تبريد الإطارات", "شحن البطارية", "ضخ زيت الفرامل"], answer: "إشعال خليط الوقود والهواء" },
+                { q: "ماذا يُسمى غطاء المحرك الأمامي في السيارة؟", options: ["غطاء المحرك (الكبوت)", "الصندوق الخلفي", "السقف", "الرفرف"], answer: "غطاء المحرك (الكبوت)" }
+            ],
+            games: [
+                { q: "من هي الشخصية الأشهر لشركة نينتندو؟", options: ["ماريو", "سونيك", "كراش", "سوليد سنيك"], answer: "ماريو" },
+                { q: "ما هو نمط اللعب الرئيسي في ألعاب الباتل رويال؟", options: ["البقاء لآخر لاعب أو فريق", "سباق سيارات فقط", "كرة قدم", "بناء مدن فقط"], answer: "البقاء لآخر لاعب أو فريق" },
+                { q: "في لعبة ماينكرافت، ما الذي يُستخدم لصنع الأدوات والكتل؟", options: ["الموارد والكتل", "البطاقات فقط", "الوقود النووي", "العملات الذهبية فقط"], answer: "الموارد والكتل" },
+                { q: "ما اسم جهاز الألعاب المنزلي الشهير من سوني؟", options: ["بلاي ستيشن", "إكس بوكس", "سويتش", "دريم كاست"], answer: "بلاي ستيشن" },
+                { q: "ما معنى اختصار (FPS) في الألعاب التنافسية؟", options: ["إطارات في الثانية", "نقاط خبرة سريعة", "خادم لاعبين", "سرعة اتصال"], answer: "إطارات في الثانية" },
+                { q: "ما اسم القنفذ الأزرق السريع في ألعاب الفيديو؟", options: ["سونيك", "تايلز", "ناكلز", "شادو"], answer: "سونيك" },
+                { q: "ما معنى اختصار (NPC) في ألعاب الفيديو؟", options: ["شخصية غير قابلة للعب", "نقاط تحكم الشبكة", "بطولة لاعبين جدد", "طور قصة سريع"], answer: "شخصية غير قابلة للعب" },
+                { q: "ما اسم جهاز الألعاب المنزلي من مايكروسوفت؟", options: ["إكس بوكس", "بلاي ستيشن", "وي", "جيم بوي"], answer: "إكس بوكس" },
+                { q: "في ألعاب التصويب، ماذا يعني مصطلح (Reload)؟", options: ["إعادة تعبئة الذخيرة", "تغيير لون السلاح", "زيادة السرعة", "إيقاف الصوت"], answer: "إعادة تعبئة الذخيرة" },
+                { q: "ما اسم الشخصية الرئيسية في سلسلة (ذا ليجند أوف زيلدا)؟", options: ["لينك", "ماريو", "دانتي", "كلاود"], answer: "لينك" },
+                { q: "ماذا يعني مصطلح (GG) في نهاية المباريات الإلكترونية؟", options: ["لعبة جيدة (Good Game)", "جولة إضافية", "خروج سريع", "فوز تلقائي"], answer: "لعبة جيدة (Good Game)" },
+                { q: "في ألعاب الباتل رويال، ماذا تفعل المنطقة الآمنة (Safe Zone) مع مرور الوقت؟", options: ["تتقلص تدريجياً", "تتوسع باستمرار", "تختفي تماماً", "توقف الحركة"], answer: "تتقلص تدريجياً" },
+                { q: "ما اسم جهاز نينتندو الهجين الذي يعمل محمولاً ومنزلياً؟", options: ["نينتندو سويتش", "نينتندو 64", "جيم كيوب", "دي إس"], answer: "نينتندو سويتش" },
+                { q: "ماذا يعني مصطلح (Co-op) في الألعاب؟", options: ["لعب تعاوني", "لعب فردي فقط", "إعادة ضبط", "تعديل الرسوم"], answer: "لعب تعاوني" },
+                { q: "ما اسم شاشة البداية أو القائمة الرئيسية للعبة؟", options: ["القائمة الرئيسية", "شاشة الائتمان", "نهاية اللعبة", "إعدادات الصوت"], answer: "القائمة الرئيسية" },
+                { q: "ماذا تعني عبارة (Game Over) في الألعاب؟", options: ["انتهت اللعبة", "بدأت المرحلة", "تم الحفظ", "توقف مؤقت"], answer: "انتهت اللعبة" }
+            ],
+            anime: [
+                { q: "ما هو حلم (مونكي دي لوفي) في أنمي ون بيس؟", options: ["أن يصبح ملك القراصنة", "أن يصبح هوكاجي", "أن يجمع كرات التنين", "أن يصبح بطل العالم للتنس"], answer: "أن يصبح ملك القراصنة" },
+                { q: "ما هي القرية التي ينتمي إليها (ناروتو أوزوماكي)؟", options: ["قرية كونوها (الورق)", "قرية الرمال", "قرية الضباب", "قرية السحاب"], answer: "قرية كونوها (الورق)" },
+                { q: "ما اسم الدفتر الشهير في أنمي (مذكرة الموت - Death Note)؟", options: ["مذكرة الموت", "كتاب التعاويذ", "سجل الأرواح", "دفتر الظلال"], answer: "مذكرة الموت" },
+                { q: "ما اسم التقنية الشهيرة في أنمي (دراغون بول)؟", options: ["كاميهاميها", "بانكاي", "دومين إكسبانشن", "جير 5"], answer: "كاميهاميها" },
+                { q: "ما اسم الأداة التي يبحث عنها أبطال أنمي (دراغون بول)؟", options: ["كرات التنين", "أحجار الخلود", "سيوف النور", "أختام الظل"], answer: "كرات التنين" },
+                { q: "ما هو الاسم الحقيقي لبطل أنمي ون بنش مان؟", options: ["سايتاما", "جينوس", "بانغ", "كينغ"], answer: "سايتاما" },
+                { q: "ما اسم طاقم القراصنة الذي يقوده لوفي في ون بيس؟", options: ["طاقم قبعة القش", "قراصنة اللحية البيضاء", "قراصنة الوحوش", "قراصنة القلب"], answer: "طاقم قبعة القش" },
+                { q: "ما اسم الشخصية الرئيسية في أنمي (مذكرة الموت)؟", options: ["لايت ياغامي", "إل (L)", "ريوك", "ماتسودا"], answer: "لايت ياغامي" },
+                { q: "ما هو اللقب الذي يسعى إليه ناروتو ليصبح قائد قريته؟", options: ["هوكاجي", "كازيكاجي", "ميزوكاجي", "رايكاجي"], answer: "هوكاجي" },
+                { q: "ما اسم بطل أنمي (دراغون بول) الرئيسي؟", options: ["غوكو", "فيجيتا", "غوهان", "بيكولو"], answer: "غوكو" },
+                { q: "ما هو اسم شينيجامي التفاح الشهير في أنمي مذكرة الموت؟", options: ["ريوك", "ريم", "إل", "واتاري"], answer: "ريوك" },
+                { q: "ما اسم الفاكهة التي أكلها لوفي ومنحته جسداً مطاطياً؟", options: ["فاكهة غومو غومو (الشيطان)", "فاكهة النار", "فاكهة الجليد", "فاكهة الضوء"], answer: "فاكهة غومو غومو (الشيطان)" },
+                { q: "ما اسم خصم ناروتو وصديقه المقرب من عشيرة الأوتشيها؟", options: ["ساسكي أوتشيها", "كاكاشي هاتاكي", "إيتاتشي أوتشيها", "شيكامارو نارا"], answer: "ساسكي أوتشيها" },
+                { q: "ما اسم سياف طاقم قبعة القش الذي يستخدم ثلاثة سيوف؟", options: ["رورونوا زورو", "سانجي", "أوسوب", "بروك"], answer: "رورونوا زورو" },
+                { q: "ما هي الصفة المميزة لبطل أنمي ون بنش مان (سايتاما) في القتال؟", options: ["يهزم الخصوم بلكمة واحدة", "يستخدم سيفاً سحرياً", "يعتمد على الأوهام", "يطير بالطاقة فقط"], answer: "يهزم الخصوم بلكمة واحدة" },
+                { q: "ما اسم مدرب ناروتو في صغره والذي أصبح الهوكاجي السادس لاحقاً؟", options: ["كاكاشي هاتاكي", "جيرايا", "ميناتو", "هيروزين"], answer: "كاكاشي هاتاكي" }
+            ]
+        };
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getQuestionByBankIndex(bankIndex) {
+            const safeIdx = ((Number(bankIndex) % TOTAL_BANK_SIZE) + TOTAL_BANK_SIZE) % TOTAL_BANK_SIZE;
+            const topic = QUIZ_TOPICS[safeIdx % QUIZ_TOPICS.length];
+            const topicSeeds = SEED_QUESTIONS_BY_TOPIC[topic.code];
+            const seed = topicSeeds[safeIdx % topicSeeds.length];
+
+            return {
+                id: `q_${topic.code}_${safeIdx}`,
+                topic: topic.label,
+                q: seed.q,
+                options: shuffleArray(seed.options),
+                answer: seed.answer
+            };
+        }
+
+        async function getNextRoundAndPruneHistory(userKey) {
+            if (!userKey) return { round: 1, history: {} };
+
+            const [roundSnap, histSnap] = await Promise.all([
+                db.ref('quiz_rounds_count/' + userKey).once('value'),
+                db.ref('quiz_question_history/' + userKey).once('value')
+            ]);
+
+            const prevRound = Number(roundSnap.val()) || 0;
+            const nextRound = prevRound + 1;
+            const rawHistory = histSnap.val() || {};
+            const cleanedHistory = {};
+            const staleKeysToRemove = {};
+
+            Object.entries(rawHistory).forEach(([qId, recordedRound]) => {
+                const rNum = Number(recordedRound) || 0;
+                if (nextRound - rNum <= QUESTION_COOLDOWN_ROUNDS) {
+                    cleanedHistory[qId] = rNum;
+                } else {
+                    staleKeysToRemove[qId] = null;
+                }
+            });
+
+            const tasks = [db.ref('quiz_rounds_count/' + userKey).set(nextRound)];
+            if (Object.keys(staleKeysToRemove).length > 0) {
+                tasks.push(db.ref('quiz_question_history/' + userKey).update(staleKeysToRemove));
+            }
+            await Promise.all(tasks);
+
+            return { round: nextRound, history: cleanedHistory };
+        }
+
+        async function pickSevenQuestionsWithCooldown(player1Key, player2Key) {
+            const [p1State, p2State] = await Promise.all([
+                getNextRoundAndPruneHistory(player1Key),
+                getNextRoundAndPruneHistory(player2Key)
+            ]);
+
+            const r1 = p1State.round;
+            const r2 = p2State.round;
+            const h1 = p1State.history;
+            const h2 = p2State.history;
+
+            const allIndices = shuffleArray(Array.from({ length: TOTAL_BANK_SIZE }, (_, idx) => idx));
+            const selected = [];
+            const chosenIds = new Set();
+
+            for (const bankIdx of allIndices) {
+                if (selected.length >= 7) break;
+                const qItem = getQuestionByBankIndex(bankIdx);
+                const last1 = h1[qItem.id] !== undefined ? Number(h1[qItem.id]) : -QUESTION_COOLDOWN_ROUNDS - 1;
+                const last2 = h2[qItem.id] !== undefined ? Number(h2[qItem.id]) : -QUESTION_COOLDOWN_ROUNDS - 1;
+
+                if ((r1 - last1 >= QUESTION_COOLDOWN_ROUNDS) && (r2 - last2 >= QUESTION_COOLDOWN_ROUNDS)) {
+                    selected.push(qItem);
+                    chosenIds.add(qItem.id);
+                }
+            }
+
+            if (selected.length < 7) {
+                for (const bankIdx of allIndices) {
+                    if (selected.length >= 7) break;
+                    const qItem = getQuestionByBankIndex(bankIdx);
+                    if (!chosenIds.has(qItem.id)) {
+                        selected.push(qItem);
+                        chosenIds.add(qItem.id);
+                    }
+                }
+            }
+
+            const updates1 = {};
+            const updates2 = {};
+            selected.forEach(item => {
+                updates1[item.id] = r1;
+                updates2[item.id] = r2;
+            });
+
+            await Promise.all([
+                db.ref('quiz_question_history/' + player1Key).update(updates1),
+                db.ref('quiz_question_history/' + player2Key).update(updates2)
+            ]);
+
+            return selected;
+        }
+
+        /* ==========================================================================
+           دعوات التحدي بين لاعبين حقيقيين وإدارة الجولة ومؤقت 20 ثانية لكل سؤال
+           ========================================================================== */
+        let activeMatchId = null;
+        let activeMatchData = null;
+        let matchListenerRef = null;
+        let matchSettled = false;
+
+        function clearQuestionTimer() {
+            if (questionTimerInterval) {
+                clearInterval(questionTimerInterval);
+                questionTimerInterval = null;
+            }
+            activeTimerQuestionIdx = -1;
+        }
+
+        function updateTimerBadgeUI() {
+            const badge = document.getElementById('match-timer-badge');
+            if (!badge) return;
+            badge.innerText = `⏱️ ${remainingSeconds} ث`;
+            if (remainingSeconds <= 5) {
+                badge.classList.remove('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+                badge.classList.add('bg-red-600/30', 'text-red-300', 'border-red-500/50');
+            } else {
+                badge.classList.remove('bg-red-600/30', 'text-red-300', 'border-red-500/50');
+                badge.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-400/40');
+            }
+        }
+
+        function startQuestionTimer(qIndex) {
+            if (activeTimerQuestionIdx === qIndex && questionTimerInterval) return;
+            clearQuestionTimer();
+            activeTimerQuestionIdx = qIndex;
+            remainingSeconds = QUESTION_TIME_LIMIT_SEC;
+            updateTimerBadgeUI();
+
+            questionTimerInterval = setInterval(() => {
+                remainingSeconds -= 1;
+                updateTimerBadgeUI();
+                if (remainingSeconds <= 0) {
+                    const idxToAdvance = activeTimerQuestionIdx;
+                    clearQuestionTimer();
+                    submitAnswerForMatch(idxToAdvance, false);
+                }
+            }, 1000);
+        }
+
+        function openQuizHubModal() {
+            document.getElementById('quiz-hub-modal').classList.remove('hidden');
+            loadLeaderboard();
+        }
+
+        function closeQuizHubModal() {
+            document.getElementById('quiz-hub-modal').classList.add('hidden');
+        }
+
+        function challengeCurrentChatPeer() {
+            if (!currentActiveChatUser || isGroupChat) return;
+            sendChallengeToUserKey(currentActiveChatUser, currentActiveChatMeta.username);
+        }
+
+        function sendChallengeById() {
+            const targetId = document.getElementById('challenge-target-id').value.trim();
+            const myKey = localStorage.getItem('user_key');
+            const myCustomId = localStorage.getItem('custom_id');
+            if (!targetId) return alert('أدخل ID اللاعب المنافس أولاً.');
+            if (targetId === myCustomId) return alert('لا يمكنك تحدي نفسك.');
+
+            db.ref('users').once('value', (snap) => {
+                let foundKey = null;
+                let foundName = '';
+                snap.forEach(child => {
+                    const u = child.val() || {};
+                    if (String(u.custom_id || '').trim() === targetId && u.status === 'active') {
+                        foundKey = child.key;
+                        foundName = u.username || 'لاعب';
+                    }
+                });
+
+                if (!foundKey) return alert('لم يتم العثور على لاعب مفعل بهذا الـ ID.');
+                document.getElementById('challenge-target-id').value = '';
+                sendChallengeToUserKey(foundKey, foundName);
+            });
+        }
+
+        async function sendChallengeToUserKey(targetKey, targetName) {
+            const myKey = localStorage.getItem('user_key');
+            const myName = localStorage.getItem('chat_username') || 'لاعب';
+            if (!myKey || !targetKey) return;
+
+            const challengeId = 'ch_' + Date.now();
+            const questions = await pickSevenQuestionsWithCooldown(myKey, targetKey);
+
+            await db.ref('quiz_challenges/' + targetKey + '/' + challengeId).set({
+                challengeId,
+                fromKey: myKey,
+                fromName: myName,
+                toKey: targetKey,
+                toName: targetName,
+                status: 'pending',
+                questions,
+                createdAt: Date.now()
+            });
+
+            alert(`تم إرسال دعوة التحدي إلى ${targetName}. بانتظار قبول الدعوة!`);
+        }
+
+        function listenToChallengesAndMatches() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('quiz_challenges/' + myKey).on('value', (snap) => {
+                const container = document.getElementById('incoming-challenges-list');
+                if (!container) return;
+                container.innerHTML = '';
+
+                if (!snap.exists()) return;
+
+                snap.forEach(child => {
+                    const ch = child.val();
+                    if (!ch) return;
+
+                    if (ch.status === 'pending') {
+                        container.innerHTML += `
+                            <div class="bg-gray-800 p-2.5 rounded-xl border border-yellow-500/40 flex items-center justify-between gap-2 text-xs">
+                                <div class="truncate">
+                                    <span class="font-bold text-yellow-400">${ch.fromName}</span>
+                                    <span class="text-gray-300"> يدعوك لجولة تحدٍ (7 أسئلة • 20 ث لكل سؤال)</span>
+                                </div>
+                                <div class="flex space-x-1.5 space-x-reverse shrink-0">
+                                    <button onclick="acceptChallenge('${ch.challengeId}')" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1 rounded-lg font-bold">قبول</button>
+                                    <button onclick="declineChallenge('${ch.challengeId}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg font-bold">رفض</button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (ch.status === 'accepted' && ch.matchId) {
+                        db.ref('quiz_challenges/' + myKey + '/' + ch.challengeId).remove();
+                        startQuizMatchSession(ch.matchId);
+                    }
+                });
+            });
+
+            db.ref('quiz_matches').orderByChild('player1Key').equalTo(myKey).on('child_changed', (snap) => {
+                const m = snap.val();
+                if (m && m.status === 'active' && !activeMatchId) {
+                    startQuizMatchSession(m.matchId);
+                }
+            });
+        }
+
+        function acceptChallenge(challengeId) {
+            const myKey = localStorage.getItem('user_key');
+            const myName = localStorage.getItem('chat_username') || 'لاعب';
+            if (!myKey || !challengeId) return;
+
+            db.ref('quiz_challenges/' + myKey + '/' + challengeId).once('value').then((snap) => {
+                const ch = snap.val();
+                if (!ch || ch.status !== 'pending') return;
+
+                const matchId = 'match_' + Date.now();
+                const matchObj = {
+                    matchId,
+                    player1Key: ch.fromKey,
+                    player1Name: ch.fromName,
+                    player2Key: myKey,
+                    player2Name: myName,
+                    questions: ch.questions,
+                    scores: {
+                        [ch.fromKey]: 0,
+                        [myKey]: 0
+                    },
+                    progress: {
+                        [ch.fromKey]: 0,
+                        [myKey]: 0
+                    },
+                    status: 'active',
+                    settled: false,
+                    createdAt: Date.now()
+                };
+
+                db.ref('quiz_matches/' + matchId).set(matchObj).then(() => {
+                    db.ref('quiz_challenges/' + myKey + '/' + challengeId).update({
+                        status: 'accepted',
+                        matchId
+                    });
+                    startQuizMatchSession(matchId);
+                });
+            });
+        }
+
+        function declineChallenge(challengeId) {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey || !challengeId) return;
+            db.ref('quiz_challenges/' + myKey + '/' + challengeId).remove();
+        }
+
+        function startQuizMatchSession(matchId) {
+            if (!matchId) return;
+            activeMatchId = matchId;
+            matchSettled = false;
+            clearQuestionTimer();
+
+            closeQuizHubModal();
+            document.getElementById('match-result-box').classList.add('hidden');
+            document.getElementById('match-question-box').classList.remove('hidden');
+            document.getElementById('quiz-match-modal').classList.remove('hidden');
+
+            if (matchListenerRef) {
+                matchListenerRef.off();
+            }
+            matchListenerRef = db.ref('quiz_matches/' + matchId);
+            matchListenerRef.on('value', (snap) => {
+                const data = snap.val();
+                if (!data) return;
+                activeMatchData = data;
+                renderMatchState(data);
+            });
+        }
+
+        function renderMatchState(data) {
+            const myKey = localStorage.getItem('user_key');
+            const isP1 = data.player1Key === myKey;
+            const oppKey = isP1 ? data.player2Key : data.player1Key;
+            const oppName = isP1 ? data.player2Name : data.player1Name;
+
+            const myScore = Number((data.scores && data.scores[myKey]) || 0);
+            const oppScore = Number((data.scores && data.scores[oppKey]) || 0);
+            const myIdx = Number((data.progress && data.progress[myKey]) || 0);
+            const oppIdx = Number((data.progress && data.progress[oppKey]) || 0);
+
+            document.getElementById('match-opponent-label').innerText = `المنافس: ${oppName}`;
+            document.getElementById('match-my-score').innerText = `نقاطك في الجولة: ${myScore}`;
+            document.getElementById('match-opp-score').innerText = `نقاط ${oppName}: ${oppScore}`;
+
+            const totalQ = (data.questions && data.questions.length) || 7;
+
+            if (myIdx < totalQ) {
+                document.getElementById('match-question-box').classList.remove('hidden');
+                document.getElementById('match-result-box').classList.add('hidden');
+                document.getElementById('match-question-counter').innerText = `السؤال ${myIdx + 1} من ${totalQ}`;
+
+                const qObj = data.questions[myIdx];
+                document.getElementById('match-topic-badge').innerText = qObj.topic || 'سؤال عام';
+                document.getElementById('match-question-text').innerText = qObj.q;
+
+                const optsBox = document.getElementById('match-options-container');
+                optsBox.innerHTML = '';
+                qObj.options.forEach((optText) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full text-right p-3 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold border border-gray-600 transition';
+                    btn.innerText = optText;
+                    btn.onclick = () => {
+                        clearQuestionTimer();
+                        submitAnswerForMatch(myIdx, optText === qObj.answer);
+                    };
+                    optsBox.appendChild(btn);
+                });
+
+                startQuestionTimer(myIdx);
+            } else if (oppIdx < totalQ) {
+                clearQuestionTimer();
+                document.getElementById('match-question-box').classList.add('hidden');
+                document.getElementById('match-result-box').classList.remove('hidden');
+                document.getElementById('match-outcome-title').innerText = 'أنهيت أسئلتك الـ 7!';
+                document.getElementById('match-outcome-details').innerText = `بانتظار إكمال ${oppName} لأسئلته لحساب نتيجة الجولة (+15 للفائز / -15 للخاسر)...`;
+            } else {
+                clearQuestionTimer();
+                finalizeMatchOutcome(data, myKey, oppKey, oppName, myScore, oppScore);
+            }
+        }
+
+        function submitAnswerForMatch(qIndex, isCorrect) {
+            const myKey = localStorage.getItem('user_key');
+            if (!activeMatchId || !myKey) return;
+
+            const scoreDelta = isCorrect ? 10 : 0;
+
+            db.ref('quiz_matches/' + activeMatchId + '/scores/' + myKey).transaction((curr) => {
+                return (Number(curr) || 0) + scoreDelta;
+            });
+
+            db.ref('quiz_matches/' + activeMatchId + '/progress/' + myKey).transaction((curr) => {
+                const nextVal = (Number(curr) || 0);
+                return nextVal === qIndex ? nextVal + 1 : nextVal;
+            });
+
+            if (scoreDelta > 0) {
+                db.ref('users/' + myKey + '/points').transaction((pts) => {
+                    return Math.max(0, (Number(pts) || 0) + scoreDelta);
+                });
+            }
+        }
+
+        function finalizeMatchOutcome(data, myKey, oppKey, oppName, myScore, oppScore) {
+            document.getElementById('match-question-box').classList.add('hidden');
+            document.getElementById('match-result-box').classList.remove('hidden');
+
+            const isDraw = myScore === oppScore;
+            const iWon = myScore > oppScore;
+
+            if (!data.settled && data.player1Key === myKey && !matchSettled) {
+                matchSettled = true;
+                db.ref('quiz_matches/' + activeMatchId).update({ settled: true });
+
+                if (!isDraw) {
+                    const winnerKey = iWon ? myKey : oppKey;
+                    const loserKey = iWon ? oppKey : myKey;
+
+                    db.ref('users/' + winnerKey + '/points').transaction((pts) => {
+                        return Math.max(0, (Number(pts) || 0) + 15);
+                    });
+                    db.ref('users/' + loserKey + '/points').transaction((pts) => {
+                        return Math.max(0, (Number(pts) || 0) - 15);
+                    });
+                }
+            }
+
+            const titleEl = document.getElementById('match-outcome-title');
+            const detailsEl = document.getElementById('match-outcome-details');
+
+            if (isDraw) {
+                titleEl.innerText = '🤝 تعادل في الجولة!';
+                detailsEl.innerText = `النتيجة: ${myScore} مقابل ${oppScore}. لم يتم خصم أو إضافة نقاط الفوز/الخسارة.`;
+            } else if (iWon) {
+                titleEl.innerText = '🏆 مبروك! أنت الفائز بالجولة (+15 نقطة)';
+                detailsEl.innerText = `نقاطك في الجولة: ${myScore} مقابل ${oppScore} لـ ${oppName}. تم منحك +15 نقطة إضافية!`;
+            } else {
+                titleEl.innerText = '📉 انتهت الجولة بخسارتك (-15 نقطة)';
+                detailsEl.innerText = `نقاطك في الجولة: ${myScore} مقابل ${oppScore} لـ ${oppName}. تم خصم 15 نقطة من رصيدك.`;
+            }
+        }
+
+        function closeQuizMatchModal() {
+            clearQuestionTimer();
+            if (matchListenerRef) {
+                matchListenerRef.off();
+                matchListenerRef = null;
+            }
+            activeMatchId = null;
+            activeMatchData = null;
+            matchSettled = false;
+            document.getElementById('quiz-match-modal').classList.add('hidden');
+        }
+
+        /* ==========================================================================
+           لوحة الصدارة ومتابعة نقاط المستخدم الحالي
+           ========================================================================== */
+        function listenToMyPoints() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('users/' + myKey + '/points').on('value', (snap) => {
+                const val = snap.val();
+                if (val === null || val === undefined) {
+                    db.ref('users/' + myKey).update({ points: 0 });
+                    updateMyPointsAndRankUI(0);
+                } else {
+                    updateMyPointsAndRankUI(val);
+                }
+            });
+        }
+
+        function loadLeaderboard() {
+            db.ref('users').once('value').then((snap) => {
+                const listEl = document.getElementById('leaderboard-list');
+                if (!listEl) return;
+
+                const players = [];
+                snap.forEach(child => {
+                    const u = child.val() || {};
+                    if (u.status === 'active' || child.key === 'admin_key') {
+                        players.push({
+                            key: child.key,
+                            username: u.username || 'مستخدم',
+                            custom_id: u.custom_id || '',
+                            avatar: u.avatar || 'https://via.placeholder.com/40',
+                            points: Math.max(0, Number(u.points) || 0)
+                        });
+                    }
+                });
+
+                players.sort((a, b) => b.points - a.points);
+
+                if (players.length === 0) {
+                    listEl.innerHTML = '<p class="text-xs text-gray-400">لا يوجد لاعبون بعد.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = players.map((p, i) => {
+                    const rank = getRankByPoints(p.points);
+                    return `
+                        <div class="flex items-center justify-between bg-gray-800 p-2.5 rounded-xl border border-gray-700 text-xs">
+                            <div class="flex items-center space-x-2.5 space-x-reverse min-w-0">
+                                <span class="font-extrabold text-yellow-400 w-5 text-center">#${i + 1}</span>
+                                <img src="${p.avatar}" class="w-8 h-8 rounded-full object-cover border border-gray-600 shrink-0">
+                                <div class="truncate">
+                                    <p class="font-bold text-white truncate">${p.username} <span class="text-[10px] text-gray-400">(${p.custom_id})</span></p>
+                                    <span class="inline-block text-[10px] px-2 py-0.5 rounded font-bold mt-0.5" style="${rank.badgeStyle}">${rank.name}</span>
+                                </div>
+                            </div>
+                            <span class="font-extrabold text-green-400 shrink-0">${p.points} نقطة</span>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        /* ==========================================================================
+           وظائف التسجيل الصوتي، الإعدادات، المجموعات، الأدمن، والمحادثات المثبتة
+           ========================================================================== */
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('voice-record-btn');
+            const defaultGroup = document.getElementById('default-input-group');
+            const previewGroup = document.getElementById('voice-preview-group');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.readAsDataURL(audioBlob);
+                        reader.onloadend = () => {
+                            recordedAudioBase64 = reader.result;
+                            previewAudioObj = new Audio(recordedAudioBase64);
+
+                            defaultGroup.classList.add('hidden');
+                            previewGroup.classList.remove('hidden');
+                        };
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.classList.add('recording-pulse', 'bg-red-600', 'text-white');
+                    btn.title = "جارٍ التسجيل... انقر مرة أخرى للإيقاف والمراجعة";
+                } catch (err) {
+                    alert('تعذر الوصول إلى الميكروفون. يرجى التحقق من الأذونات.');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.classList.remove('recording-pulse', 'bg-red-600', 'text-white');
+                btn.title = "تسجيل صوتي";
+            }
+        }
+
+        function playPreviewAudio() {
+            if (previewAudioObj) {
+                const playBtn = document.getElementById('preview-play-btn');
+                if (previewAudioObj.paused) {
+                    previewAudioObj.play();
+                    playBtn.innerText = '⏸ إيقاف مؤقت';
+                    previewAudioObj.onended = () => {
+                        playBtn.innerText = '▶ تشغيل';
+                    };
+                } else {
+                    previewAudioObj.pause();
+                    playBtn.innerText = '▶ تشغيل';
+                }
+            }
+        }
+
+        function cancelRecordedAudio() {
+            if (previewAudioObj) {
+                previewAudioObj.pause();
+                previewAudioObj = null;
+            }
+            recordedAudioBase64 = null;
+            document.getElementById('voice-preview-group').classList.add('hidden');
+            document.getElementById('default-input-group').classList.remove('hidden');
+        }
+
+        function sendRecordedAudio() {
+            if (!recordedAudioBase64) return;
+            if (previewAudioObj) {
+                previewAudioObj.pause();
+                previewAudioObj = null;
+            }
+            saveMessageToDB({ text: recordedAudioBase64, type: 'audio' });
+            cancelRecordedAudio();
+        }
+
+        function updateAppName() {
+            const newName = document.getElementById('new-app-name-input').value.trim();
+            if (!newName) return;
+            db.ref('app_settings/name').set(newName);
+            document.getElementById('new-app-name-input').value = '';
+            alert('تم تحديث اسم التطبيق بنجاح!');
+        }
+
+        db.ref('app_settings/name').on('value', (snap) => {
+            currentAppName = snap.val() || 'ROYAL';
+            document.getElementById('page-title').innerText = currentAppName;
+            document.getElementById('app-title-register').innerText = currentAppName;
+            document.getElementById('app-title-pending').innerText = currentAppName;
+            document.getElementById('app-title-header').innerText = currentAppName;
+            const adminTitle = document.getElementById('admin-panel-title');
+            if (adminTitle) adminTitle.innerText = `لوحة تحكم تطبيق ${currentAppName} — (العرّاب)`;
+        });
+
+        const logoInput = document.getElementById('app-logo-file');
+        if (logoInput) {
+            logoInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        db.ref('app_settings/logo').set(evt.target.result);
+                        document.getElementById('app-logo-status').innerText = 'تم رفع الشعار وتحديثه فوراً';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
+
+        db.ref('app_settings/logo').on('value', (snap) => {
+            const logoUrl = snap.val() || 'https://via.placeholder.com/60';
+            const regLogo = document.getElementById('app-logo-register');
+            const headerLogo = document.getElementById('app-logo-header');
+            if (regLogo) regLogo.src = logoUrl;
+            if (headerLogo) headerLogo.src = logoUrl;
+        });
+
+        const gAvatarInput = document.getElementById('group-avatar-file');
+        if (gAvatarInput) {
+            gAvatarInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        groupAvatarBase64 = evt.target.result;
+                        document.getElementById('group-avatar-name').innerText = 'تم اختيار صورة المجموعة بنجاح';
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
+
+        function checkUsername() {
+            const usernameInput = document.getElementById('username-input').value.trim();
+            if (!usernameInput) return alert('يرجى إدخال اسم المستخدم أولاً.');
+
+            if (usernameInput === 'العرّاب') {
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+                return;
+            }
+
+            const requestId = localStorage.getItem('royal_req_id') || ('req_' + Date.now());
+            db.ref('users/' + requestId).set({
+                username: usernameInput,
+                status: 'pending',
+                custom_id: '',
+                avatar: 'https://via.placeholder.com/150',
+                points: 0,
+                online: true,
+                lastSeen: Date.now()
+            });
+
+            localStorage.setItem('royal_req_id', requestId);
+            localStorage.setItem('chat_username', usernameInput);
+            localStorage.setItem('is_admin', 'false');
+
+            showPendingAndListen(requestId);
+        }
+
+        function showPendingAndListen(requestId) {
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('pending-screen').classList.remove('hidden');
+
+            db.ref('users/' + requestId).on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    localStorage.clear();
+                    document.getElementById('pending-screen').classList.add('hidden');
+                    document.getElementById('register-screen').classList.remove('hidden');
+                    return;
+                }
+                if (data.status === 'active') {
+                    localStorage.setItem('custom_id', data.custom_id);
+                    localStorage.setItem('user_key', requestId);
+                    activateChatScreen(false, data.custom_id, data.avatar);
+                }
+            });
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+            document.getElementById('admin-secret-pin').value = '';
+        }
+
+        function verifyAdminLogin() {
+            const pin = document.getElementById('admin-secret-pin').value;
+            if (pin === '2009Qq@2009') {
+                closeAdminLoginModal();
+                localStorage.setItem('chat_username', 'العرّاب');
+                localStorage.setItem('is_admin', 'true');
+                localStorage.setItem('custom_id', '1');
+                localStorage.setItem('user_key', 'admin_key');
+
+                db.ref('users/admin_key').once('value').then((snap) => {
+                    const existing = snap.val() || {};
+                    db.ref('users/admin_key').set({
+                        username: 'العرّاب',
+                        status: 'active',
+                        custom_id: '1',
+                        avatar: existing.avatar || 'https://via.placeholder.com/150',
+                        points: Number(existing.points) || 0,
+                        online: true,
+                        lastSeen: Date.now()
+                    });
+                });
+
+                activateChatScreen(true, '1', 'https://via.placeholder.com/150');
+            } else {
+                alert('الرمز السري غير صحيح!');
+            }
+        }
+
+        function activateChatScreen(isAdmin, customId, avatarUrl) {
+            document.getElementById('register-screen').classList.add('hidden');
+            document.getElementById('pending-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+
+            const username = localStorage.getItem('chat_username');
+            document.getElementById('my-name-display').innerText = username;
+            document.getElementById('my-id-display').innerText = 'ID: ' + customId;
+
+            const myKey = localStorage.getItem('user_key');
+            if (myKey) {
+                db.ref('users/' + myKey).once('value', (snap) => {
+                    if (snap.exists() && snap.val().avatar) {
+                        document.getElementById('my-avatar-preview').src = snap.val().avatar;
+                    } else if (avatarUrl) {
+                        document.getElementById('my-avatar-preview').src = avatarUrl;
+                    }
+                }).catch(() => {});
+
+                const userRef = db.ref('users/' + myKey);
+                userRef.update({ online: true, lastSeen: Date.now() });
+
+                if (statusInterval) clearInterval(statusInterval);
+                statusInterval = setInterval(() => {
+                    userRef.update({ online: true, lastSeen: Date.now() });
+                }, 10000);
+            }
+
+            if (isAdmin) {
+                document.getElementById('my-name-display').classList.add('gold-text');
+                document.getElementById('admin-badge').classList.remove('hidden');
+                document.getElementById('admin-btn').classList.remove('hidden');
+                loadAdminData();
+            }
+
+            loadSavedChats();
+            loadMyGroups();
+            startGlobalAccountWatch();
+            listenToMyPoints();
+            listenToChallengesAndMatches();
+        }
+
+        function startGlobalAccountWatch() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey || myKey === 'admin_key') return;
+
+            db.ref('users/' + myKey).on('value', (snapshot) => {
+                if (!snapshot.exists()) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            });
+        }
+
+        function updateProfileAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('my-avatar-preview').src = e.target.result;
+                    const myKey = localStorage.getItem('user_key');
+                    if (myKey) db.ref('users/' + myKey).update({ avatar: e.target.result });
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function createGroup() {
+            const gName = document.getElementById('group-name-input').value.trim();
+            const gMembers = document.getElementById('group-members-input').value.trim();
+            if (!gName || !gMembers) return alert('يرجى إدخال اسم المجموعة وأعضائها.');
+
+            const targetIds = gMembers.split(',').map(id => id.trim());
+            db.ref('users').once('value', (snapshot) => {
+                let memberKeys = ['admin_key'];
+                snapshot.forEach((child) => {
+                    if (targetIds.includes(child.val().custom_id)) memberKeys.push(child.key);
+                });
+
+                const groupId = 'group_' + Date.now();
+                db.ref('groups/' + groupId).set({
+                    name: gName, avatar: groupAvatarBase64, members: memberKeys
+                });
+
+                memberKeys.forEach(mKey => {
+                    db.ref('group_chats/' + mKey + '/' + groupId).set({
+                        name: gName, avatar: groupAvatarBase64, type: 'group'
+                    });
+                });
+
+                document.getElementById('group-name-input').value = '';
+                document.getElementById('group-members-input').value = '';
+                alert('تم إنشاء المجموعة بنجاح وتوزيعها على الأعضاء!');
+            });
+        }
+
+        function onAdminGroupSelect() {
+            selectedAdminGroupId = document.getElementById('admin-groups-select').value;
+            if (!selectedAdminGroupId) return;
+            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
+                if (snap.exists()) {
+                    document.getElementById('edit-group-name-input').value = snap.val().name || '';
+                }
+            });
+        }
+
+        function updateGroupInfo() {
+            if (!selectedAdminGroupId) return alert('اختر مجموعة من القائمة أولاً.');
+            const newName = document.getElementById('edit-group-name-input').value.trim();
+            const newId = document.getElementById('add-more-members-input').value.trim();
+
+            db.ref('groups/' + selectedAdminGroupId).once('value', (snap) => {
+                if (!snap.exists()) return;
+                let data = snap.val();
+                let members = data.members || ['admin_key'];
+
+                if (newId) {
+                    db.ref('users').once('value', (uSnap) => {
+                        uSnap.forEach((child) => {
+                            if (child.val().custom_id === newId) members.push(child.key);
+                        });
+                        saveGroupData(selectedAdminGroupId, newName || data.name, data.avatar, members);
+                    });
+                } else {
+                    saveGroupData(selectedAdminGroupId, newName || data.name, data.avatar, members);
+                }
+            });
+        }
+
+        function saveGroupData(gId, name, avatar, members) {
+            db.ref('groups/' + gId).update({ name, avatar, members });
+            members.forEach(mKey => {
+                db.ref('group_chats/' + mKey + '/' + gId).set({ name, avatar, type: 'group' });
+            });
+            alert('تم حفظ وتحديث بيانات المجموعة بنجاح!');
+        }
+
+        function deleteCurrentGroup() {
+            if (!selectedAdminGroupId || !confirm('هل أنت متأكد من حذف هذه المجموعة نهائياً؟')) return;
+            db.ref('groups/' + selectedAdminGroupId).remove();
+            db.ref('group_messages/' + selectedAdminGroupId).remove();
+            alert('تم حذف المجموعة.');
+            location.reload();
+        }
+
+        function loadMyGroups() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('group_chats/' + myKey).on('value', (snapshot) => {
+                const adminSelect = document.getElementById('admin-groups-select');
+                if (localStorage.getItem('is_admin') === 'true' && adminSelect) {
+                    adminSelect.innerHTML = '<option value="">اختر المجموعة للتعديل...</option>';
+                    snapshot.forEach((child) => {
+                        adminSelect.innerHTML += `<option value="${child.key}">${child.val().name}</option>`;
+                    });
+                }
+
+                snapshot.forEach((child) => {
+                    const gId = child.key;
+                    const gData = child.val();
+                    if (!document.getElementById('g_item_' + gId)) {
+                        const placeholder = document.getElementById('no-chats-placeholder');
+                        if (placeholder) placeholder.style.display = 'none';
+                        document.getElementById('saved-chats-list').insertAdjacentHTML('afterbegin', `
+                            <div id="g_item_${gId}" onclick="openGroupChat('${gId}', '${gData.name}', '${gData.avatar}')" class="p-3 bg-yellow-900/30 hover:bg-yellow-900/50 rounded-xl cursor-pointer flex items-center space-x-3 space-x-reverse border border-yellow-500/30 transition shadow-sm">
+                                <img src="${gData.avatar}" class="w-10 h-10 rounded-full object-cover border border-yellow-500/50">
+                                <div class="flex-1 truncate"><p class="font-bold text-xs text-yellow-400">${gData.name}</p><p class="text-[10px] text-gray-400">مجموعة محادثة جماعية</p></div>
+                            </div>
+                        `);
+                    }
+                });
+            });
+        }
+
+        function openGroupChat(gId, name, avatar) {
+            currentActiveChatUser = gId;
+            isGroupChat = true;
+            document.getElementById('challenge-peer-btn').classList.add('hidden');
+            document.getElementById('active-chat-view').classList.remove('hidden');
+            document.getElementById('chat-header-info').innerHTML = `<img src="${avatar}" class="w-8 h-8 rounded-full object-cover border border-yellow-500"><span class="font-bold text-xs text-yellow-400">${name}</span>`;
+            loadGroupMessages(gId);
+        }
+
+        function closeActiveChat() {
+            currentActiveChatUser = null;
+            document.getElementById('active-chat-view').classList.add('hidden');
+        }
+
+        function loadAdminData() {
+            db.ref('users').on('value', (snapshot) => {
+                const pendingDiv = document.getElementById('pending-users-list');
+                const allDiv = document.getElementById('all-users-list');
+                if (!pendingDiv || !allDiv) return;
+
+                pendingDiv.innerHTML = '';
+                allDiv.innerHTML = '';
+                let hasP = false, hasA = false;
+
+                snapshot.forEach((child) => {
+                    const key = child.key;
+                    const user = child.val();
+                    if (key === 'admin_key') return;
+
+                    if (user && user.status === 'pending') {
+                        hasP = true;
+                        pendingDiv.innerHTML += `
+                            <div class="bg-gray-700/80 p-3 rounded-xl flex justify-between items-center text-xs border border-gray-600">
+                                <span class="font-bold text-gray-200">${user.username}</span>
+                                <div class="flex space-x-1.5 space-x-reverse">
+                                    <input type="text" id="id_for_${key}" placeholder="أدخل ID" class="p-1.5 bg-gray-800 rounded-lg text-xs w-20 text-white border border-gray-500 text-center focus:outline-none">
+                                    <button onclick="approveUser('${key}')" class="bg-green-600 hover:bg-green-700 px-3 py-1.5 rounded-lg font-bold text-white transition shadow">تفعيل</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-lg font-bold text-white transition shadow">حذف</button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (user && user.status === 'active') {
+                        hasA = true;
+                        allDiv.innerHTML += `
+                            <div class="bg-gray-700/80 p-3 rounded-xl flex justify-between items-center text-xs border border-gray-600">
+                                <span class="font-bold text-gray-200">${user.username} <span class="text-yellow-400">(${user.custom_id})</span></span>
+                                <div class="flex space-x-1.5 space-x-reverse">
+                                    <button onclick="openChatWithUser('${key}', '${user.username}', '${user.custom_id}', '${user.avatar}')" class="bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 rounded-lg font-bold text-white transition shadow">مراسلة</button>
+                                    <button onclick="adminDeleteUserChat('${key}')" class="bg-orange-600 hover:bg-orange-700 px-2.5 py-1.5 rounded-lg font-bold text-white transition shadow" title="حذف المحادثة">حذف المحادثة</button>
+                                    <button onclick="deleteUser('${key}')" class="bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-lg font-bold text-white transition shadow">حذف الحساب</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (!hasP) pendingDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد طلبات معلقة حالياً.</p>';
+                if (!hasA) allDiv.innerHTML = '<p class="text-gray-400 text-xs">لا توجد حسابات مفعلة حالياً.</p>';
+            });
+        }
+
+        function approveUser(key) {
+            const inputEl = document.getElementById('id_for_' + key);
+            if (!inputEl) return;
+            const idVal = inputEl.value.trim();
+            if (idVal.length < 3) return alert('الـ ID يجب ألا يقل عن 3 خانات.');
+            db.ref('users/' + key).update({ custom_id: idVal, status: 'active' });
+        }
+
+        function deleteUser(key) {
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم نهائياً من قاعدة البيانات؟')) {
+                db.ref('users/' + key).remove();
+            }
+        }
+
+        function adminDeleteUserChat(userKey) {
+            if (confirm('هل أنت متأكد من حذف هذه المحادثة بالكامل؟')) {
+                const myKey = localStorage.getItem('user_key');
+                db.ref('chats_list/' + myKey + '/' + userKey).remove();
+                const chatId = [myKey, userKey].sort().join('_');
+                db.ref('messages/' + chatId).remove();
+                alert('تم حذف المحادثة بنجاح.');
+                location.reload();
+            }
+        }
+
+        function openAddContactModal() { document.getElementById('add-contact-modal').classList.remove('hidden'); }
+        function closeAddContactModal() { document.getElementById('add-contact-modal').classList.add('hidden'); }
+
+        function searchAndStartChat() {
+            const sId = document.getElementById('search-id-input').value.trim();
+            if (!sId) return;
+            db.ref('users').once('value', (snap) => {
+                let fKey = null, fData = null;
+                snap.forEach((child) => {
+                    if (child.val().custom_id === sId && child.val().status === 'active') {
+                        fKey = child.key; fData = child.val();
+                    }
+                });
+                if (fData) {
+                    closeAddContactModal();
+                    openChatWithUser(fKey, fData.username, sId, fData.avatar);
+                } else {
+                    alert('لم يتم العثور على مستخدم بهذا الـ ID.');
+                }
+            });
+        }
+
+        function openChatWithUser(uKey, uName, uId, uAvatar) {
+            currentActiveChatUser = uKey;
+            currentActiveChatMeta = {
+                username: uName || 'مستخدم',
+                custom_id: uId || '',
+                avatar: uAvatar || 'https://via.placeholder.com/150'
+            };
+            isGroupChat = false;
+            document.getElementById('challenge-peer-btn').classList.remove('hidden');
+            document.getElementById('active-chat-view').classList.remove('hidden');
+            closeAdminDashboard();
+            document.getElementById('chat-header-info').innerHTML = `<img src="${currentActiveChatMeta.avatar}" class="w-8 h-8 rounded-full object-cover border border-yellow-500"><span class="font-bold text-xs text-yellow-400">${currentActiveChatMeta.username}</span>`;
+
+            loadMessages(uKey);
+        }
+
+        function toggleChatPin(targetKey, currentPinned) {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey || !targetKey) return;
+            db.ref('chats_list/' + myKey + '/' + targetKey).update({
+                pinned: !currentPinned
+            });
+        }
+
+        function loadSavedChats() {
+            const myKey = localStorage.getItem('user_key');
+            if (!myKey) return;
+
+            db.ref('chats_list/' + myKey).on('value', (snapshot) => {
+                const pinnedSection = document.getElementById('pinned-chats-section');
+                const pinnedList = document.getElementById('pinned-chats-list');
+                const listDiv = document.getElementById('saved-chats-list');
+                if (!pinnedSection || !pinnedList || !listDiv) return;
+
+                pinnedList.innerHTML = '';
+                listDiv.querySelectorAll('[id^="chat_item_"]').forEach(el => el.remove());
+
+                if (!snapshot.exists()) {
+                    pinnedSection.classList.add('hidden');
+                    const hasGroups = listDiv.querySelectorAll('[id^="g_item_"]').length > 0;
+                    const placeholder = document.getElementById('no-chats-placeholder');
+                    if (placeholder) placeholder.style.display = hasGroups ? 'none' : 'block';
+                    return;
+                }
+
+                let pinnedChats = [];
+                let regularChats = [];
+
+                snapshot.forEach(c => {
+                    const data = c.val() || {};
+                    if (!data.hasFirstMessage && !data.pinned) return;
+                    const item = { key: c.key, data };
+                    if (data.pinned) {
+                        pinnedChats.push(item);
+                    } else {
+                        regularChats.push(item);
+                    }
+                });
+
+                const hasAnyChat = pinnedChats.length > 0 || regularChats.length > 0 || listDiv.querySelectorAll('[id^="g_item_"]').length > 0;
+                const placeholder = document.getElementById('no-chats-placeholder');
+                if (placeholder) placeholder.style.display = hasAnyChat ? 'none' : 'block';
+
+                if (pinnedChats.length > 0) {
+                    pinnedSection.classList.remove('hidden');
+                    pinnedChats.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
+                    pinnedChats.forEach(chat => {
+                        const safeName = (chat.data.username || 'مستخدم').replace(/'/g, "\\'");
+                        const safeAvatar = chat.data.avatar || 'https://via.placeholder.com/30';
+                        const previewText = chat.data.lastMessagePreview || 'محادثة مثبتة';
+                        pinnedList.insertAdjacentHTML('beforeend', `
+                            <div id="chat_item_${chat.key}" class="p-3 bg-yellow-900/20 hover:bg-yellow-900/35 rounded-xl flex items-center justify-between space-x-3 space-x-reverse border border-yellow-500/40 transition shadow-sm">
+                                <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}')" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
+                                    <img src="${safeAvatar}" class="w-10 h-10 rounded-full object-cover border border-yellow-500/60 shrink-0">
+                                    <div class="flex-1 truncate">
+                                        <p class="font-bold text-xs text-yellow-300 truncate">📌 ${chat.data.username}</p>
+                                        <p class="text-[10px] text-gray-300 truncate">${previewText}</p>
+                                    </div>
+                                </div>
+                                <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', true)" class="bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-300 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-yellow-500/30 shrink-0">إلغاء التثبيت</button>
+                            </div>
+                        `);
+                    });
+                } else {
+                    pinnedSection.classList.add('hidden');
+                }
+
+                regularChats.sort((a, b) => (b.data.lastMessageTime || 0) - (a.data.lastMessageTime || 0));
+                regularChats.forEach(chat => {
+                    const safeName = (chat.data.username || 'مستخدم').replace(/'/g, "\\'");
+                    const safeAvatar = chat.data.avatar || 'https://via.placeholder.com/30';
+                    const previewText = chat.data.lastMessagePreview || 'انقر لفتح المحادثة';
+                    listDiv.insertAdjacentHTML('beforeend', `
+                        <div id="chat_item_${chat.key}" class="p-3 bg-gray-700/50 hover:bg-gray-700 rounded-xl flex items-center justify-between space-x-3 space-x-reverse border border-gray-700 transition shadow-sm">
+                            <div onclick="openChatWithUser('${chat.key}', '${safeName}', '${chat.data.custom_id || ''}', '${safeAvatar}')" class="flex items-center space-x-3 space-x-reverse flex-1 min-w-0 cursor-pointer">
+                                <img src="${safeAvatar}" class="w-10 h-10 rounded-full object-cover border border-gray-600 shrink-0">
+                                <div class="flex-1 truncate">
+                                    <p class="font-bold text-xs text-white truncate">${chat.data.username}</p>
+                                    <p class="text-[10px] text-gray-400 truncate">${previewText}</p>
+                                </div>
+                            </div>
+                            <button onclick="event.stopPropagation(); toggleChatPin('${chat.key}', false)" class="bg-gray-800 hover:bg-gray-900 text-yellow-400 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-gray-600 shrink-0">📌 تثبيت</button>
+                        </div>
+                    `);
+                });
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !currentActiveChatUser) return;
+            saveMessageToDB({ text, type: 'text' });
+            input.value = '';
+        }
+
+        function sendImageMessage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => saveMessageToDB({ text: e.target.result, type: 'image' });
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function formatPreviewText(msgData) {
+            if (msgData.type === 'image') return '📷 صورة';
+            if (msgData.type === 'audio') return '🎤 رسالة صوتية';
+            return msgData.text || 'رسالة';
+        }
+
+        function saveMessageToDB(msgData) {
+            const myKey = localStorage.getItem('user_key');
+            const msgId = 'msg_' + Date.now();
+            const now = Date.now();
+            const preview = formatPreviewText(msgData);
+
+            if (isGroupChat) {
+                db.ref('group_messages/' + currentActiveChatUser + '/' + msgId).set({
+                    sender: myKey,
+                    senderName: localStorage.getItem('chat_username'),
+                    content: msgData.text,
+                    type: msgData.type,
+                    timestamp: now
+                });
+            } else {
+                const chatId = [myKey, currentActiveChatUser].sort().join('_');
+                db.ref('messages/' + chatId + '/' + msgId).set({
+                    sender: myKey,
+                    content: msgData.text,
+                    type: msgData.type,
+                    timestamp: now,
+                    read: false
+                });
+
+                const myName = localStorage.getItem('chat_username') || 'مستخدم';
+                const myCustomId = localStorage.getItem('custom_id') || '';
+                const myAvatar = document.getElementById('my-avatar-preview').src || 'https://via.placeholder.com/150';
+
+                db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).once('value').then((snap) => {
+                    const existingTarget = snap.val() || {};
+                    db.ref('chats_list/' + currentActiveChatUser + '/' + myKey).update({
+                        username: myName,
+                        custom_id: myCustomId,
+                        avatar: myAvatar,
+                        pinned: existingTarget.pinned !== undefined ? existingTarget.pinned : true,
+                        hasFirstMessage: true,
+                        lastMessagePreview: preview,
+                        lastMessageTime: now
+                    });
+                });
+
+                db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).once('value').then((snap) => {
+                    const existingMine = snap.val() || {};
+                    db.ref('chats_list/' + myKey + '/' + currentActiveChatUser).update({
+                        username: currentActiveChatMeta.username || existingMine.username || 'مستخدم',
+                        custom_id: currentActiveChatMeta.custom_id || existingMine.custom_id || '',
+                        avatar: currentActiveChatMeta.avatar || existingMine.avatar || 'https://via.placeholder.com/150',
+                        pinned: existingMine.pinned !== undefined ? existingMine.pinned : true,
+                        hasFirstMessage: true,
+                        lastMessagePreview: preview,
+                        lastMessageTime: now
+                    });
+                });
+            }
+        }
+
+        function loadMessages(uKey) {
+            const myKey = localStorage.getItem('user_key');
+            const chatId = [myKey, uKey].sort().join('_');
+
+            db.ref('messages/' + chatId).on('value', (snap) => {
+                if (isGroupChat) return;
+                const container = document.getElementById('messages-container');
+                if (!container) return;
+                container.innerHTML = '';
+                if (!snap.exists()) return;
+
+                snap.forEach(child => {
+                    const m = child.val();
+                    const isMe = m.sender === myKey;
+                    let content = m.type === 'image'
+                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-gray-600" onclick="openImageModal('${m.content}')">`
+                        : (m.type === 'audio'
+                            ? `<audio controls class="w-52 h-9"><source src="${m.content}"></audio>`
+                            : `<span>${m.content}</span>`);
+
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'}">
+                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold shadow' : 'bg-gray-700 text-white shadow'}">${content}</div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function loadGroupMessages(gId) {
+            db.ref('group_messages/' + gId).on('value', (snap) => {
+                if (!isGroupChat) return;
+                const container = document.getElementById('messages-container');
+                if (!container) return;
+                container.innerHTML = '';
+                if (!snap.exists()) return;
+
+                const myKey = localStorage.getItem('user_key');
+                snap.forEach(child => {
+                    const m = child.val();
+                    const isMe = m.sender === myKey;
+                    let content = m.type === 'image'
+                        ? `<img src="${m.content}" class="w-40 h-40 object-cover rounded-lg cursor-pointer border border-gray-600" onclick="openImageModal('${m.content}')">`
+                        : (m.type === 'audio'
+                            ? `<audio controls class="w-52 h-9"><source src="${m.content}"></audio>`
+                            : `<span>${m.content}</span>`);
+
+                    container.innerHTML += `
+                        <div class="flex ${isMe ? 'justify-start' : 'justify-end'} flex-col">
+                            <span class="text-[10px] text-yellow-400 font-bold mb-0.5">${m.senderName}</span>
+                            <div class="p-2.5 rounded-xl max-w-xs text-xs ${isMe ? 'bg-yellow-600 text-black font-semibold shadow' : 'bg-gray-700 text-white shadow'}">${content}</div>
+                        </div>
+                    `;
+                });
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        function openAdminDashboard() { document.getElementById('admin-dashboard').classList.remove('hidden'); }
+        function closeAdminDashboard() { document.getElementById('admin-dashboard').classList.add('hidden'); }
+        function openImageModal(src) {
+            document.getElementById('modal-img').src = src;
+            document.getElementById('image-modal').classList.remove('hidden');
+        }
+        function closeImageModal() { document.getElementById('image-modal').classList.add('hidden'); }
+
+        window.onload = function() {
+            try {
+                const savedUser = localStorage.getItem('chat_username');
+                const isAdmin = localStorage.getItem('is_admin') === 'true';
+                const reqId = localStorage.getItem('royal_req_id');
+                const savedId = localStorage.getItem('custom_id');
+                const myKey = localStorage.getItem('user_key');
+
+                if (isAdmin) {
+                    activateChatScreen(true, '1', '');
+                } else if (savedUser && savedId && myKey) {
+                    activateChatScreen(false, savedId, '');
+                } else if (reqId) {
+                    showPendingAndListen(reqId);
+                } else {
+                    document.getElementById('register-screen').classList.remove('hidden');
+                }
+            } catch (e) {
+                document.getElementById('register-screen').classList.remove('hidden');
+            }
+        };
+    </script>
 </body>
 </html>
