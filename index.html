@@ -134,7 +134,7 @@
       margin-bottom: 10px;
     }
 
-    .page-container { padding: 14px 14px 86px; max-width: 760px; margin: 0 auto; }
+    .page-container { padding: 14px 14px 86px; max-width: 780px; margin: 0 auto; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -177,12 +177,77 @@
       background: linear-gradient(145deg, rgba(245,158,11,0.16), rgba(37,99,235,0.14));
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 18px;
-      padding: 18px 16px;
+      padding: 16px;
       margin-bottom: 12px;
       cursor: pointer;
       transition: transform 0.14s ease, border-color 0.15s ease;
     }
     .ranking-box-card:active { transform: scale(0.985); }
+
+    .jawab-scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(37,99,235,0.14));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .team-score-box {
+      background: var(--bg-soft);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .team-score-box.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+    }
+    .jawab-board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .jawab-board-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .category-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .category-head {
+      text-align: center;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .point-btn {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--bg-soft);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .point-btn:disabled {
+      opacity: 0.32;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
 
     .podium-box-card {
       background: linear-gradient(180deg, rgba(251,191,36,0.12), rgba(19,24,38,0.96));
@@ -198,24 +263,12 @@
       gap: 8px;
       margin-top: 8px;
     }
-    .podium-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .podium-meta-above {
-      margin-bottom: 6px;
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
+    .podium-slot { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .podium-meta-above { margin-bottom: 6px; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-end; }
     .podium-pillar {
       width: 100%;
       border-radius: 12px 12px 6px 6px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-weight: 900;
@@ -225,10 +278,7 @@
     .pillar-2 { height: 74px; background: linear-gradient(180deg, #94a3b8, #475569); color: #fff; }
     .pillar-3 { height: 58px; background: linear-gradient(180deg, #c26d3a, #7c2d12); color: #fff; }
 
-    .profile-hero {
-      text-align: center;
-      padding: 18px 8px 22px;
-    }
+    .profile-hero { text-align: center; padding: 18px 8px 22px; }
     .avatar-ring {
       width: 108px;
       height: 108px;
@@ -239,7 +289,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       cursor: pointer;
     }
     .avatar-ring img, .avatar-ring .avatar-fallback {
@@ -254,14 +303,7 @@
       font-size: 36px;
       font-weight: 800;
     }
-    .profile-name-plain {
-      font-size: 22px;
-      font-weight: 900;
-      margin: 4px 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .profile-name-plain { font-size: 22px; font-weight: 900; margin: 4px 0; display: inline-flex; align-items: center; gap: 6px; }
     .profile-id-chip {
       display: inline-block;
       margin-top: 6px;
@@ -273,168 +315,33 @@
       font-weight: 800;
       color: #fde68a;
     }
-    .profile-bio-plain {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin: 6px auto 12px;
-      max-width: 520px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-    .pencil-btn {
-      background: transparent;
-      border: none;
-      color: #fbbf24;
-      cursor: pointer;
-      font-size: 14px;
-      padding: 2px 5px;
-      border-radius: 8px;
-    }
-    .pencil-btn:hover { background: rgba(255,255,255,0.08); }
+    .profile-bio-plain { font-size: 14px; color: var(--text-muted); margin: 6px auto 12px; max-width: 520px; line-height: 1.6; white-space: pre-wrap; }
+    .pencil-btn { background: transparent; border: none; color: #fbbf24; cursor: pointer; font-size: 14px; padding: 2px 5px; border-radius: 8px; }
     .status-sub { font-size: 11px; color: var(--text-muted); opacity: 0.85; }
 
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 12px;
-      user-select: none;
-    }
+    .msg-row { display: flex; flex-direction: column; margin-bottom: 12px; user-select: none; }
     .msg-row.mine { align-items: flex-start; }
     .msg-row.theirs { align-items: flex-end; }
-    .msg-bubble {
-      max-width: 82%;
-      padding: 10px 13px;
-      border-radius: 16px;
-      line-height: 1.5;
-      font-size: 14px;
-      position: relative;
-    }
-    .msg-row.mine .msg-bubble {
-      background: var(--my-msg-bg);
-      color: var(--my-msg-text);
-      font-weight: 600;
-    }
-    .msg-row.theirs .msg-bubble {
-      background: var(--other-msg-bg);
-      color: var(--other-msg-text);
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .msg-row.official-admin .msg-bubble {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
-      color: #ffffff !important;
-      border: 1px solid #93c5fd !important;
-      font-weight: 700;
-    }
-    .reply-quote {
-      font-size: 12px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: rgba(128,128,128,0.18);
-      margin-bottom: 6px;
-      border-right: 3px solid var(--accent);
-    }
-    .reactions-bar {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-    .react-chip {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .reaction-picker {
-      display: inline-flex;
-      gap: 8px;
-      background: #1e263b;
-      border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 999px;
-      padding: 6px 12px;
-      margin-top: 4px;
-      font-size: 18px;
-    }
+    .msg-bubble { max-width: 82%; padding: 10px 13px; border-radius: 16px; line-height: 1.5; font-size: 14px; }
+    .msg-row.mine .msg-bubble { background: var(--my-msg-bg); color: var(--my-msg-text); font-weight: 600; }
+    .msg-row.theirs .msg-bubble { background: var(--other-msg-bg); color: var(--other-msg-text); border: 1px solid rgba(255,255,255,0.12); }
+    .msg-row.official-admin .msg-bubble { background: linear-gradient(135deg, #1d4ed8, #2563eb) !important; color: #ffffff !important; border: 1px solid #93c5fd !important; font-weight: 700; }
+    .reply-quote { font-size: 12px; padding: 5px 8px; border-radius: 8px; background: rgba(128,128,128,0.18); margin-bottom: 6px; border-right: 3px solid var(--accent); }
+    .reactions-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .react-chip { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+    .reaction-picker { display: inline-flex; gap: 8px; background: #1e263b; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 12px; margin-top: 4px; font-size: 18px; }
     .reaction-picker span { cursor: pointer; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(0,0,0,0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .modal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 540px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .ludo-board {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 12px 0;
-    }
-    .ludo-home {
-      border-radius: 14px;
-      padding: 12px;
-      border: 2px solid rgba(255,255,255,0.2);
-    }
-    .ludo-track {
-      width: 100%;
-      height: 10px;
-      background: rgba(255,255,255,0.12);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .ludo-fill {
-      height: 100%;
-      background: #fbbf24;
-      transition: width 0.25s ease;
-    }
-    .uno-hand {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 8px 2px;
-    }
-    .uno-card {
-      min-width: 66px;
-      height: 96px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: #fff;
-      cursor: pointer;
-      border: 2px solid rgba(255,255,255,0.45);
-      flex-shrink: 0;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-    }
-    .leaderboard-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
+    .ludo-board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .ludo-home { border-radius: 14px; padding: 12px; border: 2px solid rgba(255,255,255,0.2); }
+    .ludo-track { width: 100%; height: 10px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .ludo-fill { height: 100%; background: #fbbf24; transition: width 0.25s ease; }
+    .uno-hand { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; }
+    .uno-card { min-width: 66px; height: 96px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: #fff; cursor: pointer; border: 2px solid rgba(255,255,255,0.45); flex-shrink: 0; }
+    .leaderboard-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -468,7 +375,7 @@
       <div style="display:flex; justify-content:center; margin-bottom:12px;" id="authLogoBox"></div>
       <h2 style="margin:6px 0;">مرحباً بك في سؤال</h2>
       <p style="color:var(--text-muted); font-size:13px; line-height:1.6;">
-        سجّل دخولك بحساب Google للمنافسة في التصنيف، الألعاب، والفرق.
+        سجّل دخولك بحساب Google للمنافسة في نظام سؤال (جواب)، التصنيف، الألعاب، المحادثات، والفرق.
       </p>
       <div id="authErrorBox" style="color:#fca5a5; font-size:13px; margin:10px 0;"></div>
       <button class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="signInWithGoogle()">
@@ -484,13 +391,8 @@
   <div id="onboardingScreen" class="page-container hidden">
     <div class="card">
       <h2 style="margin-top:0;">إكمال إعداد الحساب لأول مرة</h2>
-      <p style="color:var(--text-muted); font-size:13px;">
-        لن يتم توليد المعرّف (8 أرقام) أو دخول التطبيق إلا بعد تعبئة البيانات والموافقة على الشروط والأحكام.
-      </p>
-
       <label style="display:block; font-weight:700; margin:10px 0 5px;">اسم المستخدم الفريد</label>
       <input type="text" id="obUsername" placeholder="مثال: nizar_pro" maxlength="24" />
-      <div id="obUsernameStatus" style="font-size:12px; margin-top:4px; color:var(--text-muted);"></div>
 
       <label style="display:block; font-weight:700; margin:12px 0 5px;">الدولة (جميع دول العالم)</label>
       <select id="obCountry"></select>
@@ -498,7 +400,7 @@
       <label style="display:block; font-weight:700; margin:12px 0 5px;">النبذة التعريفية (اختياري)</label>
       <textarea id="obBio" rows="2" placeholder="اكتب نبذة قصيرة عنك..."></textarea>
 
-      <div class="card" style="background:var(--bg-soft); margin-top:12px; max-height:190px; overflow-y:auto;">
+      <div class="card" style="background:var(--bg-soft); margin-top:12px; max-height:180px; overflow-y:auto;">
         <div style="font-weight:800; margin-bottom:6px; color:#fbbf24;">الشروط والأحكام وقوانين اللعبة</div>
         <div id="termsContentBox" style="font-size:12px; line-height:1.7; color:#d1d5db; white-space:pre-line;"></div>
       </div>
@@ -519,20 +421,57 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: Ranking -->
+      <!-- Tab 1: نظام سؤال (جواب) + التصنيف والخصوم -->
       <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
         <div id="rankingMainView">
+          <div class="card" style="border-color:rgba(251,191,36,0.45);">
+            <h3 style="margin-top:0;">🎯 وضع «سؤال» (مطابق لنظام جواب)</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+              8 فئات متنوعة، اختيار النقاط، أدوار الفريقين/اللاعبين، ووسائل المساعدة.
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <input type="text" id="teamANameInput" value="الفريق الأول" maxlength="20" />
+              <input type="text" id="teamBNameInput" value="الفريق الثاني" maxlength="20" />
+            </div>
+            <button class="btn btn-gold" style="width:100%;" onclick="startNewJawabMatch()">بدء تحدي الفئات الثماني</button>
+          </div>
+
+          <div id="jawabGameArea" class="card hidden">
+            <div class="jawab-scoreboard">
+              <div id="scoreBoxA" class="team-score-box active-turn">
+                <div id="labelTeamA" style="font-weight:800; font-size:13px;">الفريق الأول</div>
+                <div id="scoreTeamA" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
+                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center;">
+                  <button id="helpSkipA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','skip')">تغيير</button>
+                  <button id="helpDoubleA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','double')">x2</button>
+                </div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-size:11px; color:var(--text-muted);">الدور الحالي</div>
+                <div id="currentTurnLabel" style="font-weight:900; color:#60a5fa; font-size:13px; margin:4px 0;">-</div>
+                <button class="btn btn-dark" style="padding:5px 9px; font-size:11px;" onclick="resetJawabMatch()">إعادة</button>
+              </div>
+              <div id="scoreBoxB" class="team-score-box">
+                <div id="labelTeamB" style="font-weight:800; font-size:13px;">الفريق الثاني</div>
+                <div id="scoreTeamB" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
+                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center;">
+                  <button id="helpSkipB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','skip')">تغيير</button>
+                  <button id="helpDoubleB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','double')">x2</button>
+                </div>
+              </div>
+            </div>
+            <div id="jawabBoardGrid" class="jawab-board-grid"></div>
+          </div>
+
           <div class="ranking-box-card" onclick="openTop100LeaderboardScreen()">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
               <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:52px; height:52px; border-radius:14px; background:rgba(251,191,36,0.2); border:1px solid rgba(251,191,36,0.5); display:flex; align-items:center; justify-content:center; font-size:26px;">
-                  🏅
-                </div>
+                <div style="width:48px; height:48px; border-radius:14px; background:rgba(251,191,36,0.2); display:flex; align-items:center; justify-content:center; font-size:24px;">🏅</div>
                 <div>
-                  <div style="font-size:19px; font-weight:900; color:#fde68a;">التصنيف</div>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">منصة التتويج للثلاثة الأوائل وأول 100 لاعب</div>
+                  <div style="font-size:18px; font-weight:900; color:#fde68a;">التصنيف</div>
+                  <div style="font-size:12px; color:var(--text-muted);">منصة التتويج للثلاثة الأوائل وأول 100 لاعب</div>
                 </div>
               </div>
               <span style="font-size:18px; color:#fbbf24;">←</span>
@@ -542,12 +481,10 @@
           <div class="ranking-box-card" style="background: linear-gradient(145deg, rgba(37,99,235,0.18), rgba(16,185,129,0.12)); border-color: rgba(96,165,250,0.48);" onclick="startRanked7QuestionsMatch()">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
               <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:52px; height:52px; border-radius:14px; background:rgba(37,99,235,0.24); border:1px solid rgba(96,165,250,0.55); display:flex; align-items:center; justify-content:center; font-size:26px;">
-                  ⚔️
-                </div>
+                <div style="width:48px; height:48px; border-radius:14px; background:rgba(37,99,235,0.24); display:flex; align-items:center; justify-content:center; font-size:24px;">⚔️</div>
                 <div>
-                  <div style="font-size:18px; font-weight:900; color:#93c5fd;">البحث عن خصم (7 أسئلة مصنّفة)</div>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="rankedMatchSubText">+5 عملات لكل إجابة صحيحة • +15 عملة للفوز بالجولة</div>
+                  <div style="font-size:17px; font-weight:900; color:#93c5fd;">البحث عن خصم (7 أسئلة مصنّفة)</div>
+                  <div style="font-size:12px; color:var(--text-muted);" id="rankedMatchSubText">+5 عملات لكل إجابة صحيحة • +15 عملة للفوز بالجولة</div>
                 </div>
               </div>
               <span style="font-size:18px; color:#60a5fa;">←</span>
@@ -556,10 +493,9 @@
 
           <div id="rankedMatchStatusNote" style="font-size:12px; color:#fca5a5; margin-bottom:8px;"></div>
 
-          <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:24px 14px;">
+          <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:20px 14px;">
             <div id="searchingAppIcon" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
             <div style="font-weight:900; font-size:16px;" id="searchingStatusText">جاري البحث عن خصم...</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">يتم مطابقة اللاعبين الباحثين عن مسابقة تصنيف من 7 أسئلة</div>
             <button class="btn btn-dark" style="margin-top:12px;" onclick="cancelOpponentSearch()">إلغاء البحث</button>
           </div>
         </div>
@@ -570,14 +506,8 @@
             <h3 style="margin:0;">التصنيف (أول 100 لاعب)</h3>
             <button class="btn btn-dark" style="padding:6px 10px; font-size:12px; font-weight:900;" onclick="openRanksGuide()">؟</button>
           </div>
-
-          <div class="podium-box-card">
-            <div class="podium-grid" id="top3PodiumGrid"></div>
-          </div>
-
-          <div class="card">
-            <div id="ranks4To100List"></div>
-          </div>
+          <div class="podium-box-card"><div class="podium-grid" id="top3PodiumGrid"></div></div>
+          <div class="card"><div id="ranks4To100List"></div></div>
         </div>
 
         <div id="rankedQuizArena" class="hidden">
@@ -598,13 +528,12 @@
         </div>
       </section>
 
-      <!-- Tab 2: Contests (Games Only) -->
+      <!-- Tab 2: المسابقات (أونو ولودو) -->
       <section id="tab-contests" class="app-tab hidden">
         <div id="contestsGamesMainView">
           <div class="card">
             <h3 style="margin-top:0;">المسابقات (الألعاب)</h3>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">اختر اللعبة للدخول إلى غرف المنافسة.</p>
-            <div class="grid-2" id="gamesCatalogGrid">
+            <div class="grid-2">
               <div class="card" style="text-align:center; cursor:pointer; margin:0;" onclick="openGameIntro('uno')">
                 <div style="font-size:36px;">🃏</div>
                 <div style="font-weight:900; margin-top:6px;">أونو (UNO)</div>
@@ -637,9 +566,7 @@
         <div id="activeGameRoomView" class="hidden">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong id="roomGameBadge"></strong> • <span id="roomTimerText" style="color:#fbbf24; font-weight:800;"></span>
-              </div>
+              <div><strong id="roomGameBadge"></strong> • <span id="roomTimerText" style="color:#fbbf24; font-weight:800;"></span></div>
               <button class="btn btn-danger" style="padding:6px 11px; font-size:12px;" onclick="leaveGameRoom()">مغادرة الغرفة</button>
             </div>
             <div id="roomSeatsGrid" class="grid-2" style="margin-top:12px;"></div>
@@ -649,24 +576,19 @@
         </div>
       </section>
 
-      <!-- Tab 3: Chats -->
+      <!-- Tab 3: المحادثات -->
       <section id="tab-chats" class="app-tab hidden">
         <div id="friendsListView">
           <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
             <h3 style="margin:0;">المحادثات</h3>
-            <button class="btn btn-dark" style="padding:7px 11px; font-size:14px;" title="بحث عن صديق" onclick="toggleFriendSearchBar()">🔍</button>
+            <button class="btn btn-dark" style="padding:7px 11px; font-size:14px;" onclick="toggleFriendSearchBar()">🔍</button>
           </div>
-
           <div id="friendSearchPanel" class="card hidden">
             <input type="text" id="friendSearchInput" placeholder="اكتب 3 أحرف على الأقل، أو الاسم الكامل، أو الـ ID" oninput="liveSearchFriends()" />
             <div id="friendSearchResults" style="margin-top:8px;"></div>
           </div>
-
           <div id="incomingRequestsBox"></div>
-
-          <div class="card">
-            <div id="friendsChatsList"></div>
-          </div>
+          <div class="card"><div id="friendsChatsList"></div></div>
         </div>
 
         <div id="privateChatView" class="hidden">
@@ -680,14 +602,11 @@
             </div>
             <button id="unfriendBtn" class="btn btn-danger" style="padding:6px 10px; font-size:12px;" onclick="unfriendPeer()">إلغاء الصداقة</button>
           </div>
-
           <div id="privateMessagesBox" class="card" style="min-height:280px; max-height:420px; overflow-y:auto;"></div>
-
           <div id="replyPreviewBar" class="reply-quote hidden" style="display:flex; justify-content:space-between; align-items:center;">
             <span id="replyPreviewText"></span>
             <button onclick="clearReplyTarget()" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
           </div>
-
           <div id="privateChatInputRow" style="display:flex; gap:8px;">
             <input type="text" id="privateMsgInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendPrivateMessage();" />
             <button class="btn btn-gold" onclick="sendPrivateMessage()">إرسال</button>
@@ -698,22 +617,17 @@
         </div>
       </section>
 
-      <!-- Tab 4: Teams -->
+      <!-- Tab 4: الفرق -->
       <section id="tab-teams" class="app-tab hidden">
         <div id="teamsDirectoryView">
           <div class="card">
             <h3 style="margin-top:0;">إنشاء فريق جديد</h3>
-            <p style="font-size:12px; color:var(--text-muted);">ملاحظة: اسم الفريق ثابت ولا يمكن تعديله بعد الإنشاء، والحد الأقصى 100 عضو و100 رسالة.</p>
+            <p style="font-size:12px; color:var(--text-muted);">اسم الفريق ثابت بعد الإنشاء، والحد الأقصى 100 عضو و100 رسالة.</p>
             <input type="text" id="newTeamName" placeholder="اسم الفريق (ثابت)" maxlength="30" style="margin-bottom:8px;" />
-            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">اختر أيقونة الفريق:</div>
             <div id="teamIconPicker" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;"></div>
             <button class="btn btn-gold" style="width:100%;" onclick="createTeam()">إنشاء الفريق وتولّي القيادة 👑</button>
           </div>
-
-          <div class="card">
-            <h4 style="margin-top:0;">الفرق المتاحة</h4>
-            <div id="allTeamsList"></div>
-          </div>
+          <div class="card"><h4 style="margin-top:0;">الفرق المتاحة</h4><div id="allTeamsList"></div></div>
         </div>
 
         <div id="activeTeamView" class="hidden">
@@ -727,14 +641,11 @@
             </div>
             <button class="btn btn-dark" style="padding:6px 10px; font-size:12px;" onclick="openTeamProfileModal()">إعدادات / أعضاء</button>
           </div>
-
           <div id="teamMessagesBox" class="card" style="min-height:280px; max-height:420px; overflow-y:auto;"></div>
-
           <div id="teamReplyBar" class="reply-quote hidden" style="display:flex; justify-content:space-between; align-items:center;">
             <span id="teamReplyText"></span>
             <button onclick="clearTeamReply()" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
           </div>
-
           <div style="display:flex; gap:8px;">
             <input type="text" id="teamMsgInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter') sendTeamMessage();" />
             <button class="btn btn-gold" onclick="sendTeamMessage()">إرسال</button>
@@ -742,36 +653,28 @@
         </div>
       </section>
 
-      <!-- Tab 5: Profile -->
+      <!-- Tab 5: حسابي -->
       <section id="tab-profile" class="app-tab hidden">
         <div class="profile-hero">
           <div class="avatar-ring" id="profileAvatarRing" title="تغيير الصورة الشخصية" onclick="handleAvatarClick()">
             <div id="profileAvatarContent" class="avatar-fallback">؟</div>
           </div>
           <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
-
           <div class="profile-name-plain">
             <span id="profileDisplayName"></span>
             <button id="editNamePencilBtn" class="pencil-btn hidden" title="تعديل الاسم (كل 7 أيام)" onclick="editNameWithPencil()">✏️</button>
           </div>
-
-          <div>
-            <span class="profile-id-chip" id="profileIdBadge">ID: -</span>
-          </div>
-
+          <div><span class="profile-id-chip" id="profileIdBadge">ID: -</span></div>
           <div style="margin-top:8px; display:inline-flex; align-items:center; gap:6px;">
             <span id="profileCountryFlag"></span>
             <span id="profileCountryName" style="font-size:13px; color:var(--text-muted);"></span>
             <button id="editCountryPencilBtn" class="pencil-btn hidden" title="تغيير الدولة" onclick="editCountryWithPencil()">✏️</button>
           </div>
-
           <div class="status-sub" id="profilePresenceSub" style="margin-top:4px;"></div>
-
           <div style="margin-top:8px; display:flex; justify-content:center; align-items:flex-start; gap:6px;">
             <div class="profile-bio-plain" id="profileBioPlain" style="margin:0;"></div>
             <button id="editBioPencilBtn" class="pencil-btn hidden" title="تعديل النبذة" onclick="editBioWithPencil()">✏️</button>
           </div>
-
           <div class="card" style="max-width:480px; margin:14px auto 0; text-align:center;">
             <button id="igFollowRewardBtn" class="btn btn-gold" style="width:100%;" onclick="openInstagramAndClaimReward()">
               تابعنا على الإنستغرام واحصل على مكافأة 100 عملة
@@ -780,7 +683,6 @@
               ادخل إلى صفحة اللعبة على إنستغرام لمتابعتنا أو مراسلة الدعم الفني، واحصل على 100 عملة مرة واحدة.
             </div>
           </div>
-
           <div id="ownerAccountActions" class="hidden" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
             <button class="btn btn-dark" style="padding:9px 14px; font-size:12px;" onclick="logoutUser()">تسجيل الخروج</button>
             <button class="btn btn-danger" style="padding:9px 14px; font-size:12px;" onclick="deleteUserAccountPermanently()">حذف الحساب</button>
@@ -791,22 +693,11 @@
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="ranking" onclick="switchTab('ranking')">
-        <span>🏅</span><span>التصنيف</span>
-      </button>
-      <button class="nav-btn" data-tab="contests" onclick="switchTab('contests')">
-        <span>🏆</span><span>المسابقات</span>
-      </button>
-      <button class="nav-btn" data-tab="chats" onclick="switchTab('chats')">
-        <span>💬</span><span>المحادثات</span>
-        <span id="totalUnreadBadge" class="badge-orange hidden">0</span>
-      </button>
-      <button class="nav-btn" data-tab="teams" onclick="switchTab('teams')">
-        <span>🛡️</span><span>الفرق</span>
-      </button>
-      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-        <span>👤</span><span>حسابي</span>
-      </button>
+      <button class="nav-btn active" data-tab="ranking" onclick="switchTab('ranking')"><span>🏅</span><span>التصنيف</span></button>
+      <button class="nav-btn" data-tab="contests" onclick="switchTab('contests')"><span>🏆</span><span>المسابقات</span></button>
+      <button class="nav-btn" data-tab="chats" onclick="switchTab('chats')"><span>💬</span><span>المحادثات</span><span id="totalUnreadBadge" class="badge-orange hidden">0</span></button>
+      <button class="nav-btn" data-tab="teams" onclick="switchTab('teams')"><span>🛡️</span><span>الفرق</span></button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><span>حسابي</span></button>
     </nav>
   </div>
 
@@ -817,9 +708,7 @@
       <p id="decisionReasonText" style="font-size:14px; font-weight:800; line-height:1.7; margin:10px 0;"></p>
       <p id="decisionAppealText" style="font-size:12px; color:var(--text-muted); line-height:1.7; margin:10px 0 14px;"></p>
       <a id="decisionIgLink" href="https://www.instagram.com/game.soal?lqvp=MWs5OTl3cGRnNGRkNA==" target="_blank" rel="noopener noreferrer"
-         class="btn btn-gold" style="display:inline-block; text-decoration:none; width:100%;">
-        إدارة التطبيق
-      </a>
+         class="btn btn-gold" style="display:inline-block; text-decoration:none; width:100%;">إدارة التطبيق</a>
     </div>
   </div>
 
@@ -851,108 +740,53 @@
     const ONE_HOUR_MS = 60 * 60 * 1000;
     const SESSION_FLAG_KEY = "soal_registered_session_v1";
 
-    // ==================== PWA التثبيت عبر Google Chrome وإنشاء اختصار ====================
     let deferredInstallPrompt = null;
-
     function buildPwaIconDataUrl(customSvg = "") {
       const svgMarkup = customSvg && customSvg.trim().startsWith("<svg")
         ? customSvg
         : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#f59e0b"/><text x="96" y="124" text-anchor="middle" font-size="104" font-weight="900" fill="#111318">س</text></svg>`;
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
     }
-
     function syncManifestAndIcons(customSvg = "") {
       const iconUrl = buildPwaIconDataUrl(customSvg);
       const linkEl = document.getElementById("pwaManifestLink");
-      if (linkEl) {
-        if (!customSvg) {
-          linkEl.href = "/ROYAL/manifest.json";
-        } else {
-          const manifest = {
-            id: "/ROYAL/",
-            name: "سؤال — تطبيق اللاعبين والمنافسات",
-            short_name: "سؤال",
-            start_url: "/ROYAL/",
-            scope: "/ROYAL/",
-            display: "standalone",
-            background_color: "#0b0e17",
-            theme_color: "#0b0e17",
-            dir: "rtl",
-            lang: "ar",
-            icons: [
-              { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-              { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-            ]
-          };
-          linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
-        }
+      if (!linkEl) return;
+      if (!customSvg) {
+        linkEl.href = "/ROYAL/manifest.json";
+      } else {
+        const manifest = {
+          id: "/ROYAL/", name: "سؤال — تطبيق اللاعبين والمنافسات", short_name: "سؤال",
+          start_url: "/ROYAL/", scope: "/ROYAL/", display: "standalone",
+          background_color: "#0b0e17", theme_color: "#0b0e17", dir: "rtl", lang: "ar",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
       }
     }
-
-    function registerInlineServiceWorker() {
-      if (!("serviceWorker" in navigator)) return;
-      if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
-      const swPath = location.pathname.startsWith("/ROYAL") ? "/ROYAL/sw.js" : "./sw.js";
-      const swScope = location.pathname.startsWith("/ROYAL") ? "/ROYAL/" : "./";
-      navigator.serviceWorker.register(swPath, { scope: swScope }).catch(() => {
-        const swCode = `
-          self.addEventListener("install", () => self.skipWaiting());
-          self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
-          self.addEventListener("fetch", (event) => {
-            if (event.request.mode === "navigate") {
-              event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-            }
-          });
-        `;
-        const blob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      });
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register(location.pathname.startsWith("/ROYAL") ? "/ROYAL/sw.js" : "./sw.js", { scope: location.pathname.startsWith("/ROYAL") ? "/ROYAL/" : "./" }).catch(() => {});
     }
-
     function refreshInstallButtonsVisibility() {
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      const headerBtn = document.getElementById("installAppBtn");
-      const authBtn = document.getElementById("authInstallBtn");
       const show = !isStandalone && Boolean(deferredInstallPrompt);
-      if (headerBtn) headerBtn.classList.toggle("hidden", !show);
-      if (authBtn) authBtn.classList.toggle("hidden", !show);
+      document.getElementById("installAppBtn")?.classList.toggle("hidden", !show);
+      document.getElementById("authInstallBtn")?.classList.toggle("hidden", !show);
     }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      refreshInstallButtonsVisibility();
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      refreshInstallButtonsVisibility();
-    });
-
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; refreshInstallButtonsVisibility(); });
+    window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; refreshInstallButtonsVisibility(); });
     window.installPwaApp = async function() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice.catch(() => {});
         deferredInstallPrompt = null;
         refreshInstallButtonsVisibility();
-        return;
-      }
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      if (isIos) {
-        openModal(
-          "تثبيت التطبيق على iPhone / iPad",
-          `<p style="font-size:13px; line-height:1.7;">افتح القائمة في المتصفح ثم اختر <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> لإنشاء اختصار التطبيق.</p>`
-        );
       } else {
-        openModal(
-          "تثبيت التطبيق عبر Google Chrome",
-          `<p style="font-size:13px; line-height:1.7;">افتح قائمة المتصفح (⋮) في Google Chrome واختر <strong>«تثبيت التطبيق» (Install app)</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong> لإنشاء اختصار تثبيت.</p>`
-        );
+        openModal("تثبيت التطبيق", `<p style="font-size:13px;">افتح قائمة المتصفح واختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>`);
       }
     };
-
-    registerInlineServiceWorker();
     syncManifestAndIcons("");
 
     const app = initializeApp(firebaseConfig);
@@ -960,6 +794,178 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const CATEGORIES_8 = [
+      "معلومات عامة",
+      "ثقافة عربية",
+      "رياضة",
+      "ألغاز",
+      "ألعاب فيديو",
+      "جغرافيا",
+      "لاعبو كرة قدم",
+      "كرة قدم"
+    ];
+
+    const JAWAB_BANK = {
+      "معلومات عامة": [
+        { pts: 200, q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "النمر", "الذئب"], ans: 0 },
+        { pts: 400, q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
+        { pts: 600, q: "ما هو أصلب معدن طبيعي معروف؟", opts: ["الذهب", "الألماس", "الحديد", "النحاس"], ans: 1 }
+      ],
+      "ثقافة عربية": [
+        { pts: 200, q: "من لُقّب بشاعر الرسول ﷺ؟", opts: ["حسان بن ثابت", "المتنبي", "امرؤ القيس", "أبو تمام"], ans: 0 },
+        { pts: 400, q: "ما معنى كلمة «الوَجَل»؟", opts: ["الفرح", "الخوف والفزع", "السفر", "الكرم"], ans: 1 },
+        { pts: 600, q: "من مؤلف كتاب «مقدمة ابن خلدون»؟", opts: ["ابن سينا", "ابن خلدون", "الجاحظ", "الطبري"], ans: 1 }
+      ],
+      "رياضة": [
+        { pts: 200, q: "كم عدد أرباع مباراة كرة السلة الأساسية؟", opts: ["2", "3", "4", "5"], ans: 2 },
+        { pts: 400, q: "كل كم سنة تُقام الأولمبياد الصيفية؟", opts: ["سنتان", "4 سنوات", "5 سنوات", "سنة"], ans: 1 },
+        { pts: 600, q: "في أي رياضة يُستخدم مصطلح «إيس»؟", opts: ["التنس", "السباحة", "الملاكمة", "الرماية"], ans: 0 }
+      ],
+      "ألغاز": [
+        { pts: 200, q: "شيء يمشي بلا رجلين ويبكي بلا عينين؟", opts: ["السحاب", "الساعة", "الظل", "الريح"], ans: 0 },
+        { pts: 400, q: "ما الشيء الذي كلما زاد نقص؟", opts: ["العمر", "الماء", "الظل", "الذهب"], ans: 0 },
+        { pts: 600, q: "له أوراق وما هو بنبات، وله جلد وما هو بحيوان؟", opts: ["الكتاب", "الدفتر", "الخريطة", "الصحيفة"], ans: 0 }
+      ],
+      "ألعاب فيديو": [
+        { pts: 200, q: "ما اسم شخصية نينتندو الشهيرة؟", opts: ["ماريو", "سونيك", "كراش", "لينك"], ans: 0 },
+        { pts: 400, q: "في GTA، ما المدينة المستوحاة من لوس أنجلوس؟", opts: ["لوس سانتوس", "فايس سيتي", "ليبرتي سيتي", "سان فييرو"], ans: 0 },
+        { pts: 600, q: "أي لعبة صدرت عام 2017 من Epic Games؟", opts: ["Fortnite", "PUBG", "Apex", "Valorant"], ans: 0 }
+      ],
+      "جغرافيا": [
+        { pts: 200, q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
+        { pts: 400, q: "ما أكبر دولة عربية مساحة؟", opts: ["السعودية", "الجزائر", "مصر", "السودان"], ans: 1 },
+        { pts: 600, q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1 }
+      ],
+      "لاعبو كرة قدم": [
+        { pts: 200, q: "من اللاعب الملقب بـ «البرغوث»؟", opts: ["ميسي", "رونالدو", "نيمار", "مودريتش"], ans: 0 },
+        { pts: 400, q: "من اللاعب الملقب بـ «الدون»؟", opts: ["رونالدو", "محمد صلاح", "بنزيما", "هالاند"], ans: 0 },
+        { pts: 600, q: "من اللاعب العربي الملقب بـ «فخر العرب»؟", opts: ["محمد صلاح", "الخطيب", "أبو تريكة", "حسام حسن"], ans: 0 }
+      ],
+      "كرة قدم": [
+        { pts: 200, q: "كم عدد لاعبي كل فريق في الملعب؟", opts: ["9", "10", "11", "12"], ans: 2 },
+        { pts: 400, q: "كم مدة الشوط الأصلي في كرة القدم؟", opts: ["40 دقيقة", "45 دقيقة", "50 دقيقة", "60 دقيقة"], ans: 1 },
+        { pts: 600, q: "ما المنتخب الأكثر تتويجاً بكأس العالم؟", opts: ["ألمانيا", "الأرجنتين", "البرازيل", "إيطاليا"], ans: 2 }
+      ]
+    };
+
+    let jawabState = {
+      teamA: "الفريق الأول", teamB: "الفريق الثاني",
+      scoreA: 0, scoreB: 0, turn: "A",
+      usedKeys: new Set(),
+      helpers: { A: { skip: true, double: true }, B: { skip: true, double: true } },
+      activeDouble: false
+    };
+
+    window.startNewJawabMatch = function() {
+      jawabState = {
+        teamA: (document.getElementById("teamANameInput").value || "").trim() || "الفريق الأول",
+        teamB: (document.getElementById("teamBNameInput").value || "").trim() || "الفريق الثاني",
+        scoreA: 0, scoreB: 0, turn: "A",
+        usedKeys: new Set(),
+        helpers: { A: { skip: true, double: true }, B: { skip: true, double: true } },
+        activeDouble: false
+      };
+      document.getElementById("jawabGameArea").classList.remove("hidden");
+      renderJawabBoard();
+    };
+
+    window.resetJawabMatch = function() {
+      document.getElementById("jawabGameArea").classList.add("hidden");
+    };
+
+    function renderJawabBoard() {
+      document.getElementById("labelTeamA").textContent = jawabState.teamA;
+      document.getElementById("labelTeamB").textContent = jawabState.teamB;
+      document.getElementById("scoreTeamA").textContent = jawabState.scoreA;
+      document.getElementById("scoreTeamB").textContent = jawabState.scoreB;
+      document.getElementById("scoreBoxA").classList.toggle("active-turn", jawabState.turn === "A");
+      document.getElementById("scoreBoxB").classList.toggle("active-turn", jawabState.turn === "B");
+      document.getElementById("currentTurnLabel").textContent = jawabState.turn === "A" ? jawabState.teamA : jawabState.teamB;
+      document.getElementById("helpSkipA").disabled = !jawabState.helpers.A.skip;
+      document.getElementById("helpDoubleA").disabled = !jawabState.helpers.A.double;
+      document.getElementById("helpSkipB").disabled = !jawabState.helpers.B.skip;
+      document.getElementById("helpDoubleB").disabled = !jawabState.helpers.B.double;
+
+      document.getElementById("jawabBoardGrid").innerHTML = CATEGORIES_8.map(cat => {
+        const list = JAWAB_BANK[cat] || [];
+        const btns = list.map((qItem, idx) => {
+          const key = `${cat}__${idx}`;
+          return `<button class="point-btn" ${jawabState.usedKeys.has(key) ? "disabled" : ""} onclick="openJawabQuestion('${cat.replace(/'/g, "\\'")}', ${idx})">${qItem.pts} نقطة</button>`;
+        }).join("");
+        return `<div class="category-tile"><div class="category-head">${cat}</div><div style="display:grid; gap:6px;">${btns}</div></div>`;
+      }).join("");
+    }
+
+    window.useHelper = function(team, type) {
+      if (jawabState.turn !== team || !jawabState.helpers[team][type]) return;
+      jawabState.helpers[team][type] = false;
+      if (type === "double") {
+        jawabState.activeDouble = true;
+        alert("تم تفعيل مضاعفة النقاط (x2) لهذا السؤال!");
+      } else {
+        alert("تم تفعيل تغيير السؤال؛ اختر سؤالاً آخر من اللوحة.");
+      }
+      renderJawabBoard();
+    };
+
+    let activeJawabQ = null;
+    let jawabTimer = null;
+
+    window.openJawabQuestion = function(category, qIndex) {
+      const qObj = (JAWAB_BANK[category] || [])[qIndex];
+      if (!qObj) return;
+      const finalPts = qObj.pts * (jawabState.activeDouble ? 2 : 1);
+      activeJawabQ = { category, qIndex, qObj, finalPts, attemptTeam: jawabState.turn };
+      let sec = 25;
+      openModal(
+        `سؤال (${jawabState.turn === "A" ? jawabState.teamA : jawabState.teamB})`,
+        `<div style="display:flex; justify-content:space-between; font-size:12px; color:#fbbf24; font-weight:800; margin-bottom:8px;">
+          <span>الفئة: ${category}</span><span>النقاط: ${finalPts}</span><span id="jqTimer">الوقت: ${sec}ث</span>
+        </div>
+        <div style="font-size:16px; font-weight:800; margin-bottom:12px;">${qObj.q}</div>
+        <div style="display:grid; gap:8px;">
+          ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitJawabAnswer(${i})">${opt}</button>`).join("")}
+        </div>
+        <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passJawabQuestion()">إغلاق السؤال</button>`
+      );
+      if (jawabTimer) clearInterval(jawabTimer);
+      jawabTimer = setInterval(() => {
+        sec -= 1;
+        const el = document.getElementById("jqTimer");
+        if (el) el.textContent = `الوقت: ${Math.max(0, sec)}ث`;
+        if (sec <= 0) { clearInterval(jawabTimer); passJawabQuestion(); }
+      }, 1000);
+    };
+
+    window.submitJawabAnswer = async function(choiceIdx) {
+      if (!activeJawabQ) return;
+      if (jawabTimer) clearInterval(jawabTimer);
+      const { category, qIndex, qObj, finalPts, attemptTeam } = activeJawabQ;
+      jawabState.usedKeys.add(`${category}__${qIndex}`);
+      jawabState.activeDouble = false;
+      if (choiceIdx === qObj.ans) {
+        if (attemptTeam === "A") jawabState.scoreA += finalPts; else jawabState.scoreB += finalPts;
+        alert(`إجابة صحيحة! +${finalPts} نقطة`);
+      } else {
+        alert(`إجابة خاطئة! الصحيحة: ${qObj.opts[qObj.ans]}`);
+      }
+      jawabState.turn = attemptTeam === "A" ? "B" : "A";
+      activeJawabQ = null;
+      closeModal();
+      renderJawabBoard();
+    };
+
+    window.passJawabQuestion = function() {
+      if (!activeJawabQ) return;
+      if (jawabTimer) clearInterval(jawabTimer);
+      jawabState.usedKeys.add(`${activeJawabQ.category}__${activeJawabQ.qIndex}`);
+      jawabState.activeDouble = false;
+      jawabState.turn = jawabState.turn === "A" ? "B" : "A";
+      activeJawabQ = null;
+      closeModal();
+      renderJawabBoard();
+    };
 
     const DEFAULT_RANKS_15 = [
       { id: "bronze", name: "برونزي", minPoints: 0, maxPoints: 500, borderColor: "#b45309", nameColor: "#cd7f32" },
@@ -1007,66 +1013,44 @@
     let rankedCheatStrikes = 0;
     let lastCheatAlertTime = 0;
 
+    let usersCache = {};
+    let adminBroadcastsCache = [];
+    let incomingRequestsCache = [];
+    let outgoingPendingFriendUids = new Set();
+
     function isUserTrulyOnline(userObj) {
-      if (!userObj) return false;
-      if (userObj.online !== true) return false;
-      const lastSeenMs = userObj.lastSeen?.toMillis
-        ? userObj.lastSeen.toMillis()
-        : (typeof userObj.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
-      if (!lastSeenMs) return true;
-      return (Date.now() - lastSeenMs) < 95000;
+      if (!userObj || userObj.online !== true) return false;
+      const lastSeenMs = userObj.lastSeen?.toMillis ? userObj.lastSeen.toMillis() : (typeof userObj.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
+      return !lastSeenMs || (Date.now() - lastSeenMs) < 95000;
     }
 
     function formatLastSeenText(userObj) {
       if (isUserTrulyOnline(userObj)) return "متصل الآن";
-      const lastSeenMs = userObj?.lastSeen?.toMillis
-        ? userObj.lastSeen.toMillis()
-        : (typeof userObj?.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
+      const lastSeenMs = userObj?.lastSeen?.toMillis ? userObj.lastSeen.toMillis() : (typeof userObj?.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
       if (!lastSeenMs) return "آخر ظهور مؤخراً";
       const diffSec = Math.max(1, Math.floor((Date.now() - lastSeenMs) / 1000));
       if (diffSec < 60) return `آخر ظهور منذ ${diffSec} ثانية`;
       const diffMin = Math.floor(diffSec / 60);
       if (diffMin < 60) return `آخر ظهور منذ ${diffMin} دقيقة`;
-      const diffHrs = Math.floor(diffMin / 60);
-      if (diffHrs < 24) return `آخر ظهور منذ ${diffHrs} ساعة`;
-      return "آخر ظهور مؤخراً";
+      return `آخر ظهور منذ ${Math.floor(diffMin / 60)} ساعة`;
     }
 
     function showAdminDecisionPopup(type, reason) {
-      const modal = document.getElementById("adminDecisionModal");
-      const titleEl = document.getElementById("decisionTitle");
-      const reasonEl = document.getElementById("decisionReasonText");
-      const appealEl = document.getElementById("decisionAppealText");
-      const linkEl = document.getElementById("decisionIgLink");
-
-      linkEl.href = GAME_INSTAGRAM_URL;
-
-      if (type === "suspended") {
-        titleEl.textContent = "تم تعطيل حسابك من قبل مشرف سؤال";
-        reasonEl.textContent = `بسبب: ${reason || "مخالفة قوانين التطبيق"}`;
-        appealEl.textContent = "إذا كنت تظن أن هناك خطأ في قرارنا نرجو التواصل مع إدارة التطبيق.";
-        linkEl.textContent = "إدارة التطبيق";
-      } else {
-        titleEl.textContent = "تم حذف حسابك من قبل مشرف";
-        reasonEl.textContent = `بسبب: ${reason || "مخالفة قوانين اللعبة"}`;
-        appealEl.textContent = "إذا كنت تظن أن هناك خطأ في قرارنا نرجو التواصل معنا عبر إدارة اللعبة.";
-        linkEl.textContent = "إدارة التطبيق";
-      }
-
-      modal.classList.remove("hidden");
+      document.getElementById("decisionTitle").textContent = type === "suspended" ? "تم تعطيل حسابك من قبل مشرف سؤال" : "تم حذف حسابك من قبل مشرف";
+      document.getElementById("decisionReasonText").textContent = `بسبب: ${reason || "مخالفة قوانين التطبيق"}`;
+      document.getElementById("decisionAppealText").textContent = "إذا كنت تظن أن هناك خطأ نرجو التواصل مع إدارة التطبيق.";
+      document.getElementById("decisionIgLink").href = GAME_INSTAGRAM_URL;
+      document.getElementById("adminDecisionModal").classList.remove("hidden");
     }
 
     async function checkOneHourCooldownByEmail(email) {
       if (!email) return { blocked: false, remainingMinutes: 0, data: null };
       const snap = await getDoc(doc(db, "account_restrictions", email.toLowerCase()));
       if (!snap.exists()) return { blocked: false, remainingMinutes: 0, data: null };
-
       const data = snap.data();
-      const actionAtMs = Number(data.actionAtMs || 0);
-      const elapsed = Date.now() - actionAtMs;
+      const elapsed = Date.now() - Number(data.actionAtMs || 0);
       if (elapsed < ONE_HOUR_MS) {
-        const remainingMinutes = Math.max(1, Math.ceil((ONE_HOUR_MS - elapsed) / 60000));
-        return { blocked: true, remainingMinutes, data };
+        return { blocked: true, remainingMinutes: Math.max(1, Math.ceil((ONE_HOUR_MS - elapsed) / 60000)), data };
       }
       return { blocked: false, remainingMinutes: 0, data: null };
     }
@@ -1074,30 +1058,19 @@
     window.openInstagramAndClaimReward = async function() {
       if (!currentAuthUser || !currentProfile) return;
       const statusEl = document.getElementById("igRewardStatusText");
-
       if (currentProfile.instagramRewardClaimed) {
         statusEl.style.color = "#93c5fd";
         statusEl.textContent = "لقد حصلت مسبقاً على مكافأة الـ 100 عملة لمتابعة الإنستغرام.";
         window.open(GAME_INSTAGRAM_URL, "_blank", "noopener,noreferrer");
         return;
       }
-
       window.open(GAME_INSTAGRAM_URL, "_blank", "noopener,noreferrer");
-      statusEl.style.color = "#fde68a";
-      statusEl.textContent = "جاري إضافة مكافأة 100 عملة إلى رصيدك...";
-
       await runTransaction(db, async (tx) => {
         const uRef = doc(db, "users", currentProfile.uid);
         const snap = await tx.get(uRef);
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (data.instagramRewardClaimed) return;
-        tx.update(uRef, {
-          coins: Number(data.coins ?? 0) + 100,
-          instagramRewardClaimed: true
-        });
+        if (!snap.exists() || snap.data().instagramRewardClaimed) return;
+        tx.update(uRef, { coins: Number(snap.data().coins ?? 0) + 100, instagramRewardClaimed: true });
       });
-
       statusEl.style.color = "#34d399";
       statusEl.textContent = "تمت إضافة 100 عملة إلى رصيدك بنجاح!";
     };
@@ -1106,55 +1079,30 @@
       if (currentTab === "chats" && chatPeerId && activeChatPeerId === chatPeerId) return;
       if (currentTab === "teams" && teamId && activeTeamId === teamId) return;
       if (currentTab === "contests" && roomId && activeRoomId === roomId) return;
-
-      const banner = document.getElementById("smartBanner");
       document.getElementById("bannerTitle").textContent = title;
       document.getElementById("bannerBody").textContent = body;
-      banner.classList.remove("hidden");
-
+      document.getElementById("smartBanner").classList.remove("hidden");
       bannerAction = () => {
-        if (chatPeerId) {
-          switchTab("chats");
-          openPrivateChat(chatPeerId);
-        } else if (teamId) {
-          switchTab("teams");
-          openTeam(teamId);
-        }
+        if (chatPeerId) { switchTab("chats"); openPrivateChat(chatPeerId); }
+        else if (teamId) { switchTab("teams"); openTeam(teamId); }
         hideBanner();
       };
-
-      if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-        new Notification(`سؤال — ${title}`, { body });
-      }
     }
 
     async function reportCheatDetection(methodName, contextLabel = "التصنيف والأسئلة") {
       if (!currentAuthUser || !currentProfile) return;
       rankedCheatStrikes += 1;
-
-      triggerSmartNotification({
-        title: "تنبيه الغش",
-        body: `تم رصد ${methodName} في ${contextLabel}`
-      });
-
+      triggerSmartNotification({ title: "تنبيه الغش", body: `تم رصد ${methodName} في ${contextLabel}` });
       const now = Date.now();
       if (rankedCheatStrikes >= 2 && now - lastCheatAlertTime > 6000) {
         lastCheatAlertTime = now;
-        try {
-          await addDoc(collection(db, "moderation_alerts"), {
-            userId: currentAuthUser.uid,
-            userId8: currentProfile.id8 || "",
-            username: currentProfile.username || "",
-            alertType: "cheat_alert",
-            cheatReason: "الغش",
-            cheatMethod: `اكتشاف طريقة الغش (${methodName})`,
-            contextType: "ranked_and_quiz",
-            targetLabel: contextLabel,
-            originalText: `تكرار المخالفة (${rankedCheatStrikes} مرات) — ${methodName}`,
-            arabicTranslation: `الغش — اكتشاف طريقة الغش: ${methodName}`,
-            createdAt: serverTimestamp()
-          });
-        } catch (_) {}
+        await addDoc(collection(db, "moderation_alerts"), {
+          userId: currentAuthUser.uid, userId8: currentProfile.id8 || "", username: currentProfile.username || "",
+          alertType: "cheat_alert", cheatReason: "الغش", cheatMethod: `اكتشاف طريقة الغش (${methodName})`,
+          contextType: "ranked_and_quiz", targetLabel: contextLabel,
+          originalText: `تكرار المخالفة (${rankedCheatStrikes} مرات) — ${methodName}`,
+          arabicTranslation: `الغش — اكتشاف طريقة الغش: ${methodName}`, createdAt: serverTimestamp()
+        }).catch(() => {});
       }
     }
 
@@ -1162,13 +1110,9 @@
       const topBanner = document.getElementById("antiCheatStatusBanner");
       const blockBox = document.getElementById("quizBlockReasonBox");
       const optionButtons = document.querySelectorAll("#quizOptionsBox button");
-
       let lockMessage = "";
-      if (isScreenRecordingDetected) {
-        lockMessage = "أغلق تسجيل الشاشة حتى تستطيع الإجابة على الأسئلة";
-      } else if (isQuizQuestionActive && exitedDuringCurrentQuestion) {
-        lockMessage = "لقد خرجت وعدت، لا يمكنك الإجابة على هذا السؤال";
-      }
+      if (isScreenRecordingDetected) lockMessage = "أغلق تسجيل الشاشة حتى تستطيع الإجابة على الأسئلة";
+      else if (isQuizQuestionActive && exitedDuringCurrentQuestion) lockMessage = "لقد خرجت وعدت، لا يمكنك الإجابة على هذا السؤال";
 
       if (lockMessage) {
         topBanner.textContent = lockMessage;
@@ -1185,39 +1129,16 @@
       }
     }
 
-    if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
-      const origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
-      navigator.mediaDevices.getDisplayMedia = async (...args) => {
-        isScreenRecordingDetected = true;
-        refreshQuestionLockUI();
-        await reportCheatDetection("تسجيل أو مشاركة الشاشة", "مسابقة التصنيف (7 أسئلة)");
-        const stream = await origGetDisplayMedia(...args);
-        stream.getTracks().forEach(track => {
-          track.addEventListener("ended", () => {
-            isScreenRecordingDetected = false;
-            refreshQuestionLockUI();
-          });
-        });
-        return stream;
-      };
-    }
-
     async function pingPresenceNow(onlineState = true) {
       if (!currentAuthUser || !currentProfile) return;
-      try {
-        await updateDoc(doc(db, "users", currentAuthUser.uid), {
-          online: Boolean(onlineState),
-          lastSeen: serverTimestamp(),
-          lastSeenMs: Date.now()
-        });
-      } catch (_) {}
+      await updateDoc(doc(db, "users", currentAuthUser.uid), {
+        online: Boolean(onlineState), lastSeen: serverTimestamp(), lastSeenMs: Date.now()
+      }).catch(() => {});
     }
 
     document.addEventListener("visibilitychange", async () => {
       if (document.hidden) {
-        if (isQuizQuestionActive) {
-          exitedDuringCurrentQuestion = true;
-        }
+        if (isQuizQuestionActive) exitedDuringCurrentQuestion = true;
         isScreenRecordingDetected = true;
         refreshQuestionLockUI();
         await pingPresenceNow(false);
@@ -1237,146 +1158,27 @@
       }
     });
 
-    window.addEventListener("focus", () => {
-      pingPresenceNow(true);
-    });
-
     const WORLD_COUNTRIES = [
-      { code: "SY", name: "سوريا", flag: "🇸🇾" },
-      { code: "JO", name: "الأردن", flag: "🇯🇴" },
-      { code: "LB", name: "لبنان", flag: "🇱🇧" },
-      { code: "IQ", name: "العراق", flag: "🇮🇶" },
-      { code: "PS", name: "فلسطين", flag: "🇵🇸" },
-      { code: "EG", name: "مصر", flag: "🇪🇬" },
-      { code: "SA", name: "السعودية", flag: "🇸🇦" },
-      { code: "AE", name: "الإمارات", flag: "🇦🇪" },
-      { code: "KW", name: "الكويت", flag: "🇰🇼" },
-      { code: "QA", name: "قطر", flag: "🇶🇦" },
-      { code: "BH", name: "البحرين", flag: "🇧🇭" },
-      { code: "OM", name: "عُمان", flag: "🇴🇲" },
-      { code: "YE", name: "اليمن", flag: "🇾🇪" },
-      { code: "DZ", name: "الجزائر", flag: "🇩🇿" },
-      { code: "MA", name: "المغرب", flag: "🇲🇦" },
-      { code: "TN", name: "تونس", flag: "🇹🇳" },
-      { code: "LY", name: "ليبيا", flag: "🇱🇾" },
-      { code: "SD", name: "السودان", flag: "🇸🇩" },
-      { code: "MR", name: "موريتانيا", flag: "🇲🇷" },
-      { code: "SO", name: "الصومال", flag: "🇸🇴" },
-      { code: "DJ", name: "جيبوتي", flag: "🇩🇯" },
-      { code: "KM", name: "جزر القمر", flag: "🇰🇲" },
-      { code: "TR", name: "تركيا", flag: "🇹🇷" },
-      { code: "US", name: "الولايات المتحدة", flag: "🇺🇸" },
-      { code: "GB", name: "المملكة المتحدة", flag: "🇬🇧" },
-      { code: "FR", name: "فرنسا", flag: "🇫🇷" },
-      { code: "DE", name: "ألمانيا", flag: "🇩🇪" },
-      { code: "IT", name: "إيطاليا", flag: "🇮🇹" },
-      { code: "ES", name: "إسبانيا", flag: "🇪🇸" },
-      { code: "CA", name: "كندا", flag: "🇨🇦" },
-      { code: "AU", name: "أستراليا", flag: "🇦🇺" },
-      { code: "BR", name: "البرازيل", flag: "🇧🇷" },
-      { code: "AR", name: "الأرجنتين", flag: "🇦🇷" },
-      { code: "JP", name: "اليابان", flag: "🇯🇵" },
-      { code: "KR", name: "كوريا الجنوبية", flag: "🇰🇷" },
-      { code: "CN", name: "الصين", flag: "🇨🇳" },
-      { code: "IN", name: "الهند", flag: "🇮🇳" },
-      { code: "RU", name: "روسيا", flag: "🇷🇺" },
-      { code: "NL", name: "هولندا", flag: "🇳🇱" },
-      { code: "SE", name: "السويد", flag: "🇸🇪" },
-      { code: "NO", name: "النرويج", flag: "🇳🇴" },
-      { code: "CH", name: "سويسرا", flag: "🇨🇭" },
-      { code: "BE", name: "بلجيكا", flag: "🇧🇪" },
-      { code: "AT", name: "النمسا", flag: "🇦🇹" },
-      { code: "GR", name: "اليونان", flag: "🇬🇷" },
-      { code: "PT", name: "البرتغال", flag: "🇵🇹" },
-      { code: "PL", name: "بولندا", flag: "🇵🇱" },
-      { code: "UA", name: "أوكرانيا", flag: "🇺🇦" },
-      { code: "RO", name: "رومانيا", flag: "🇷🇴" },
-      { code: "CZ", name: "التشيك", flag: "🇨🇿" },
-      { code: "HU", name: "المجر", flag: "🇭🇺" },
-      { code: "DK", name: "الدنمارك", flag: "🇩🇰" },
-      { code: "FI", name: "فنلندا", flag: "🇫🇮" },
-      { code: "IE", name: "أيرلندا", flag: "🇮🇪" },
-      { code: "MX", name: "المكسيك", flag: "🇲🇽" },
-      { code: "CO", name: "كولومبيا", flag: "🇨🇴" },
-      { code: "CL", name: "تشيلي", flag: "🇨🇱" },
-      { code: "PE", name: "بيرو", flag: "🇵🇪" },
-      { code: "VE", name: "فنزويلا", flag: "🇻🇪" },
-      { code: "ZA", name: "جنوب أفريقيا", flag: "🇿🇦" },
-      { code: "NG", name: "نيجيريا", flag: "🇳🇬" },
-      { code: "KE", name: "كينيا", flag: "🇰🇪" },
-      { code: "ET", name: "إثيوبيا", flag: "🇪🇹" },
-      { code: "GH", name: "غانا", flag: "🇬🇭" },
-      { code: "ID", name: "إندونيسيا", flag: "🇮🇩" },
-      { code: "MY", name: "ماليزيا", flag: "🇲🇾" },
-      { code: "TH", name: "تايلاند", flag: "🇹🇭" },
-      { code: "VN", name: "فيتنام", flag: "🇻🇳" },
-      { code: "PH", name: "الفلبين", flag: "🇵🇭" },
-      { code: "PK", name: "باكستان", flag: "🇵🇰" },
-      { code: "BD", name: "بنغلاديش", flag: "🇧🇩" },
-      { code: "IR", name: "إيران", flag: "🇮🇷" },
-      { code: "AF", name: "أفغانستان", flag: "🇦🇫" },
-      { code: "UZ", name: "أوزبكستان", flag: "🇺🇿" },
-      { code: "KZ", name: "كازاخستان", flag: "🇰🇿" },
-      { code: "NZ", name: "نيوزيلندا", flag: "🇳🇿" },
-      { code: "SG", name: "سنغافورة", flag: "🇸🇬" },
-      { code: "CY", name: "قبرص", flag: "🇨🇾" }
+      { code: "SY", name: "سوريا", flag: "🇸🇾" }, { code: "JO", name: "الأردن", flag: "🇯🇴" },
+      { code: "LB", name: "لبنان", flag: "🇱🇧" }, { code: "IQ", name: "العراق", flag: "🇮🇶" },
+      { code: "PS", name: "فلسطين", flag: "🇵🇸" }, { code: "EG", name: "مصر", flag: "🇪🇬" },
+      { code: "SA", name: "السعودية", flag: "🇸🇦" }, { code: "AE", name: "الإمارات", flag: "🇦🇪" },
+      { code: "KW", name: "الكويت", flag: "🇰🇼" }, { code: "QA", name: "قطر", flag: "🇶🇦" },
+      { code: "BH", name: "البحرين", flag: "🇧🇭" }, { code: "OM", name: "عُمان", flag: "🇴🇲" },
+      { code: "YE", name: "اليمن", flag: "🇾🇪" }, { code: "DZ", name: "الجزائر", flag: "🇩🇿" },
+      { code: "MA", name: "المغرب", flag: "🇲🇦" }, { code: "TN", name: "تونس", flag: "🇹🇳" },
+      { code: "US", name: "الولايات المتحدة", flag: "🇺🇸" }, { code: "GB", name: "المملكة المتحدة", flag: "🇬🇧" },
+      { code: "FR", name: "فرنسا", flag: "🇫🇷" }, { code: "DE", name: "ألمانيا", flag: "🇩🇪" },
+      { code: "TR", name: "تركيا", flag: "🇹🇷" }, { code: "BR", name: "البرازيل", flag: "🇧🇷" }
     ];
 
-    function renderFlag(countryCode, fallbackEmoji = "🌍") {
-      if (countryCode === "SY") {
-        return `<span style="display:inline-flex;flex-direction:column;width:24px;height:16px;border-radius:3px;overflow:hidden;vertical-align:middle;border:1px solid rgba(255,255,255,0.22);">
-          <span style="flex:1;background:#007a3d;"></span>
-          <span style="flex:1;background:#ffffff;color:#dc2626;font-size:6.5px;line-height:5.3px;text-align:center;font-weight:900;">★ ★ ★</span>
-          <span style="flex:1;background:#000000;"></span>
-        </span>`;
-      }
-      return `<span>${fallbackEmoji}</span>`;
-    }
-
-    window.renderCoinSVG = function(size = 20) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
-        <defs>
-          <radialGradient id="coinGoldFace" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#fde047"/>
-            <stop offset="55%" stop-color="#eab308"/>
-            <stop offset="100%" stop-color="#a16207"/>
-          </radialGradient>
-        </defs>
-        <circle cx="18" cy="18" r="16" fill="url(#coinGoldFace)" stroke="#ca8a04" stroke-width="2"/>
-        <circle cx="18" cy="18" r="12.2" stroke="#854d0e" stroke-width="1.3"/>
-        <path d="M18 8.5L25.5 13L23.2 22.5L18 26.5L12.8 22.5L10.5 13L18 8.5Z" fill="#a16207" stroke="#713f12" stroke-width="1.2"/>
-        <text x="18" y="21.5" text-anchor="middle" fill="#713f12" font-size="11" font-weight="900">س</text>
-      </svg>`;
-    };
-
-    function renderEightStarVerifiedBadge() {
-      return `<span title="مشرف سؤال موثّق" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 1.5L14.7 4.4L18.6 3.4L19.6 7.3L22.5 10L20.5 13.5L21.5 17.4L17.6 18.4L15.8 22L12 20.5L8.2 22L6.4 18.4L2.5 17.4L3.5 13.5L1.5 10L4.4 7.3L5.4 3.4L9.3 4.4L12 1.5Z" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.2"/>
-          <path d="M8.5 12.2L10.9 14.6L15.8 9.6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>`;
-    }
-
-    function renderAppIcon(size = 30) {
-      if (appSettings.appIconSvg) {
-        return `<span style="display:inline-flex;width:${size}px;height:${size}px;align-items:center;justify-content:center;">${appSettings.appIconSvg}</span>`;
-      }
-      return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-weight:900;align-items:center;justify-content:center;font-size:${Math.round(size*0.55)}px;">س</span>`;
-    }
-
-    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني ويُحفظ تسجيلك تلقائياً دون إعادتك لصفحة تسجيل الدخول إلا في حال حذف الحساب أو تعطيله/حظره من المشرف. إذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة. اسم المستخدم فريد والـ ID يتكون من 8 أرقام فريدة.
+    const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني ويُحفظ تسجيلك تلقائياً. إذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة.
 2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة.
-3. نظام العملات: العملات للعب والمنافسة فقط وتُدار عبر معاملات آمنة. رسوم الدخول 50 عملة افتراضياً وجائزة الفوز 100 عملة. في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
-4. البوتات والمغادرة والعودة: إذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت؛ وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت. مؤقت أونو 15 ثانية ولودو 20 ثانية؛ عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على الثلاثة الباقين.
-5. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ عند الإلغاء يختفي الملف من الطرفين. الفرق (حد أقصى 100 عضو و100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑 وصلاحيات إدارة ونقل قيادة وحذف.`;
+3. نظام العملات: رسوم الدخول 50 عملة افتراضياً وجائزة الفوز 100 عملة. في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
+4. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ الفرق (حد أقصى 100 عضو و100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑.`;
 
-    function initCountrySelects() {
-      const html = WORLD_COUNTRIES.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join("");
-      document.getElementById("obCountry").innerHTML = html;
-      document.getElementById("termsContentBox").textContent = DEFAULT_TERMS_TEXT;
-    }
-    initCountrySelects();
+    document.getElementById("obCountry").innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join("");
+    document.getElementById("termsContentBox").textContent = DEFAULT_TERMS_TEXT;
 
     const BAD_PATTERNS = [
       /\b(fuck|shit|bitch|asshole|bastard|dick|idiot|stupid|whore|slut)\b/i,
@@ -1386,37 +1188,30 @@
 
     async function checkAndFlagContent(text, contextType, targetLabel = "") {
       if (!text || !currentProfile) return;
-      const matched = BAD_PATTERNS.some(rx => rx.test(text));
-      if (!matched) return;
-
-      let arabicTranslation = text;
-      if (!/^[\u0600-\u06FF\s\d\p{P}]+$/u.test(text)) {
-        try {
-          const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ar&dt=t&q=${encodeURIComponent(text)}`);
-          const data = await res.json();
-          if (Array.isArray(data?.[0])) {
-            arabicTranslation = data[0].map(item => item[0]).join("");
-          }
-        } catch (_) {}
-      }
-
+      if (!BAD_PATTERNS.some(rx => rx.test(text))) return;
       await addDoc(collection(db, "moderation_alerts"), {
-        userId: currentAuthUser.uid,
-        userId8: currentProfile.id8 || "",
-        username: currentProfile.username || "",
-        contextType,
-        targetLabel,
-        originalText: text,
-        arabicTranslation,
-        createdAt: serverTimestamp()
-      });
+        userId: currentAuthUser.uid, userId8: currentProfile.id8 || "", username: currentProfile.username || "",
+        contextType, targetLabel, originalText: text, arabicTranslation: text, createdAt: serverTimestamp()
+      }).catch(() => {});
+    }
+
+    function renderCoinSVG(size = 20) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="16" fill="#eab308" stroke="#ca8a04" stroke-width="2"/><text x="18" y="23" text-anchor="middle" fill="#111" font-size="14" font-weight="900">س</text></svg>`;
+    }
+
+    function renderAppIcon(size = 30) {
+      if (appSettings.appIconSvg) return `<span style="display:inline-flex;width:${size}px;height:${size}px;align-items:center;justify-content:center;">${appSettings.appIconSvg}</span>`;
+      return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-weight:900;align-items:center;justify-content:center;font-size:${Math.round(size*0.55)}px;">س</span>`;
+    }
+
+    function renderEightStarVerifiedBadge() {
+      return `<span title="مشرف سؤال موثّق" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 1.5L14.7 4.4L18.6 3.4L19.6 7.3L22.5 10L20.5 13.5L21.5 17.4L17.6 18.4L15.8 22L12 20.5L8.2 22L6.4 18.4L2.5 17.4L3.5 13.5L1.5 10L4.4 7.3L5.4 3.4L9.3 4.4L12 1.5Z" fill="#3b82f6" stroke="#bfdbfe" stroke-width="1.2"/><path d="M8.5 12.2L10.9 14.6L15.8 9.6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     }
 
     window.hideBanner = () => document.getElementById("smartBanner").classList.add("hidden");
     window.handleBannerClick = () => { if (bannerAction) bannerAction(); };
 
     window.signInWithGoogle = async function() {
-      document.getElementById("authErrorBox").textContent = "";
       try {
         await setPersistence(auth, browserLocalPersistence);
         const cred = await signInWithPopup(auth, googleProvider);
@@ -1437,140 +1232,58 @@
     };
 
     window.logoutUser = async function() {
-      if (presenceHeartbeatTimer) {
-        clearInterval(presenceHeartbeatTimer);
-        presenceHeartbeatTimer = null;
-      }
-      if (currentAuthUser) {
-        try {
-          await updateDoc(doc(db, "users", currentAuthUser.uid), {
-            online: false,
-            lastSeen: serverTimestamp(),
-            lastSeenMs: Date.now()
-          });
-        } catch (_) {}
-      }
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      if (currentAuthUser) await updateDoc(doc(db, "users", currentAuthUser.uid), { online: false, lastSeenMs: Date.now() }).catch(() => {});
       localStorage.removeItem(SESSION_FLAG_KEY);
       await signOut(auth);
     };
 
     window.deleteUserAccountPermanently = async function() {
-      if (!currentAuthUser || !currentProfile) return;
-      if (!confirm("هل أنت متأكد من حذف حسابك نهائياً من التطبيق؟")) return;
-      if (presenceHeartbeatTimer) {
-        clearInterval(presenceHeartbeatTimer);
-        presenceHeartbeatTimer = null;
-      }
+      if (!currentAuthUser || !currentProfile || !confirm("هل أنت متأكد من حذف حسابك نهائياً؟")) return;
       const emailLower = (currentAuthUser.email || currentProfile.email || "").toLowerCase();
-      try {
-        if (emailLower) {
-          await setDoc(doc(db, "account_restrictions", emailLower), {
-            email: emailLower,
-            actionType: "deleted",
-            reason: "حذف الحساب بطلب المستخدم",
-            actionAtMs: Date.now()
-          }, { merge: true });
-        }
-        await deleteDoc(doc(db, "users", currentAuthUser.uid));
-        localStorage.removeItem(SESSION_FLAG_KEY);
-        await deleteUser(currentAuthUser);
-      } catch (err) {
-        localStorage.removeItem(SESSION_FLAG_KEY);
-        await signOut(auth);
+      if (emailLower) {
+        await setDoc(doc(db, "account_restrictions", emailLower), { email: emailLower, actionType: "deleted", reason: "حذف الحساب بطلب المستخدم", actionAtMs: Date.now() }, { merge: true }).catch(() => {});
       }
+      await deleteDoc(doc(db, "users", currentAuthUser.uid)).catch(() => {});
+      localStorage.removeItem(SESSION_FLAG_KEY);
+      await deleteUser(currentAuthUser).catch(() => signOut(auth));
     };
 
-    async function generateUnique8DigitId() {
-      for (let i = 0; i < 15; i++) {
-        const candidate = String(Math.floor(10000000 + Math.random() * 90000000));
-        const qSnap = await getDocs(query(collection(db, "users"), where("id8", "==", candidate)));
-        if (qSnap.empty) return candidate;
-      }
-      return String(Date.now()).slice(-8);
-    }
-
-    window.toggleOnboardingSubmit = function() {
-      const checked = document.getElementById("obAgreeTerms").checked;
-      document.getElementById("obSubmitBtn").disabled = !checked;
+    window.toggleOnboardingSubmit = () => {
+      document.getElementById("obSubmitBtn").disabled = !document.getElementById("obAgreeTerms").checked;
     };
 
     window.completeOnboarding = async function() {
       const errEl = document.getElementById("obError");
       errEl.textContent = "";
-
       const emailLower = (currentAuthUser?.email || "").toLowerCase();
       const cooldown = await checkOneHourCooldownByEmail(emailLower);
       if (cooldown.blocked) {
-        showAdminDecisionPopup(
-          cooldown.data?.actionType || "deleted",
-          `${cooldown.data?.reason || "تم اتخاذ إجراء إداري"} — لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي تقريباً ${cooldown.remainingMinutes} دقيقة).`
-        );
+        showAdminDecisionPopup(cooldown.data?.actionType || "deleted", `لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي ~${cooldown.remainingMinutes} دقيقة).`);
         return;
       }
-
       const rawName = document.getElementById("obUsername").value.trim();
       const countryCode = document.getElementById("obCountry").value;
       const bio = document.getElementById("obBio").value.trim();
-      const agreed = document.getElementById("obAgreeTerms").checked;
-
-      if (!agreed) {
-        errEl.textContent = "يجب الموافقة على الشروط والأحكام أولاً.";
-        return;
-      }
-      if (!rawName || rawName.length < 3) {
-        errEl.textContent = "اختر اسم مستخدم لا يقل عن 3 أحرف.";
-        return;
-      }
-
+      if (rawName.length < 3) { errEl.textContent = "اختر اسم مستخدم لا يقل عن 3 أحرف."; return; }
       const dupSnap = await getDocs(query(collection(db, "users"), where("usernameLower", "==", rawName.toLowerCase())));
-      if (!dupSnap.empty) {
-        errEl.textContent = "اسم المستخدم هذا مستخدم بالفعل، اختر اسماً آخر.";
-        return;
-      }
-
-      if ("Notification" in window && Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch (_) {}
-      }
-
-      const id8 = await generateUnique8DigitId();
+      if (!dupSnap.empty) { errEl.textContent = "اسم المستخدم محجوز مسبقاً."; return; }
+      const id8 = String(Math.floor(10000000 + Math.random() * 90000000));
       const nowMs = Date.now();
-      const newProfile = {
-        uid: currentAuthUser.uid,
-        email: emailLower,
-        id8,
-        username: rawName,
-        usernameLower: rawName.toLowerCase(),
-        countryCode,
-        bio,
-        photoDataUrl: "",
-        coins: 100,
-        rankedPoints: 0,
-        friends: [],
-        online: true,
-        lastSeen: serverTimestamp(),
-        lastSeenMs: nowMs,
-        lastNameChangeAt: nowMs,
-        termsAccepted: true,
-        verified: currentAuthUser.uid === ADMIN_UID,
-        bluePin: currentAuthUser.uid === ADMIN_UID,
-        instagramRewardClaimed: false,
-        accountStatus: "active",
-        suspensionReason: "",
-        createdAt: serverTimestamp()
-      };
-
-      await setDoc(doc(db, "users", currentAuthUser.uid), newProfile);
+      await setDoc(doc(db, "users", currentAuthUser.uid), {
+        uid: currentAuthUser.uid, email: emailLower, id8, username: rawName, usernameLower: rawName.toLowerCase(),
+        countryCode, bio, photoDataUrl: "", coins: 100, rankedPoints: 0, friends: [],
+        online: true, lastSeen: serverTimestamp(), lastSeenMs: nowMs, lastNameChangeAt: nowMs,
+        termsAccepted: true, verified: currentAuthUser.uid === ADMIN_UID, bluePin: currentAuthUser.uid === ADMIN_UID,
+        instagramRewardClaimed: false, accountStatus: "active", suspensionReason: "", createdAt: serverTimestamp()
+      });
       localStorage.setItem(SESSION_FLAG_KEY, currentAuthUser.uid);
     };
 
     onSnapshot(doc(db, "settings", "global"), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        appSettings = {
-          ...appSettings,
-          ...data,
-          ranks: Array.isArray(data.ranks) && data.ranks.length ? data.ranks : DEFAULT_RANKS_15
-        };
+        appSettings = { ...appSettings, ...data, ranks: Array.isArray(data.ranks) && data.ranks.length ? data.ranks : DEFAULT_RANKS_15 };
       }
       document.documentElement.style.setProperty("--my-msg-bg", appSettings.myMsgColor || "#eab308");
       document.documentElement.style.setProperty("--other-msg-bg", appSettings.otherMsgColor || "#111318");
@@ -1579,8 +1292,7 @@
       document.getElementById("authLogoBox").innerHTML = renderAppIcon(56);
       document.getElementById("searchingAppIcon").innerHTML = renderAppIcon(52);
       document.getElementById("headerCoinSvg").innerHTML = renderCoinSVG(22);
-      document.getElementById("rankedMatchSubText").textContent =
-        `+${appSettings.questionReward ?? 5} عملات لكل إجابة صحيحة • +${appSettings.quizWinBonus ?? 15} عملة للفوز بالجولة`;
+      document.getElementById("rankedMatchSubText").textContent = `+${appSettings.questionReward ?? 5} عملات لكل إجابة صحيحة • +${appSettings.quizWinBonus ?? 15} عملة للفوز بالجولة`;
       renderTop100Leaderboard();
       if (currentProfile) renderProfileUI();
     });
@@ -1590,20 +1302,11 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentAuthUser = user;
-      if (userDocUnsub) {
-        userDocUnsub();
-        userDocUnsub = null;
-      }
-      if (presenceHeartbeatTimer) {
-        clearInterval(presenceHeartbeatTimer);
-        presenceHeartbeatTimer = null;
-      }
+      if (userDocUnsub) { userDocUnsub(); userDocUnsub = null; }
+      if (presenceHeartbeatTimer) { clearInterval(presenceHeartbeatTimer); presenceHeartbeatTimer = null; }
 
       if (!user) {
-        const savedUid = localStorage.getItem(SESSION_FLAG_KEY);
-        if (savedUid && hadActiveProfileOnce) {
-          showAdminDecisionPopup("deleted", "تم حذف الحساب أو إنهاء الجلسة من الإدارة");
-        }
+        if (localStorage.getItem(SESSION_FLAG_KEY) && hadActiveProfileOnce) showAdminDecisionPopup("deleted", "تم حذف الحساب أو إنهاء الجلسة من الإدارة");
         currentProfile = null;
         document.getElementById("authScreen").classList.remove("hidden");
         document.getElementById("onboardingScreen").classList.add("hidden");
@@ -1613,15 +1316,13 @@
 
       const email = (user.email || "").toLowerCase();
       if (email) {
-        try {
-          const banSnap = await getDoc(doc(db, "banned_emails", email));
-          if (banSnap.exists()) {
-            localStorage.removeItem(SESSION_FLAG_KEY);
-            await signOut(auth);
-            showAdminDecisionPopup("suspended", banSnap.data()?.reason || "تم حظر هذا البريد الإلكتروني من قبل المشرف");
-            return;
-          }
-        } catch (_) {}
+        const banSnap = await getDoc(doc(db, "banned_emails", email));
+        if (banSnap.exists()) {
+          localStorage.removeItem(SESSION_FLAG_KEY);
+          await signOut(auth);
+          showAdminDecisionPopup("suspended", banSnap.data()?.reason || "تم حظر هذا البريد الإلكتروني من قبل المشرف");
+          return;
+        }
       }
 
       userDocUnsub = onSnapshot(doc(db, "users", user.uid), async (snap) => {
@@ -1635,13 +1336,9 @@
             showAdminDecisionPopup("deleted", "تم حذف حسابك");
             return;
           }
-
           const cooldown = await checkOneHourCooldownByEmail(email);
           if (cooldown.blocked) {
-            showAdminDecisionPopup(
-              cooldown.data?.actionType || "deleted",
-              `${cooldown.data?.reason || "تم اتخاذ إجراء إداري"} — لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي تقريباً ${cooldown.remainingMinutes} دقيقة).`
-            );
+            showAdminDecisionPopup(cooldown.data?.actionType || "deleted", `لا يمكنك إعادة إنشاء حساب جديد قبل مرور ساعة واحدة (المتبقي ~${cooldown.remainingMinutes} دقيقة).`);
             return;
           }
           document.getElementById("adminDecisionModal").classList.add("hidden");
@@ -1666,116 +1363,60 @@
         document.getElementById("appShell").classList.remove("hidden");
 
         await pingPresenceNow(!document.hidden);
-        if (!presenceHeartbeatTimer) {
-          presenceHeartbeatTimer = setInterval(() => {
-            if (!document.hidden && currentProfile) {
-              pingPresenceNow(true);
-            }
-          }, 30000);
-        }
-
+        presenceHeartbeatTimer = setInterval(() => { if (!document.hidden && currentProfile) pingPresenceNow(true); }, 30000);
         renderProfileUI();
         subscribeSocialAndNotifications();
-        if (activeChatPeerId && activeChatPeerId !== "OFFICIAL_ADMIN") {
-          const peerObj = usersCache[activeChatPeerId];
-          if (peerObj) {
-            document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peerObj);
-          }
-        }
-      }, () => {});
+      });
     });
 
     function getUserRank(points = 0) {
       const p = Number(points || 0);
       const ranks = appSettings.ranks || DEFAULT_RANKS_15;
-      const matched = ranks.find(r => {
-        const minOk = p >= Number(r.minPoints ?? 0);
-        const maxOk = r.maxPoints === null || r.maxPoints === undefined || p <= Number(r.maxPoints);
-        return minOk && maxOk;
-      });
-      if (matched) return matched;
-      const sortedDesc = [...ranks].sort((a, b) => Number(b.minPoints || 0) - Number(a.minPoints || 0));
-      return sortedDesc.find(r => p >= Number(r.minPoints || 0)) || ranks[0] || DEFAULT_RANKS_15[0];
+      return ranks.find(r => p >= Number(r.minPoints ?? 0) && (r.maxPoints === null || r.maxPoints === undefined || p <= Number(r.maxPoints))) || ranks[0] || DEFAULT_RANKS_15[0];
     }
 
     function renderProfileUI() {
       if (!currentProfile) return;
       document.getElementById("headerCoinsVal").textContent = currentProfile.coins ?? 0;
       document.getElementById("profileIdBadge").textContent = `ID: ${currentProfile.id8 || "-"}`;
-
       const rank = getUserRank(currentProfile.rankedPoints || 0);
-      const ring = document.getElementById("profileAvatarRing");
-      ring.style.background = rank.borderColor || "#cd7f32";
-
+      document.getElementById("profileAvatarRing").style.background = rank.borderColor || "#cd7f32";
       const avatarBox = document.getElementById("profileAvatarContent");
-      if (currentProfile.photoDataUrl) {
-        avatarBox.innerHTML = `<img src="${currentProfile.photoDataUrl}" alt="avatar" />`;
-      } else {
-        avatarBox.textContent = (currentProfile.username || "؟")[0].toUpperCase();
-      }
-
-      const badges = `${currentProfile.verified ? '<span title="موثّق">✔️</span>' : ''}${currentProfile.bluePin ? '<span title="بن أزرق">📌</span>' : ''}`;
-      const nameEl = document.getElementById("profileDisplayName");
-      nameEl.innerHTML = `<span style="color:${rank.nameColor || '#f4f6fb'}">${currentProfile.username}</span>${badges}`;
-
-      const countryObj = WORLD_COUNTRIES.find(c => c.code === currentProfile.countryCode) || { code: currentProfile.countryCode, name: currentProfile.countryCode, flag: "🌍" };
-      document.getElementById("profileCountryFlag").innerHTML = renderFlag(countryObj.code, countryObj.flag);
-      document.getElementById("profileCountryName").textContent = countryObj.name;
-
+      avatarBox.innerHTML = currentProfile.photoDataUrl ? `<img src="${currentProfile.photoDataUrl}" alt="avatar" />` : (currentProfile.username || "؟")[0].toUpperCase();
+      document.getElementById("profileDisplayName").innerHTML = `<span style="color:${rank.nameColor || '#f4f6fb'}">${currentProfile.username}</span>${currentProfile.verified ? ' ✔️' : ''}${currentProfile.bluePin ? ' 📌' : ''}`;
+      const cObj = WORLD_COUNTRIES.find(c => c.code === currentProfile.countryCode) || { code: currentProfile.countryCode, name: currentProfile.countryCode, flag: "🌍" };
+      document.getElementById("profileCountryFlag").textContent = cObj.flag;
+      document.getElementById("profileCountryName").textContent = cObj.name;
       document.getElementById("profilePresenceSub").textContent = `${rank.name} • ${formatLastSeenText(currentProfile)}`;
       document.getElementById("profileBioPlain").textContent = currentProfile.bio || "";
-
       const igStatus = document.getElementById("igRewardStatusText");
-      if (currentProfile.instagramRewardClaimed) {
-        igStatus.style.color = "#34d399";
-        igStatus.textContent = "تم استلام مكافأة الـ 100 عملة لمتابعة صفحة الإنستغرام مسبقاً.";
-      } else {
-        igStatus.style.color = "var(--text-muted)";
-        igStatus.textContent = "ادخل إلى صفحة اللعبة على إنستغرام لمتابعتنا أو مراسلة الدعم الفني، واحصل على 100 عملة مرة واحدة.";
-      }
-
+      igStatus.style.color = currentProfile.instagramRewardClaimed ? "#34d399" : "var(--text-muted)";
+      igStatus.textContent = currentProfile.instagramRewardClaimed ? "تم استلام مكافأة الـ 100 عملة لمتابعة صفحة الإنستغرام مسبقاً." : "ادخل إلى صفحة اللعبة على إنستغرام لمتابعتنا أو مراسلة الدعم الفني، واحصل على 100 عملة مرة واحدة.";
       const isOwner = currentAuthUser && currentProfile.uid === currentAuthUser.uid;
-      document.getElementById("editNamePencilBtn").classList.toggle("hidden", !isOwner);
-      document.getElementById("editCountryPencilBtn").classList.toggle("hidden", !isOwner);
-      document.getElementById("editBioPencilBtn").classList.toggle("hidden", !isOwner);
-      document.getElementById("ownerAccountActions").classList.toggle("hidden", !isOwner);
+      ["editNamePencilBtn", "editCountryPencilBtn", "editBioPencilBtn", "ownerAccountActions"].forEach(id => document.getElementById(id).classList.toggle("hidden", !isOwner));
     }
 
     window.openRanksGuide = function() {
-      const list = (appSettings.ranks || DEFAULT_RANKS_15)
-        .sort((a, b) => Number(a.minPoints || 0) - Number(b.minPoints || 0))
-        .map(r => {
-          const rangeLabel = r.maxPoints !== null && r.maxPoints !== undefined
-            ? `${r.minPoints} — ${r.maxPoints} نقطة`
-            : `أعلى من ${Number(r.minPoints || 10001) - 1} نقطة`;
-          return `<div class="card" style="border-color:${r.borderColor || '#555'}; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:900; color:${r.nameColor || '#fff'};">${r.name}</span>
-            <span style="font-size:12px; color:var(--text-muted);">${rangeLabel}</span>
-          </div>`;
-        }).join("");
-      openModal("نظام الرتب والتصنيف", list);
+      const list = [...(appSettings.ranks || DEFAULT_RANKS_15)].sort((a, b) => Number(a.minPoints || 0) - Number(b.minPoints || 0)).map(r => {
+        const rangeLabel = r.maxPoints !== null && r.maxPoints !== undefined ? `${r.minPoints} — ${r.maxPoints} نقطة` : `أعلى من ${Number(r.minPoints || 10001) - 1} نقطة`;
+        return `<div class="card" style="border-color:${r.borderColor || '#555'}; display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:900; color:${r.nameColor || '#fff'};">${r.name}</span><span style="font-size:12px; color:var(--text-muted);">${rangeLabel}</span></div>`;
+      }).join("");
+      openModal("نظام الرتب والتصنيف (15 رتبة)", list);
     };
 
-    window.handleAvatarClick = function() {
-      if (!currentAuthUser || currentProfile?.uid !== currentAuthUser.uid) return;
-      document.getElementById("avatarFileInput").click();
-    };
-
-    window.handleAvatarUpload = async function(e) {
+    window.handleAvatarClick = () => { if (currentAuthUser && currentProfile?.uid === currentAuthUser.uid) document.getElementById("avatarFileInput").click(); };
+    window.handleAvatarUpload = (e) => {
       const file = e.target.files?.[0];
       if (!file || !currentProfile) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         const img = new Image();
         img.onload = async () => {
           const canvas = document.createElement("canvas");
-          const maxDim = 260;
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          const scale = Math.min(1, 260 / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          await updateDoc(doc(db, "users", currentProfile.uid), { photoDataUrl: dataUrl });
+          await updateDoc(doc(db, "users", currentProfile.uid), { photoDataUrl: canvas.toDataURL("image/jpeg", 0.75) });
         };
         img.src = reader.result;
       };
@@ -1786,83 +1427,42 @@
       if (!currentProfile) return;
       const daysMs = 7 * 24 * 60 * 60 * 1000;
       const elapsed = Date.now() - (currentProfile.lastNameChangeAt || 0);
-      if (elapsed < daysMs) {
-        const remDays = Math.ceil((daysMs - elapsed) / (24 * 60 * 60 * 1000));
-        return alert(`يمكنك تغيير الاسم مرة واحدة كل 7 أيام (متبقي ${remDays} يوم).`);
-      }
+      if (elapsed < daysMs) return alert(`يمكنك تغيير الاسم مرة واحدة كل 7 أيام (متبقي ${Math.ceil((daysMs - elapsed) / 86400000)} يوم).`);
       const nextName = prompt("أدخل الاسم الجديد:", currentProfile.username || "");
-      if (!nextName) return;
-      const clean = nextName.trim();
-      if (clean.length < 3 || clean === currentProfile.username) return;
-
-      const dup = await getDocs(query(collection(db, "users"), where("usernameLower", "==", clean.toLowerCase())));
+      if (!nextName || nextName.trim().length < 3 || nextName.trim() === currentProfile.username) return;
+      const dup = await getDocs(query(collection(db, "users"), where("usernameLower", "==", nextName.trim().toLowerCase())));
       if (!dup.empty) return alert("اسم المستخدم محجوز مسبقاً.");
-
-      await updateDoc(doc(db, "users", currentProfile.uid), {
-        username: clean,
-        usernameLower: clean.toLowerCase(),
-        lastNameChangeAt: Date.now()
-      });
+      await updateDoc(doc(db, "users", currentProfile.uid), { username: nextName.trim(), usernameLower: nextName.trim().toLowerCase(), lastNameChangeAt: Date.now() });
     };
 
-    window.editCountryWithPencil = async function() {
-      if (!currentProfile) return;
-      const optionsHtml = WORLD_COUNTRIES.map(c =>
-        `<button class="btn btn-dark" style="text-align:right; margin-bottom:6px; width:100%;" onclick="selectCountryNow('${c.code}')">${c.flag} ${c.name}</button>`
-      ).join("");
-      openModal("اختر الدولة", optionsHtml);
-    };
-
-    window.selectCountryNow = async function(code) {
-      await updateDoc(doc(db, "users", currentProfile.uid), { countryCode: code });
-      closeModal();
-    };
-
-    window.editBioWithPencil = async function() {
-      if (!currentProfile) return;
+    window.editCountryWithPencil = () => openModal("اختر الدولة", WORLD_COUNTRIES.map(c => `<button class="btn btn-dark" style="text-align:right; margin-bottom:6px; width:100%;" onclick="selectCountryNow('${c.code}')">${c.flag} ${c.name}</button>`).join(""));
+    window.selectCountryNow = async (code) => { await updateDoc(doc(db, "users", currentProfile.uid), { countryCode: code }); closeModal(); };
+    window.editBioWithPencil = async () => {
       const nextBio = prompt("اكتب النبذة التعريفية:", currentProfile.bio || "");
-      if (nextBio === null) return;
-      await updateDoc(doc(db, "users", currentProfile.uid), { bio: nextBio.trim() });
+      if (nextBio !== null) await updateDoc(doc(db, "users", currentProfile.uid), { bio: nextBio.trim() });
     };
 
     window.switchTab = function(tabName) {
       currentTab = tabName;
       document.querySelectorAll(".app-tab").forEach(el => el.classList.add("hidden"));
       document.getElementById(`tab-${tabName}`).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
       if (tabName === "ranking") {
         document.getElementById("top100LeaderboardView").classList.add("hidden");
         document.getElementById("rankedQuizArena").classList.add("hidden");
         document.getElementById("rankingMainView").classList.remove("hidden");
       }
-      if (tabName === "contests") {
-        if (activeRoomId) {
-          document.getElementById("gameIntroView").classList.add("hidden");
-          document.getElementById("contestsGamesMainView").classList.add("hidden");
-          document.getElementById("activeGameRoomView").classList.remove("hidden");
-        } else {
-          document.getElementById("gameIntroView").classList.add("hidden");
-          document.getElementById("activeGameRoomView").classList.add("hidden");
-          document.getElementById("contestsGamesMainView").classList.remove("hidden");
-        }
-      }
-      if (tabName === "chats") {
-        renderFriendsAndChatsList();
-      }
-      if (tabName === "teams" && !activeTeamId) {
-        loadTeamsList();
-      }
+      if (tabName === "chats") renderFriendsAndChatsList();
+      if (tabName === "teams" && !activeTeamId) loadTeamsList();
     };
 
-    window.backToRankingMain = function() {
+    window.backToRankingMain = () => {
       document.getElementById("top100LeaderboardView").classList.add("hidden");
       document.getElementById("rankedQuizArena").classList.add("hidden");
       document.getElementById("rankingMainView").classList.remove("hidden");
     };
 
-    window.openTop100LeaderboardScreen = function() {
+    window.openTop100LeaderboardScreen = () => {
       document.getElementById("rankingMainView").classList.add("hidden");
       document.getElementById("rankedQuizArena").classList.add("hidden");
       document.getElementById("top100LeaderboardView").classList.remove("hidden");
@@ -1870,62 +1470,21 @@
     };
 
     function renderPodiumSlot(player, placeNum, pillarClass) {
-      if (!player) {
-        return `<div class="podium-slot">
-          <div class="podium-meta-above">
-            <span style="font-size:12px; font-weight:800; color:var(--text-muted);">لا يوجد لاعب</span>
-            <span style="font-size:11px; color:var(--text-muted);">0 نقطة</span>
-          </div>
-          <div class="podium-pillar ${pillarClass}">#${placeNum}</div>
-        </div>`;
-      }
+      if (!player) return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:12px; color:var(--text-muted);">لا يوجد لاعب</span><span style="font-size:11px; color:var(--text-muted);">0 نقطة</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
       const rank = getUserRank(player.rankedPoints || 0);
-      return `<div class="podium-slot">
-        <div class="podium-meta-above">
-          <span style="font-size:13px; font-weight:900; color:${rank.nameColor || '#fff'};">${player.username}</span>
-          <span style="font-size:11px; color:var(--text-muted);">${rank.name} • ${Number(player.rankedPoints || 0)}</span>
-        </div>
-        <div class="podium-pillar ${pillarClass}">#${placeNum}</div>
-      </div>`;
+      return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:13px; font-weight:900; color:${rank.nameColor || '#fff'};">${player.username}</span><span style="font-size:11px; color:var(--text-muted);">${rank.name} • ${Number(player.rankedPoints || 0)}</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
     }
 
     function renderTop100Leaderboard() {
       const podiumEl = document.getElementById("top3PodiumGrid");
       const restEl = document.getElementById("ranks4To100List");
       if (!podiumEl || !restEl) return;
-
-      const sorted = Object.values(usersCache || {})
-        .filter(u => u && u.username && u.accountStatus !== "suspended")
-        .sort((a, b) => Number(b.rankedPoints || 0) - Number(a.rankedPoints || 0))
-        .slice(0, 100);
-
-      const first = sorted[0] || null;
-      const second = sorted[1] || null;
-      const third = sorted[2] || null;
-
-      podiumEl.innerHTML =
-        renderPodiumSlot(second, 2, "pillar-2") +
-        renderPodiumSlot(first, 1, "pillar-1") +
-        renderPodiumSlot(third, 3, "pillar-3");
-
-      const fourthToHundred = sorted.slice(3);
-      if (!fourthToHundred.length) {
-        restEl.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
-        return;
-      }
-
-      restEl.innerHTML = fourthToHundred.map((u, idx) => {
-        const actualRankNum = idx + 4;
+      const sorted = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended").sort((a, b) => Number(b.rankedPoints || 0) - Number(a.rankedPoints || 0)).slice(0, 100);
+      podiumEl.innerHTML = renderPodiumSlot(sorted[1] || null, 2, "pillar-2") + renderPodiumSlot(sorted[0] || null, 1, "pillar-1") + renderPodiumSlot(sorted[2] || null, 3, "pillar-3");
+      restEl.innerHTML = sorted.slice(3).map((u, idx) => {
         const rank = getUserRank(u.rankedPoints || 0);
-        return `<div class="leaderboard-item">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="color:#fbbf24; min-width:28px;">#${actualRankNum}</strong>
-            <span style="font-weight:800; color:${rank.nameColor || '#fff'};">${u.username}</span>
-            <span style="font-size:11px; color:var(--text-muted);">(${rank.name})</span>
-          </div>
-          <strong style="font-size:13px;">${Number(u.rankedPoints || 0)} نقطة</strong>
-        </div>`;
-      }).join("");
+        return `<div class="leaderboard-item"><div style="display:flex; align-items:center; gap:8px;"><strong style="color:#fbbf24;">#${idx + 4}</strong><span style="font-weight:800; color:${rank.nameColor || '#fff'};">${u.username}</span><span style="font-size:11px; color:var(--text-muted);">(${rank.name})</span></div><strong>${Number(u.rankedPoints || 0)} نقطة</strong></div>`;
+      }).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
     }
 
     const ALL_7_QUESTIONS_POOL = [
@@ -1935,90 +1494,45 @@
       { q: "أي شركة تصنع سيارة كورولا؟", opts: ["هيونداي", "تويوتا", "نيسان", "مازدا"], ans: 1 },
       { q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1 },
       { q: "من هو بطل أنمي One Piece؟", opts: ["ناروتو", "مونكي دي لوفي", "إيتشيغو", "غون"], ans: 1 },
-      { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
-      { q: "كم عدد لاعبي فريق كرة القدم في الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
-      { q: "ما هي أكبر دولة عربية من حيث المساحة؟", opts: ["السعودية", "الجزائر", "مصر", "السودان"], ans: 1 },
-      { q: "ما هو أصلب مادة طبيعية معروفة؟", opts: ["الذهب", "الحديد", "الألماس", "الرخام"], ans: 2 },
-      { q: "ما هي عاصمة اليابان؟", opts: ["أوساكا", "كيوتو", "طوكيو", "ناغويا"], ans: 2 },
-      { q: "ما هو أكبر محيط على وجه الأرض؟", opts: ["الأطلسي", "الهندي", "الهادئ", "المتجمد"], ans: 2 }
+      { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 }
     ];
 
     let matchmakingUnsub = null;
     let quizState = null;
 
     window.startRanked7QuestionsMatch = async function() {
-      const noteEl = document.getElementById("rankedMatchStatusNote");
-      noteEl.textContent = "";
-      if (isScreenRecordingDetected) {
-        await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "مسابقة التصنيف (7 أسئلة)");
-        refreshQuestionLockUI();
-        return;
-      }
-
+      if (isScreenRecordingDetected) { await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "مسابقة التصنيف (7 أسئلة)"); refreshQuestionLockUI(); return; }
       document.getElementById("searchingOpponentBox").classList.remove("hidden");
-      document.getElementById("searchingStatusText").textContent = "جاري البحث عن خصم...";
-
-      const queueRef = doc(db, "matchmaking_queue", currentProfile.uid);
-      await setDoc(queueRef, {
-        uid: currentProfile.uid,
-        username: currentProfile.username,
-        rankedPoints: currentProfile.rankedPoints || 0,
-        mode: "ranked_7q",
-        status: "searching",
-        matchedWith: null,
-        updatedAtMs: Date.now()
-      });
-
+      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0, mode: "ranked_7q", status: "searching", matchedWith: null, updatedAtMs: Date.now() });
       if (matchmakingUnsub) matchmakingUnsub();
       matchmakingUnsub = onSnapshot(collection(db, "matchmaking_queue"), async (snap) => {
-        const seekers = snap.docs
-          .map(d => d.data())
-          .filter(item => item.status === "searching" && (Date.now() - (item.updatedAtMs || 0) < 60000));
-
+        const seekers = snap.docs.map(d => d.data()).filter(item => item.status === "searching" && (Date.now() - (item.updatedAtMs || 0) < 60000));
         const me = seekers.find(s => s.uid === currentProfile.uid);
         if (me && me.status === "matched" && me.matchedWith) {
-          if (matchmakingUnsub) matchmakingUnsub();
-          document.getElementById("searchingOpponentBox").classList.add("hidden");
-          begin7QuestionsRankedRound(me.matchedWith.username || "خصم");
+          matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden"); begin7QuestionsRankedRound(me.matchedWith.username || "خصم");
           return;
         }
-
         if (seekers.length >= 2) {
-          const shuffled = [...seekers].sort(() => Math.random() - 0.5);
-          const pA = shuffled[0];
-          const pB = shuffled[1];
+          const [pA, pB] = [...seekers].sort(() => Math.random() - 0.5);
           if (pA.uid === currentProfile.uid || pB.uid === currentProfile.uid) {
             const opponent = pA.uid === currentProfile.uid ? pB : pA;
             await updateDoc(doc(db, "matchmaking_queue", pA.uid), { status: "matched", matchedWith: pB }).catch(() => {});
             await updateDoc(doc(db, "matchmaking_queue", pB.uid), { status: "matched", matchedWith: pA }).catch(() => {});
-            if (matchmakingUnsub) matchmakingUnsub();
-            document.getElementById("searchingOpponentBox").classList.add("hidden");
-            begin7QuestionsRankedRound(opponent.username || "خصم");
+            matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden"); begin7QuestionsRankedRound(opponent.username || "خصم");
           }
         }
       });
     };
 
-    window.cancelOpponentSearch = async function() {
+    window.cancelOpponentSearch = async () => {
       if (matchmakingUnsub) matchmakingUnsub();
-      if (currentProfile) {
-        await deleteDoc(doc(db, "matchmaking_queue", currentProfile.uid)).catch(() => {});
-      }
+      if (currentProfile) await deleteDoc(doc(db, "matchmaking_queue", currentProfile.uid)).catch(() => {});
       document.getElementById("searchingOpponentBox").classList.add("hidden");
     };
 
     function begin7QuestionsRankedRound(opponentName) {
-      const questions = [...ALL_7_QUESTIONS_POOL].sort(() => Math.random() - 0.5).slice(0, 7);
-      quizState = {
-        opponentName,
-        questions,
-        idx: 0,
-        correctCount: 0,
-        earnedCoins: 0
-      };
-      isQuizQuestionActive = true;
-      exitedDuringCurrentQuestion = false;
-
+      quizState = { opponentName, questions: [...ALL_7_QUESTIONS_POOL].sort(() => Math.random() - 0.5), idx: 0, correctCount: 0, earnedCoins: 0 };
+      isQuizQuestionActive = true; exitedDuringCurrentQuestion = false;
       document.getElementById("rankingMainView").classList.add("hidden");
       document.getElementById("top100LeaderboardView").classList.add("hidden");
       document.getElementById("rankedQuizArena").classList.remove("hidden");
@@ -2026,136 +1540,67 @@
       renderRankedQuizStep();
     }
 
-    window.exitRankedQuizArena = function() {
-      isQuizQuestionActive = false;
-      exitedDuringCurrentQuestion = false;
-      quizState = null;
-      backToRankingMain();
-    };
+    window.exitRankedQuizArena = () => { isQuizQuestionActive = false; exitedDuringCurrentQuestion = false; quizState = null; backToRankingMain(); };
 
     function renderRankedQuizStep() {
       if (!quizState) return;
-      exitedDuringCurrentQuestion = false;
-      isQuizQuestionActive = true;
-
+      exitedDuringCurrentQuestion = false; isQuizQuestionActive = true;
       const { questions, idx, earnedCoins } = quizState;
       document.getElementById("quizProgressText").textContent = `سؤال ${idx + 1} من ${questions.length}`;
       document.getElementById("quizEarnedText").textContent = `مكاسب الجولة: ${earnedCoins} عملة`;
-
       const currentQ = questions[idx];
       document.getElementById("quizQuestionText").textContent = currentQ.q;
       document.getElementById("quizFeedbackBox").textContent = "";
-
-      document.getElementById("quizOptionsBox").innerHTML = currentQ.opts.map((opt, i) =>
-        `<button class="btn btn-dark" style="text-align:right;" onclick="answerRankedQuizOption(${i})">${opt}</button>`
-      ).join("");
-
+      document.getElementById("quizOptionsBox").innerHTML = currentQ.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="answerRankedQuizOption(${i})">${opt}</button>`).join("");
       refreshQuestionLockUI();
     }
 
     window.answerRankedQuizOption = async function(selectedIdx) {
       if (!quizState) return;
-
-      if (isScreenRecordingDetected) {
-        await reportCheatDetection("تسجيل الشاشة أثناء الإجابة على السؤال", "مسابقة التصنيف (7 أسئلة)");
-        refreshQuestionLockUI();
-        return;
+      if (isScreenRecordingDetected || exitedDuringCurrentQuestion) {
+        await reportCheatDetection("محاولة إجابة أثناء حظر السؤال", "مسابقة التصنيف (7 أسئلة)");
+        refreshQuestionLockUI(); return;
       }
-
-      if (exitedDuringCurrentQuestion) {
-        await reportCheatDetection("الخروج والعودة أثناء السؤال", "مسابقة التصنيف (7 أسئلة)");
-        refreshQuestionLockUI();
-        return;
-      }
-
       const qObj = quizState.questions[quizState.idx];
       const isCorrect = selectedIdx === qObj.ans;
-      const perQuestionCoins = Number(appSettings.questionReward ?? 5);
-      const winBonusCoins = Number(appSettings.quizWinBonus ?? 15);
-      let deltaCoins = 0;
-
-      if (isCorrect) {
-        quizState.correctCount += 1;
-        deltaCoins += perQuestionCoins;
-      }
-
+      const perQ = Number(appSettings.questionReward ?? 5);
+      const winBonus = Number(appSettings.quizWinBonus ?? 15);
+      let deltaCoins = isCorrect ? perQ : 0;
+      if (isCorrect) quizState.correctCount += 1;
       quizState.idx += 1;
       const finished = quizState.idx >= quizState.questions.length;
       const wonRound = finished && quizState.correctCount >= 4;
-      if (wonRound) {
-        deltaCoins += winBonusCoins;
-      }
-
+      if (wonRound) deltaCoins += winBonus;
       if (deltaCoins > 0 || finished) {
-        const ptsDelta = finished ? (wonRound ? 25 : -10) : 0;
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
-          const uSnap = await tx.get(uRef);
-          const prevCoins = Number(uSnap.data()?.coins || 0);
-          const prevPts = Number(uSnap.data()?.rankedPoints || 0);
-          tx.update(uRef, {
-            coins: prevCoins + deltaCoins,
-            rankedPoints: Math.max(0, prevPts + ptsDelta)
-          });
+          const snap = await tx.get(uRef);
+          tx.update(uRef, { coins: Number(snap.data()?.coins || 0) + deltaCoins, rankedPoints: Math.max(0, Number(snap.data()?.rankedPoints || 0) + (finished ? (wonRound ? 25 : -10) : 0)) });
         });
         quizState.earnedCoins += deltaCoins;
       }
-
       const fb = document.getElementById("quizFeedbackBox");
       fb.style.color = isCorrect ? "#34d399" : "#fca5a5";
-      fb.textContent = isCorrect
-        ? `إجابة صحيحة! (+${perQuestionCoins} عملات)`
-        : `إجابة خاطئة. الصحيحة هي: ${qObj.opts[qObj.ans]}`;
-
+      fb.textContent = isCorrect ? `إجابة صحيحة! (+${perQ} عملات)` : `إجابة خاطئة. الصحيحة هي: ${qObj.opts[qObj.ans]}`;
       setTimeout(() => {
         if (finished) {
           isQuizQuestionActive = false;
           fb.style.color = "#fbbf24";
-          fb.textContent = wonRound
-            ? `فزت بالجولة ضد ${quizState.opponentName}! إجابات صحيحة: ${quizState.correctCount}/7 (+${winBonusCoins} مكافأة الفوز) | إجمالي العملات: ${quizState.earnedCoins}`
-            : `انتهت الجولة (7/7) ضد ${quizState.opponentName}. إجابات صحيحة: ${quizState.correctCount}/7 | إجمالي العملات: ${quizState.earnedCoins}`;
+          fb.textContent = `انتهت الجولة (${quizState.correctCount}/7) • إجمالي العملات: ${quizState.earnedCoins}`;
           document.getElementById("quizOptionsBox").innerHTML = `<button class="btn btn-gold" onclick="startRanked7QuestionsMatch()">بحث عن خصم لجولة جديدة</button>`;
-          refreshQuestionLockUI();
-        } else {
-          renderRankedQuizStep();
-        }
-      }, 850);
+        } else renderRankedQuizStep();
+      }, 800);
     };
 
     // ==================== أونو (UNO) ولودو (Ludo) ====================
-    let pendingGameType = null;
-    let roomUnsub = null;
-    let gameTimerInterval = null;
-    let botStepBusy = false;
-    let roomActionBusy = false;
-
+    let pendingGameType = null, roomUnsub = null, gameTimerInterval = null, botStepBusy = false, roomActionBusy = false;
     const UNO_COLORS = ["red", "green", "yellow", "blue"];
     const UNO_VALUES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
-
-    function randomUnoCard() {
-      return {
-        color: UNO_COLORS[Math.floor(Math.random() * UNO_COLORS.length)],
-        val: UNO_VALUES[Math.floor(Math.random() * UNO_VALUES.length)]
-      };
-    }
-
-    function generateUnoHand(count = 7) {
-      return Array.from({ length: count }, () => randomUnoCard());
-    }
-
-    function canPlayUnoCard(card, topCard) {
-      if (!card || !topCard) return true;
-      return card.color === topCard.color || card.val === topCard.val;
-    }
-
-    function getNextSeatIndex(currentSeat, direction = 1) {
-      return (((currentSeat + direction) % 4) + 4) % 4;
-    }
-
-    function setGameStatusNote(msg) {
-      const el = document.getElementById("gameActionStatus");
-      if (el) el.textContent = msg || "";
-    }
+    const randomUnoCard = () => ({ color: UNO_COLORS[Math.floor(Math.random() * 4)], val: UNO_VALUES[Math.floor(Math.random() * UNO_VALUES.length)] });
+    const generateUnoHand = (n = 7) => Array.from({ length: n }, () => randomUnoCard());
+    const canPlayUnoCard = (card, top) => !card || !top || card.color === top.color || card.val === top.val;
+    const getNextSeatIndex = (cur, dir = 1) => (((cur + dir) % 4) + 4) % 4;
+    const setGameStatusNote = (msg) => { const el = document.getElementById("gameActionStatus"); if (el) el.textContent = msg || ""; };
 
     window.openGameIntro = function(type) {
       pendingGameType = type;
@@ -2163,207 +1608,93 @@
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
-
-      const fee = Number(appSettings.entryFee ?? DEFAULT_GAME_ECONOMY.entryFee ?? 50);
-      const prize = Number(appSettings.winPrize ?? DEFAULT_GAME_ECONOMY.winPrize ?? 100);
+      const fee = Number(appSettings.entryFee ?? 50);
+      const prize = Number(appSettings.winPrize ?? 100);
       document.getElementById("introEntryFee").textContent = fee;
       document.getElementById("introWinPrize").textContent = prize;
-
-      if (type === "uno") {
-        document.getElementById("introGameTitle").textContent = "🃏 أونو (UNO) — 4 لاعبين";
-        document.getElementById("introGameRules").textContent = `• رسوم الدخول / إنشاء الغرفة: ${fee} عملة (تُخصم فوراً، وإذا لم يكفِ الرصيد تظهر: "عملاتك غير كافية").
-• جائزة الفوز: ${prize} عملة.
-• توزيع الأوراق عشوائي بالكامل في كل جولة، ومؤقت اختيار الورقة 15 ثانية.
-• تطابق اللون أو الرقم/الرمز، مع دعم سحب ورقة وبطاقات (+2، skip، rev).
-• إذا لم يكتمل اللاعبون خلال 5 دقائق يدخل بوت للمقاعد الفارغة، وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت.
-• عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة.
-• البوت لا يدفع ولا يأخذ جائزة، ولا تُرد الرسوم بدخول البوت. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على اللاعبين الثلاثة الباقين.`;
-      } else {
-        document.getElementById("introGameTitle").textContent = "🎲 لودو (Ludo) — 4 ألوان";
-        document.getElementById("introGameRules").textContent = `• رسوم الدخول / إنشاء الغرفة: ${fee} عملة (تُخصم فوراً، وإذا لم يكفِ الرصيد تظهر: "عملاتك غير كافية").
-• جائزة الفوز: ${prize} عملة.
-• 4 ألوان (أحمر، أخضر، أصفر، أزرق)، رمي النرد، ومؤقت 20 ثانية لكل دور.
-• إذا لم يكتمل اللاعبون خلال 5 دقائق يدخل بوت للمقاعد الفارغة، وإذا قبل لاعب متأخر الدعوة ودفع الرسوم يحل مكان البوت ويُزال البوت.
-• عدم اللعب لجولتين متتاليتين يخرج اللاعب ويحل بوت مع إمكانية العودة ما دامت اللعبة قائمة.
-• البوت لا يدفع ولا يأخذ جائزة، ولا تُرد الرسوم بدخول البوت. إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، لا تُمنح الجائزة للمغادر بل تُقسّم بالتساوي على اللاعبين الثلاثة الباقين.`;
-      }
+      document.getElementById("introGameTitle").textContent = type === "uno" ? "🃏 أونو (UNO) — 4 لاعبين" : "🎲 لودو (Ludo) — 4 ألوان";
+      document.getElementById("introGameRules").textContent = `• رسوم الدخول: ${fee} عملة • جائزة الفائز: ${prize} عملة.\n• مؤقت أونو 15ث ولودو 20ث، وإذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت.\n• إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، تُقسّم الجائزة بالتساوي على الثلاثة الباقين.`;
     };
 
-    window.backToGamesCatalog = function() {
-      document.getElementById("gameIntroView").classList.add("hidden");
-      document.getElementById("contestsGamesMainView").classList.remove("hidden");
-    };
-
-    function createInitialSeats(creatorProfile) {
-      const colors = ["red", "green", "yellow", "blue"];
-      return [0, 1, 2, 3].map(idx => idx === 0 ? {
-        seatIndex: 0,
-        uid: creatorProfile.uid,
-        username: creatorProfile.username,
-        isBot: false,
-        leftAfterPay: false,
-        idleTurns: 0,
-        color: colors[0],
-        ludoPos: 0,
-        unoHand: generateUnoHand(7)
-      } : {
-        seatIndex: idx,
-        uid: null,
-        username: "مقعد فارغ",
-        isBot: false,
-        leftAfterPay: false,
-        idleTurns: 0,
-        color: colors[idx],
-        ludoPos: 0,
-        unoHand: generateUnoHand(7)
-      });
-    }
+    window.backToGamesCatalog = () => { document.getElementById("gameIntroView").classList.add("hidden"); document.getElementById("contestsGamesMainView").classList.remove("hidden"); };
 
     window.createGameRoom = async function() {
       if (!currentProfile) return;
-      const msgEl = document.getElementById("gameLobbyMsg");
-      msgEl.textContent = "";
-      const fee = Number(appSettings.entryFee ?? DEFAULT_GAME_ECONOMY.entryFee ?? 50);
-      const prize = Number(appSettings.winPrize ?? DEFAULT_GAME_ECONOMY.winPrize ?? 100);
+      const fee = Number(appSettings.entryFee ?? 50);
+      const prize = Number(appSettings.winPrize ?? 100);
       const gType = pendingGameType || "uno";
-
       try {
         const roomRef = doc(collection(db, "rooms"));
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const uSnap = await tx.get(uRef);
-          if (!uSnap.exists()) throw new Error("الملف الشخصي غير موجود");
           const coins = Number(uSnap.data()?.coins ?? 0);
-          if (coins < fee) {
-            throw new Error("عملاتك غير كافية");
-          }
+          if (coins < fee) throw new Error("عملاتك غير كافية");
           const nowMs = Date.now();
+          const colors = ["red", "green", "yellow", "blue"];
           tx.update(uRef, { coins: coins - fee });
           tx.set(roomRef, {
-            gameType: gType,
-            hostUid: currentProfile.uid,
-            entryFee: fee,
-            winPrize: prize,
-            status: "active",
-            createdAt: serverTimestamp(),
-            createdAtMs: nowMs,
-            turnSeat: 0,
-            turnDirection: 1,
-            turnStartedAtMs: nowMs,
-            lastDice: 1,
-            topCard: { color: "red", val: "5" },
-            winnerSeat: null,
-            prizeDistributed: false,
-            seats: createInitialSeats(currentProfile)
+            gameType: gType, hostUid: currentProfile.uid, entryFee: fee, winPrize: prize, status: "active",
+            createdAtMs: nowMs, turnSeat: 0, turnDirection: 1, turnStartedAtMs: nowMs, lastDice: 1,
+            topCard: { color: "red", val: "5" }, winnerSeat: null, prizeDistributed: false,
+            seats: [0, 1, 2, 3].map(i => ({ seatIndex: i, uid: i === 0 ? currentProfile.uid : null, username: i === 0 ? currentProfile.username : "مقعد فارغ", isBot: false, leftAfterPay: false, idleTurns: 0, color: colors[i], ludoPos: 0, unoHand: generateUnoHand(7) }))
           });
         });
         subscribeToRoom(roomRef.id);
       } catch (err) {
-        msgEl.textContent = err.message === "عملاتك غير كافية" ? "عملاتك غير كافية" : (err.message || "تعذر إنشاء الغرفة");
+        document.getElementById("gameLobbyMsg").textContent = err.message;
       }
     };
 
     window.joinAvailableRoom = async function(targetRoomId = null, preferredSeat = null) {
       if (!currentProfile) return;
-      const msgEl = document.getElementById("gameLobbyMsg");
-      msgEl.textContent = "";
       const gType = pendingGameType || "uno";
-
       let roomIdToJoin = targetRoomId;
       if (!roomIdToJoin) {
         const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
-        const candidates = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(r => r.gameType === gType && Array.isArray(r.seats) && r.seats.some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
-        if (!candidates.length) {
-          msgEl.textContent = "لا توجد غرف متاحة حالياً، أنشئ غرفة جديدة.";
-          return;
-        }
-        roomIdToJoin = candidates[0].id;
+        const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
+        if (!found) { document.getElementById("gameLobbyMsg").textContent = "لا توجد غرف متاحة حالياً."; return; }
+        roomIdToJoin = found.id;
       }
-
       try {
         await runTransaction(db, async (tx) => {
           const rRef = doc(db, "rooms", roomIdToJoin);
           const uRef = doc(db, "users", currentProfile.uid);
           const [rSnap, uSnap] = await Promise.all([tx.get(rRef), tx.get(uRef)]);
-          if (!rSnap.exists()) throw new Error("الغرفة غير موجودة");
           const room = rSnap.data();
-          if (room.status !== "active") throw new Error("انتهت هذه المباراة");
-
-          const fee = Number(room.entryFee ?? appSettings.entryFee ?? 50);
+          const fee = Number(room.entryFee ?? 50);
           const coins = Number(uSnap.data()?.coins ?? 0);
           const seats = [...(room.seats || [])];
-
           const existingIdx = seats.findIndex(s => s.uid === currentProfile.uid);
           if (existingIdx !== -1) {
-            seats[existingIdx] = {
-              ...seats[existingIdx],
-              username: currentProfile.username,
-              isBot: false,
-              leftAfterPay: false,
-              idleTurns: 0
-            };
-            tx.update(rRef, { seats });
-            return;
+            seats[existingIdx] = { ...seats[existingIdx], username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
+            tx.update(rRef, { seats }); return;
           }
-
-          if (coins < fee) {
-            throw new Error("عملاتك غير كافية");
-          }
-
-          let seatIdx = -1;
-          if (preferredSeat !== null && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot)) {
-            seatIdx = preferredSeat;
-          } else {
-            seatIdx = seats.findIndex(s => !s.uid || s.isBot);
-          }
+          if (coins < fee) throw new Error("عملاتك غير كافية");
+          const seatIdx = (preferredSeat !== null && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot)) ? preferredSeat : seats.findIndex(s => !s.uid || s.isBot);
           if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة");
-
           tx.update(uRef, { coins: coins - fee });
-          seats[seatIdx] = {
-            ...seats[seatIdx],
-            seatIndex: seatIdx,
-            uid: currentProfile.uid,
-            username: currentProfile.username,
-            isBot: false,
-            leftAfterPay: false,
-            idleTurns: 0
-          };
+          seats[seatIdx] = { ...seats[seatIdx], seatIndex: seatIdx, uid: currentProfile.uid, username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
           tx.update(rRef, { seats });
         });
         pendingGameType = null;
         subscribeToRoom(roomIdToJoin);
       } catch (err) {
-        const displayErr = err.message === "عملاتك غير كافية" ? "عملاتك غير كافية" : (err.message || "تعذر الانضمام");
-        if (activeRoomId) {
-          setGameStatusNote(displayErr);
-        } else {
-          msgEl.textContent = displayErr;
-        }
+        if (activeRoomId) setGameStatusNote(err.message); else document.getElementById("gameLobbyMsg").textContent = err.message;
       }
     };
 
     function subscribeToRoom(roomId) {
-      activeRoomId = roomId;
-      setGameStatusNote("");
+      activeRoomId = roomId; setGameStatusNote("");
       document.getElementById("gameIntroView").classList.add("hidden");
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.remove("hidden");
-
       if (roomUnsub) roomUnsub();
       if (gameTimerInterval) clearInterval(gameTimerInterval);
-
       roomUnsub = onSnapshot(doc(db, "rooms", roomId), (snap) => {
-        if (!snap.exists()) {
-          activeRoomId = null;
-          document.getElementById("activeGameRoomView").classList.add("hidden");
-          document.getElementById("contestsGamesMainView").classList.remove("hidden");
-          return;
-        }
+        if (!snap.exists()) { activeRoomId = null; document.getElementById("activeGameRoomView").classList.add("hidden"); document.getElementById("contestsGamesMainView").classList.remove("hidden"); return; }
         renderActiveRoom(roomId, snap.data());
       });
-
       gameTimerInterval = setInterval(() => enforceRoomTimers(roomId), 1000);
     }
 
@@ -2372,175 +1703,84 @@
       const hand = [...(seats[seatIdx].unoHand || [])];
       let nextTop = room.topCard || { color: "red", val: "5" };
       let stepAdvance = 1;
-
       if (cardIdx !== null && hand[cardIdx]) {
         const played = hand.splice(cardIdx, 1)[0];
-        nextTop = played;
-        seats[seatIdx].unoHand = hand;
-        seats[seatIdx].idleTurns = 0;
-
-        if (hand.length === 0) {
-          await finishGameWithWinner(roomId, room, seats, seatIdx);
-          return;
-        }
-
-        if (played.val === "rev") {
-          direction = direction * -1;
-        } else if (played.val === "skip") {
-          stepAdvance = 2;
-        } else if (played.val === "+2") {
-          const victimIdx = getNextSeatIndex(seatIdx, direction);
-          const victimHand = [...(seats[victimIdx].unoHand || []), randomUnoCard(), randomUnoCard()];
-          seats[victimIdx].unoHand = victimHand;
+        nextTop = played; seats[seatIdx].unoHand = hand; seats[seatIdx].idleTurns = 0;
+        if (hand.length === 0) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
+        if (played.val === "rev") direction *= -1;
+        else if (played.val === "skip") stepAdvance = 2;
+        else if (played.val === "+2") {
+          const vIdx = getNextSeatIndex(seatIdx, direction);
+          seats[vIdx].unoHand = [...(seats[vIdx].unoHand || []), randomUnoCard(), randomUnoCard()];
           stepAdvance = 2;
         }
-      } else {
-        hand.push(randomUnoCard());
-        seats[seatIdx].unoHand = hand;
-      }
-
+      } else hand.push(randomUnoCard()), seats[seatIdx].unoHand = hand;
       let nextTurn = seatIdx;
-      for (let i = 0; i < stepAdvance; i++) {
-        nextTurn = getNextSeatIndex(nextTurn, direction);
-      }
-
-      await updateDoc(doc(db, "rooms", roomId), {
-        seats,
-        topCard: nextTop,
-        turnDirection: direction,
-        turnSeat: nextTurn,
-        turnStartedAtMs: Date.now()
-      });
+      for (let i = 0; i < stepAdvance; i++) nextTurn = getNextSeatIndex(nextTurn, direction);
+      await updateDoc(doc(db, "rooms", roomId), { seats, topCard: nextTop, turnDirection: direction, turnSeat: nextTurn, turnStartedAtMs: Date.now() });
     }
 
     async function applyLudoTurnMove(roomId, room, seats, seatIdx) {
       const dice = Math.floor(Math.random() * 6) + 1;
       seats[seatIdx].ludoPos = Math.min(56, (seats[seatIdx].ludoPos || 0) + dice);
       seats[seatIdx].idleTurns = 0;
-
-      if (seats[seatIdx].ludoPos >= 56) {
-        await finishGameWithWinner(roomId, room, seats, seatIdx);
-        return;
-      }
-
-      const nextSeat = dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1);
-      await updateDoc(doc(db, "rooms", roomId), {
-        seats,
-        lastDice: dice,
-        turnSeat: nextSeat,
-        turnStartedAtMs: Date.now()
-      });
+      if (seats[seatIdx].ludoPos >= 56) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
+      await updateDoc(doc(db, "rooms", roomId), { seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1), turnStartedAtMs: Date.now() });
     }
 
     async function enforceRoomTimers(roomId) {
       if (botStepBusy || !currentProfile) return;
       const rRef = doc(db, "rooms", roomId);
       const rSnap = await getDoc(rRef);
-      if (!rSnap.exists()) return;
+      if (!rSnap.exists() || rSnap.data().status !== "active") return;
       const room = rSnap.data();
-      if (room.status !== "active") return;
-
       const now = Date.now();
       const seats = [...(room.seats || [])];
-      let changed = false;
-
       if (now - (room.createdAtMs || now) >= 5 * 60 * 1000) {
-        seats.forEach((s, i) => {
-          if (!s.uid) {
-            seats[i] = { ...s, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false };
-            changed = true;
-          }
-        });
+        seats.forEach((s, i) => { if (!s.uid) seats[i] = { ...s, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false }; });
       }
-
       const limitMs = room.gameType === "uno" ? 15000 : 20000;
       const turnSeat = room.turnSeat || 0;
       const curSeat = seats[turnSeat];
       const isHost = room.hostUid === currentProfile.uid;
-
-      if (curSeat && curSeat.isBot && now - (room.turnStartedAtMs || now) >= 2000) {
-        if (!isHost) return;
+      if (curSeat?.isBot && now - (room.turnStartedAtMs || now) >= 2000 && isHost) {
         botStepBusy = true;
         try {
-          if (room.gameType === "ludo") {
-            await applyLudoTurnMove(roomId, room, seats, turnSeat);
-          } else {
-            const playableIdx = (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard));
-            await applyUnoTurnMove(roomId, room, seats, turnSeat, playableIdx >= 0 ? playableIdx : null);
-          }
-        } finally {
-          botStepBusy = false;
-        }
-        return;
-      }
-
-      if (now - (room.turnStartedAtMs || now) >= limitMs) {
-        const canAdvance = isHost || (curSeat && curSeat.uid === currentProfile.uid);
-        if (!canAdvance) return;
+          if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
+          else await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
+        } finally { botStepBusy = false; }
+      } else if (now - (room.turnStartedAtMs || now) >= limitMs && (isHost || curSeat?.uid === currentProfile.uid)) {
         botStepBusy = true;
         try {
           if (curSeat && !curSeat.isBot && curSeat.uid) {
             curSeat.idleTurns = (curSeat.idleTurns || 0) + 1;
-            if (curSeat.idleTurns >= 2) {
-              curSeat.isBot = true;
-              curSeat.leftAfterPay = true;
-              curSeat.username = `${curSeat.username} (بوت)`;
-            }
+            if (curSeat.idleTurns >= 2) { curSeat.isBot = true; curSeat.leftAfterPay = true; curSeat.username = `${curSeat.username} (بوت)`; }
           }
-          if (room.gameType === "ludo") {
-            await applyLudoTurnMove(roomId, room, seats, turnSeat);
-          } else {
-            await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
-          }
-        } finally {
-          botStepBusy = false;
-        }
-        return;
-      }
-
-      if (changed && isHost) {
-        await updateDoc(rRef, { seats });
+          if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
+          else await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
+        } finally { botStepBusy = false; }
       }
     }
 
     async function finishGameWithWinner(roomId, room, seats, winIdx) {
-      const prize = Number(room.winPrize ?? appSettings.winPrize ?? 100);
+      const prize = Number(room.winPrize ?? 100);
       const winnerSeat = seats[winIdx];
-
       await runTransaction(db, async (tx) => {
         const rRef = doc(db, "rooms", roomId);
         const rSnap = await tx.get(rRef);
         if (!rSnap.exists()) return;
-        const latestRoom = rSnap.data();
-        if (latestRoom.prizeDistributed) {
-          tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats });
-          return;
-        }
-
+        if (rSnap.data().prizeDistributed) { tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats }); return; }
         tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats, prizeDistributed: true });
-
-        if (!winnerSeat || winnerSeat.isBot || !winnerSeat.uid || String(winnerSeat.uid).startsWith("bot_")) {
-          return;
-        }
-
+        if (!winnerSeat || winnerSeat.isBot || !winnerSeat.uid) return;
         if (winnerSeat.leftAfterPay) {
-          const otherPlayers = seats.filter((_, idx) => idx !== winIdx && !seats[idx].isBot && seats[idx].uid && !String(seats[idx].uid).startsWith("bot_"));
-          if (otherPlayers.length > 0) {
-            const share = Math.floor(prize / otherPlayers.length);
-            for (const p of otherPlayers) {
-              const pRef = doc(db, "users", p.uid);
-              const pSnap = await tx.get(pRef);
-              if (pSnap.exists()) {
-                tx.update(pRef, { coins: Number(pSnap.data().coins || 0) + share });
-              }
-            }
+          const others = seats.filter((_, idx) => idx !== winIdx && !seats[idx].isBot && seats[idx].uid);
+          if (others.length) {
+            const share = Math.floor(prize / others.length);
+            for (const p of others) { const pRef = doc(db, "users", p.uid); const pSnap = await tx.get(pRef); if (pSnap.exists()) tx.update(pRef, { coins: Number(pSnap.data().coins || 0) + share }); }
           }
         } else {
-          const wRef = doc(db, "users", winnerSeat.uid);
-          const wSnap = await tx.get(wRef);
-          if (wSnap.exists()) {
-            tx.update(wRef, { coins: Number(wSnap.data().coins || 0) + prize });
-          }
+          const wRef = doc(db, "users", winnerSeat.uid); const wSnap = await tx.get(wRef);
+          if (wSnap.exists()) tx.update(wRef, { coins: Number(wSnap.data().coins || 0) + prize });
         }
       });
     }
@@ -2549,526 +1789,124 @@
       const limitSec = room.gameType === "uno" ? 15 : 20;
       const remSec = Math.max(0, limitSec - Math.floor((Date.now() - (room.turnStartedAtMs || Date.now())) / 1000));
       document.getElementById("roomGameBadge").textContent = room.gameType === "uno" ? "🃏 أونو" : "🎲 لودو";
-      document.getElementById("roomTimerText").textContent = room.status === "finished"
-        ? `انتهت المباراة — الفائز مقعد #${(room.winnerSeat ?? 0) + 1}`
-        : `الدور للمقعد #${(room.turnSeat || 0) + 1} • الوقت: ${remSec}ث`;
-
+      document.getElementById("roomTimerText").textContent = room.status === "finished" ? `انتهت المباراة — الفائز مقعد #${(room.winnerSeat ?? 0) + 1}` : `الدور للمقعد #${(room.turnSeat || 0) + 1} • الوقت: ${remSec}ث`;
       const seats = room.seats || [];
-      document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => {
-        const isTurn = room.turnSeat === idx && room.status === "active";
-        const inviteBtn = !s.uid && currentProfile
-          ? `<button class="btn btn-dark" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="inviteFriendToSeat('${roomId}', ${idx})">دعوة صديق</button>`
-          : (s.isBot && s.uid !== currentProfile?.uid && room.status === "active"
-            ? `<button class="btn btn-gold" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="joinAvailableRoom('${roomId}', ${idx})">دخول مكان البوت (${room.entryFee ?? 50} عملة)</button>`
-            : "");
-        return `<div class="card" style="margin:0; border-color:${isTurn ? '#fbbf24' : 'var(--border)'};">
-          <div style="font-weight:800;">مقعد ${idx + 1} (${s.color})</div>
-          <div style="font-size:13px; margin-top:3px;">${s.username}</div>
-          ${inviteBtn}
-        </div>`;
-      }).join("");
-
+      document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => `<div class="card" style="margin:0; border-color:${room.turnSeat === idx && room.status === "active" ? '#fbbf24' : 'var(--border)'};"><div style="font-weight:800;">مقعد ${idx + 1} (${s.color})</div><div style="font-size:13px; margin-top:3px;">${s.username}</div></div>`).join("");
       const board = document.getElementById("liveGameBoard");
       const mySeat = seats.find(s => s.uid === currentProfile?.uid && !s.isBot);
       const isMyTurn = Boolean(mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active");
-
       if (room.gameType === "uno") {
         const top = room.topCard || { color: "red", val: "5" };
-        board.innerHTML = `<div style="text-align:center; margin-bottom:10px;">
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">البطاقة الحالية على الطاولة</div>
-          <span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span>
-        </div>
-        ${mySeat ? `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:12px; font-weight:700;">أوراقك (${(mySeat.unoHand || []).length}) ${isMyTurn ? "• دورك الآن" : ""}</span>
-          <button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button>
-        </div>
-        <div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => {
-          const valid = canPlayUnoCard(c, top);
-          return `<div class="uno-card" style="background:${c.color}; opacity:${valid ? '1' : '0.55'};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`;
-        }).join("")}</div>` : ""}`;
+        board.innerHTML = `<div style="text-align:center; margin-bottom:10px;"><span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span></div>` + (mySeat ? `<div style="margin-bottom:6px;"><button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button></div><div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => `<div class="uno-card" style="background:${c.color};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`).join("")}</div>` : "");
       } else {
-        board.innerHTML = `<div class="ludo-board">${seats.map(s => {
-          const pct = Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100));
-          return `<div class="ludo-home" style="background:${s.color}22;">
-            <strong>${s.username}</strong> (${s.color})
-            <div style="font-size:12px; margin-top:4px;">تقدم الحجر: ${s.ludoPos || 0} / 56</div>
-            <div class="ludo-track"><div class="ludo-fill" style="width:${pct}%;"></div></div>
-          </div>`;
-        }).join("")}</div>
-        <button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">
-          🎲 رمي النرد وتحريك الحجر (النرد السابق: ${room.lastDice || 1})
-        </button>`;
+        board.innerHTML = `<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
       }
     }
 
-    window.drawUnoCard = async function(roomId, seatIdx) {
-      if (roomActionBusy) return;
-      roomActionBusy = true;
-      setGameStatusNote("");
-      try {
-        const rRef = doc(db, "rooms", roomId);
-        const rSnap = await getDoc(rRef);
-        if (!rSnap.exists()) return;
-        const room = rSnap.data();
-        if (room.turnSeat !== seatIdx || room.status !== "active") return;
-        await applyUnoTurnMove(roomId, room, [...(room.seats || [])], seatIdx, null);
-      } finally {
-        roomActionBusy = false;
-      }
+    window.drawUnoCard = async (roomId, seatIdx) => {
+      if (roomActionBusy) return; roomActionBusy = true;
+      try { const rSnap = await getDoc(doc(db, "rooms", roomId)); if (rSnap.exists() && rSnap.data().turnSeat === seatIdx) await applyUnoTurnMove(roomId, rSnap.data(), [...(rSnap.data().seats || [])], seatIdx, null); } finally { roomActionBusy = false; }
     };
-
-    window.playUnoCard = async function(roomId, seatIdx, cardIdx) {
-      if (roomActionBusy) return;
-      roomActionBusy = true;
-      setGameStatusNote("");
+    window.playUnoCard = async (roomId, seatIdx, cardIdx) => {
+      if (roomActionBusy) return; roomActionBusy = true;
       try {
-        const rRef = doc(db, "rooms", roomId);
-        const rSnap = await getDoc(rRef);
-        if (!rSnap.exists()) return;
-        const room = rSnap.data();
-        if (room.turnSeat !== seatIdx || room.status !== "active") return;
-
-        const seats = [...(room.seats || [])];
-        const chosenCard = (seats[seatIdx]?.unoHand || [])[cardIdx];
-        if (!chosenCard) return;
-
-        if (!canPlayUnoCard(chosenCard, room.topCard)) {
-          setGameStatusNote("هذه البطاقة لا تطابق اللون أو القيمة الحالية؛ اختر بطاقة مطابقة أو اسحب ورقة.");
-          return;
-        }
-
+        const rSnap = await getDoc(doc(db, "rooms", roomId));
+        if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
+        const room = rSnap.data(); const seats = [...(room.seats || [])];
+        if (!canPlayUnoCard((seats[seatIdx]?.unoHand || [])[cardIdx], room.topCard)) { setGameStatusNote("بطاقة غير مطابقة."); return; }
         await applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx);
-      } finally {
-        roomActionBusy = false;
-      }
+      } finally { roomActionBusy = false; }
     };
-
-    window.rollLudoDice = async function(roomId, seatIdx) {
-      if (roomActionBusy) return;
-      roomActionBusy = true;
-      setGameStatusNote("");
-      try {
-        const rRef = doc(db, "rooms", roomId);
-        const rSnap = await getDoc(rRef);
-        if (!rSnap.exists()) return;
-        const room = rSnap.data();
-        if (room.turnSeat !== seatIdx || room.status !== "active") return;
-
-        await applyLudoTurnMove(roomId, room, [...(room.seats || [])], seatIdx);
-      } finally {
-        roomActionBusy = false;
-      }
+    window.rollLudoDice = async (roomId, seatIdx) => {
+      if (roomActionBusy) return; roomActionBusy = true;
+      try { const rSnap = await getDoc(doc(db, "rooms", roomId)); if (rSnap.exists() && rSnap.data().turnSeat === seatIdx) await applyLudoTurnMove(roomId, rSnap.data(), [...(rSnap.data().seats || [])], seatIdx); } finally { roomActionBusy = false; }
     };
-
-    window.inviteFriendToSeat = async function(roomId, seatIdx) {
-      const friendUid = prompt("أدخل UID الصديق لدعوته إلى المقعد:");
-      if (!friendUid || !currentProfile) return;
-      const cleanUid = friendUid.trim();
-      const dupSnap = await getDocs(query(
-        collection(db, "friend_requests"),
-        where("fromUid", "==", currentProfile.uid),
-        where("toUid", "==", cleanUid),
-        where("type", "==", "game_invite"),
-        where("roomId", "==", roomId),
-        where("status", "==", "pending")
-      ));
-      if (!dupSnap.empty) {
-        alert("تم إرسال دعوة مسبقة إلى هذا الصديق لهذه الغرفة.");
-        return;
-      }
-      await addDoc(collection(db, "friend_requests"), {
-        type: "game_invite",
-        fromUid: currentProfile.uid,
-        fromUsername: currentProfile.username,
-        toUid: cleanUid,
-        roomId,
-        seatIdx,
-        status: "pending",
-        createdAt: serverTimestamp()
-      });
-      alert("تم إرسال الدعوة إلى إشعارات الصديق.");
-    };
-
-    window.leaveGameRoom = async function() {
+    window.leaveGameRoom = async () => {
       if (!activeRoomId || !currentProfile) return;
-      const roomToLeave = activeRoomId;
-      activeRoomId = null;
-      if (roomUnsub) {
-        roomUnsub();
-        roomUnsub = null;
-      }
-      if (gameTimerInterval) {
-        clearInterval(gameTimerInterval);
-        gameTimerInterval = null;
-      }
+      const rid = activeRoomId; activeRoomId = null;
+      if (roomUnsub) roomUnsub(); if (gameTimerInterval) clearInterval(gameTimerInterval);
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("contestsGamesMainView").classList.remove("hidden");
-
-      const rRef = doc(db, "rooms", roomToLeave);
-      const rSnap = await getDoc(rRef);
-      if (rSnap.exists()) {
-        const room = rSnap.data();
-        const seats = (room.seats || []).map(s => s.uid === currentProfile.uid ? {
-          ...s, isBot: true, leftAfterPay: true, username: `${s.username} (بوت)`
-        } : s);
-        await updateDoc(rRef, { seats }).catch(() => {});
-      }
+      const rSnap = await getDoc(doc(db, "rooms", rid));
+      if (rSnap.exists()) await updateDoc(doc(db, "rooms", rid), { seats: (rSnap.data().seats || []).map(s => s.uid === currentProfile.uid ? { ...s, isBot: true, leftAfterPay: true, username: `${s.username} (بوت)` } : s) }).catch(() => {});
     };
 
-    // ==================== المحادثات وطلبات الصداقة والحضور والفرق ====================
-    let usersCache = {};
-    let adminBroadcastsCache = [];
-    let incomingRequestsCache = [];
-    let outgoingPendingFriendUids = new Set();
-    let usersListUnsub = null;
-    let incomingReqUnsub = null;
-    let outgoingReqUnsub = null;
-    let adminBroadcastsUnsub = null;
-
+    // ==================== المحادثات والفرق ====================
     function subscribeSocialAndNotifications() {
-      if (!currentProfile) return;
-
-      if (!usersListUnsub) {
-        usersListUnsub = onSnapshot(collection(db, "users"), (snap) => {
-          usersCache = {};
-          snap.forEach(d => { usersCache[d.id] = { id: d.id, ...d.data() }; });
-          if (currentProfile && usersCache[currentProfile.uid]) {
-            currentProfile = { ...currentProfile, ...usersCache[currentProfile.uid] };
-            renderProfileUI();
-          }
-          renderTop100Leaderboard();
-          renderFriendsAndChatsList();
-          if (activeChatPeerId && activeChatPeerId !== "OFFICIAL_ADMIN") {
-            const peer = usersCache[activeChatPeerId];
-            if (peer) {
-              document.getElementById("chatPeerName").textContent = peer.username || "صديق";
-              document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peer);
-            }
-          }
-        });
-      }
-
-      if (incomingReqUnsub) incomingReqUnsub();
-      incomingReqUnsub = onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
-        const bySender = new Map();
-        snap.docs.forEach(d => {
-          const item = { id: d.id, ...d.data() };
-          if (item.status !== "pending") return;
-          const key = item.type === "game_invite"
-            ? `invite_${item.fromUid}_${item.roomId}`
-            : `friend_${item.fromUid}`;
-          if (!bySender.has(key)) {
-            bySender.set(key, item);
-          }
-        });
-        incomingRequestsCache = Array.from(bySender.values());
+      onSnapshot(collection(db, "users"), (snap) => {
+        usersCache = {}; snap.forEach(d => { usersCache[d.id] = { id: d.id, ...d.data() }; });
+        if (currentProfile && usersCache[currentProfile.uid]) { currentProfile = { ...currentProfile, ...usersCache[currentProfile.uid] }; renderProfileUI(); }
+        renderTop100Leaderboard(); renderFriendsAndChatsList();
+      });
+      onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
+        incomingRequestsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.status === "pending");
         renderIncomingRequests();
       });
-
-      if (outgoingReqUnsub) outgoingReqUnsub();
-      outgoingReqUnsub = onSnapshot(query(collection(db, "friend_requests"), where("fromUid", "==", currentProfile.uid)), (snap) => {
-        const nextSet = new Set();
-        snap.forEach(d => {
-          const item = d.data();
-          if (item.type === "friend" && item.status === "pending" && item.toUid) {
-            nextSet.add(item.toUid);
-          }
-        });
-        outgoingPendingFriendUids = nextSet;
-        if (!document.getElementById("friendSearchPanel").classList.contains("hidden")) {
-          liveSearchFriends();
-        }
+      onSnapshot(query(collection(db, "friend_requests"), where("fromUid", "==", currentProfile.uid)), (snap) => {
+        outgoingPendingFriendUids = new Set(snap.docs.map(d => d.data()).filter(r => r.type === "friend" && r.status === "pending").map(r => r.toUid));
       });
-
-      if (!adminBroadcastsUnsub) {
-        adminBroadcastsUnsub = onSnapshot(query(collection(db, "admin_messages"), orderBy("createdAt", "desc"), limit(30)), (snap) => {
-          adminBroadcastsCache = snap.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .filter(m => !m.targetUid || (currentProfile && m.targetUid === currentProfile.uid));
-          renderFriendsAndChatsList();
-        });
-      }
+      onSnapshot(query(collection(db, "admin_messages"), orderBy("createdAt", "desc"), limit(30)), (snap) => {
+        adminBroadcastsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => !m.targetUid || m.targetUid === currentProfile.uid);
+        renderFriendsAndChatsList();
+      });
     }
 
     function renderIncomingRequests() {
       const box = document.getElementById("incomingRequestsBox");
-      if (!box) return;
-      if (!incomingRequestsCache.length) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = `<div class="card">${incomingRequestsCache.map(req => {
-        if (req.type === "game_invite") {
-          return `<div style="padding:8px 0; border-bottom:1px solid var(--border);">
-            <div>دعوة لعبة من <strong>${req.fromUsername}</strong></div>
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button class="btn btn-gold" style="padding:5px 10px; font-size:12px;" onclick="acceptGameInvite('${req.id}', '${req.roomId}', ${req.seatIdx})">قبول ودفع الرسوم</button>
-              <button class="btn btn-dark" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
-            </div>
-          </div>`;
-        }
-        return `<div style="padding:8px 0; border-bottom:1px solid var(--border);">
-          <div>طلب صداقة من <strong>${req.fromUsername}</strong></div>
-          <div style="display:flex; gap:8px; margin-top:6px;">
-            <button class="btn btn-success" style="padding:5px 10px; font-size:12px;" onclick="acceptFriendRequest('${req.id}', '${req.fromUid}')">موافقة</button>
-            <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
-          </div>
-        </div>`;
-      }).join("")}</div>`;
+      if (!incomingRequestsCache.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div class="card">${incomingRequestsCache.map(req => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;"><span>طلب صداقة من <strong>${req.fromUsername}</strong></span><div style="display:flex; gap:6px;"><button class="btn btn-success" style="padding:4px 9px; font-size:11px;" onclick="acceptFriendRequest('${req.id}', '${req.fromUid}')">موافقة</button><button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="rejectRequest('${req.id}')">رفض</button></div></div>`).join("")}</div>`;
     }
 
-    window.toggleFriendSearchBar = function() {
-      const panel = document.getElementById("friendSearchPanel");
-      panel.classList.toggle("hidden");
-      if (!panel.classList.contains("hidden")) {
-        document.getElementById("friendSearchInput").focus();
-      }
-    };
-
-    window.liveSearchFriends = function() {
+    window.toggleFriendSearchBar = () => document.getElementById("friendSearchPanel").classList.toggle("hidden");
+    window.liveSearchFriends = () => {
       const qVal = (document.getElementById("friendSearchInput").value || "").trim();
       const resBox = document.getElementById("friendSearchResults");
-      if (!qVal || !currentProfile) {
-        resBox.innerHTML = "";
-        return;
-      }
-
+      if (!qVal) { resBox.innerHTML = ""; return; }
       const lower = qVal.toLowerCase();
-      const isExactId = /^\d+$/.test(qVal);
-      if (!isExactId && qVal.length < 3) {
-        resBox.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">اكتب 3 أحرف على الأقل أو الـ ID للبحث.</div>`;
-        return;
-      }
-
-      const matches = Object.values(usersCache).filter(u => {
-        if (!u || u.uid === currentProfile.uid) return false;
-        const name = (u.username || "").toLowerCase();
-        const id8 = String(u.id8 || "");
-        if (isExactId) return id8 === qVal || name.includes(lower);
-        return name.startsWith(lower) || name === lower || id8 === qVal;
-      });
-
-      if (!matches.length) {
-        resBox.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">لا توجد نتائج مطابقة.</div>`;
-        return;
-      }
-
-      resBox.innerHTML = matches.map(u => {
-        const alreadyFriend = (currentProfile.friends || []).includes(u.uid);
-        const alreadySent = outgoingPendingFriendUids.has(u.uid);
-        const hasIncoming = incomingRequestsCache.some(r => r.type === "friend" && r.fromUid === u.uid);
-        let actionControl = "";
-        if (alreadyFriend) {
-          actionControl = `<span style="font-size:12px; color:#34d399; font-weight:700;">صديق</span>`;
-        } else if (alreadySent) {
-          actionControl = `<span style="font-size:12px; color:#fbbf24; font-weight:700;">تم الإرسال</span>`;
-        } else if (hasIncoming) {
-          actionControl = `<span style="font-size:12px; color:#93c5fd; font-weight:700;">بانتظار موافقتك</span>`;
-        } else {
-          actionControl = `<button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="sendFriendRequestToUser('${u.uid}', '${(u.username || '').replace(/'/g, "\\'")}')">إضافة صديق</button>`;
-        }
-        return `<div class="leaderboard-item">
-          <div>
-            <strong>${u.username}</strong>
-            <div class="status-sub">ID: ${u.id8 || "-"} • ${formatLastSeenText(u)}</div>
-          </div>
-          ${actionControl}
-        </div>`;
-      }).join("");
+      const matches = Object.values(usersCache).filter(u => u.uid !== currentProfile.uid && (String(u.id8 || "") === qVal || (qVal.length >= 3 && (u.username || "").toLowerCase().includes(lower))));
+      resBox.innerHTML = matches.map(u => `<div class="leaderboard-item"><div><strong>${u.username}</strong><div class="status-sub">ID: ${u.id8 || "-"}</div></div><button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="sendFriendRequestToUser('${u.uid}', '${u.username}')">إضافة صديق</button></div>`).join("") || `<div class="status-sub">لا توجد نتائج.</div>`;
     };
 
-    window.sendFriendRequestToUser = async function(targetUid, targetUsername) {
-      if (!currentProfile || !targetUid || targetUid === currentProfile.uid) return;
-      if ((currentProfile.friends || []).includes(targetUid)) {
-        alert("هذا المستخدم صديقك بالفعل.");
-        return;
-      }
-      if (outgoingPendingFriendUids.has(targetUid)) {
-        alert("تم إرسال طلب الصداقة مسبقاً.");
-        return;
-      }
-
-      const existingOutSnap = await getDocs(query(
-        collection(db, "friend_requests"),
-        where("fromUid", "==", currentProfile.uid),
-        where("toUid", "==", targetUid),
-        where("type", "==", "friend")
-      ));
-      const hasPendingOrAccepted = existingOutSnap.docs.some(d => ["pending", "accepted"].includes(d.data().status));
-      if (hasPendingOrAccepted) {
-        outgoingPendingFriendUids.add(targetUid);
-        liveSearchFriends();
-        return;
-      }
-
+    window.sendFriendRequestToUser = async (targetUid, targetUsername) => {
+      if (outgoingPendingFriendUids.has(targetUid)) return alert("تم إرسال الطلب مسبقاً.");
       outgoingPendingFriendUids.add(targetUid);
-      liveSearchFriends();
-
-      await addDoc(collection(db, "friend_requests"), {
-        type: "friend",
-        fromUid: currentProfile.uid,
-        fromUsername: currentProfile.username,
-        toUid: targetUid,
-        status: "pending",
-        createdAt: serverTimestamp()
-      });
+      await addDoc(collection(db, "friend_requests"), { type: "friend", fromUid: currentProfile.uid, fromUsername: currentProfile.username, toUid: targetUid, status: "pending", createdAt: serverTimestamp() });
       alert(`تم إرسال طلب الصداقة إلى ${targetUsername}.`);
     };
 
-    window.acceptFriendRequest = async function(reqId, fromUid) {
-      if (!currentProfile || !fromUid) return;
-      try {
-        const batch = writeBatch(db);
-        const reqRef = doc(db, "friend_requests", reqId);
-        const myRef = doc(db, "users", currentProfile.uid);
-        const peerRef = doc(db, "users", fromUid);
-
-        batch.update(reqRef, { status: "accepted", acceptedAt: serverTimestamp() });
-        batch.update(myRef, { friends: arrayUnion(fromUid) });
-        batch.update(peerRef, { friends: arrayUnion(currentProfile.uid) });
-        await batch.commit();
-
-        const allFromPeer = await getDocs(query(
-          collection(db, "friend_requests"),
-          where("fromUid", "==", fromUid),
-          where("toUid", "==", currentProfile.uid),
-          where("type", "==", "friend")
-        ));
-        for (const d of allFromPeer.docs) {
-          if (d.id !== reqId && d.data().status === "pending") {
-            await updateDoc(d.ref, { status: "accepted" }).catch(() => {});
-          }
-        }
-
-        if (!Array.isArray(currentProfile.friends)) currentProfile.friends = [];
-        if (!currentProfile.friends.includes(fromUid)) {
-          currentProfile.friends.push(fromUid);
-        }
-        incomingRequestsCache = incomingRequestsCache.filter(r => !(r.type === "friend" && r.fromUid === fromUid));
-        renderIncomingRequests();
-        renderFriendsAndChatsList();
-      } catch (err) {
-        alert(err.message || "تعذر إتمام قبول الصداقة، حاول مرة أخرى.");
-      }
+    window.acceptFriendRequest = async (reqId, fromUid) => {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "friend_requests", reqId), { status: "accepted" });
+      batch.update(doc(db, "users", currentProfile.uid), { friends: arrayUnion(fromUid) });
+      batch.update(doc(db, "users", fromUid), { friends: arrayUnion(currentProfile.uid) });
+      await batch.commit();
     };
 
-    window.rejectRequest = async function(reqId) {
-      if (!reqId) return;
-      await updateDoc(doc(db, "friend_requests", reqId), { status: "rejected" }).catch(() => {});
-      incomingRequestsCache = incomingRequestsCache.filter(r => r.id !== reqId);
-      renderIncomingRequests();
-    };
-
-    window.acceptGameInvite = async function(reqId, roomId, seatIdx) {
-      await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted" }).catch(() => {});
-      incomingRequestsCache = incomingRequestsCache.filter(r => r.id !== reqId);
-      renderIncomingRequests();
-      switchTab("contests");
-      await joinAvailableRoom(roomId, seatIdx);
-    };
-
-    window.unfriendPeer = async function() {
-      if (!activeChatPeerId || !currentProfile) return;
-      const peerId = activeChatPeerId;
-      await updateDoc(doc(db, "users", currentProfile.uid), { friends: arrayRemove(peerId) }).catch(() => {});
-      await updateDoc(doc(db, "users", peerId), { friends: arrayRemove(currentProfile.uid) }).catch(() => {});
-      currentProfile.friends = (currentProfile.friends || []).filter(id => id !== peerId);
+    window.rejectRequest = async (reqId) => { await updateDoc(doc(db, "friend_requests", reqId), { status: "rejected" }); };
+    window.unfriendPeer = async () => {
+      if (!activeChatPeerId || activeChatPeerId === "OFFICIAL_ADMIN") return;
+      const pid = activeChatPeerId;
+      await updateDoc(doc(db, "users", currentProfile.uid), { friends: arrayRemove(pid) });
+      await updateDoc(doc(db, "users", pid), { friends: arrayRemove(currentProfile.uid) });
       closePrivateChat();
-      renderFriendsAndChatsList();
     };
-
-    function getChatId(uidA, uidB) {
-      return [uidA, uidB].sort().join("_");
-    }
-
-    let chatListeners = {};
-    let unreadByPeer = {};
-    let seenIncomingMsgIds = new Set();
-
-    function updateTotalUnreadBadge() {
-      const totalUnread = Object.values(unreadByPeer).reduce((a, b) => a + Number(b || 0), 0);
-      const badge = document.getElementById("totalUnreadBadge");
-      if (!badge) return;
-      badge.textContent = totalUnread;
-      badge.classList.toggle("hidden", totalUnread <= 0);
-    }
 
     function renderFriendsAndChatsList() {
-      if (!currentProfile) return;
-      const friends = Array.from(new Set(currentProfile.friends || []));
       const listEl = document.getElementById("friendsChatsList");
-
-      friends.forEach(fUid => {
-        if (!chatListeners[fUid]) {
-          const cid = getChatId(currentProfile.uid, fUid);
-          chatListeners[fUid] = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "desc"), limit(25)), (snap) => {
-            let unread = 0;
-            snap.forEach(mDoc => {
-              const m = { id: mDoc.id, ...mDoc.data() };
-              if (m.senderId === fUid && !m.readByMe) {
-                unread += 1;
-                if (!m.deliveredToReceiver) {
-                  updateDoc(doc(db, "chats", cid, "messages", m.id), {
-                    deliveredToReceiver: true,
-                    deliveredAtMs: Date.now()
-                  }).catch(() => {});
-                }
-                if (!seenIncomingMsgIds.has(m.id)) {
-                  seenIncomingMsgIds.add(m.id);
-                  if (m.createdAtMs && (Date.now() - m.createdAtMs < 15000)) {
-                    const senderName = usersCache[fUid]?.username || "صديق";
-                    triggerSmartNotification({
-                      title: senderName,
-                      body: m.text,
-                      chatPeerId: fUid
-                    });
-                  }
-                }
-              }
-            });
-            unreadByPeer[fUid] = unread;
-            updateTotalUnreadBadge();
-            renderFriendsAndChatsList();
-          });
-        }
-      });
-
-      const officialAdminRow = adminBroadcastsCache.length > 0 ? `
-        <div class="leaderboard-item" style="border-color:#3b82f6; background:rgba(37,99,235,0.14); cursor:pointer;" onclick="openOfficialAdminChat()">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-weight:900; color:#60a5fa;">مشرف سؤال</span>
-            ${renderEightStarVerifiedBadge()}
-          </div>
-          <span style="font-size:11px; color:#93c5fd;">رسالة رسمية</span>
-        </div>` : "";
-
-      const friendRows = friends.map(fUid => {
-        const peer = usersCache[fUid] || { username: "صديق", online: false };
-        const unread = unreadByPeer[fUid] || 0;
-        const statusTxt = formatLastSeenText(peer);
-        const onlineDot = isUserTrulyOnline(peer) ? "🟢 " : "";
-        return `<div class="leaderboard-item" style="cursor:pointer;" onclick="openPrivateChat('${fUid}')">
-          <div>
-            <div style="font-weight:800;">${onlineDot}${peer.username || "صديق"}</div>
-            <div class="status-sub">${statusTxt}</div>
-          </div>
-          ${unread > 0 ? `<span class="badge-orange">${unread}</span>` : ""}
-        </div>`;
+      if (!listEl || !currentProfile) return;
+      const friends = Array.from(new Set(currentProfile.friends || []));
+      const adminRow = adminBroadcastsCache.length ? `<div class="leaderboard-item" style="border-color:#3b82f6; cursor:pointer;" onclick="openOfficialAdminChat()"><div style="display:flex; align-items:center; gap:6px;"><span style="font-weight:900; color:#60a5fa;">مشرف سؤال</span>${renderEightStarVerifiedBadge()}</div><span style="font-size:11px; color:#93c5fd;">رسالة رسمية</span></div>` : "";
+      const fRows = friends.map(fUid => {
+        const peer = usersCache[fUid] || { username: "صديق" };
+        return `<div class="leaderboard-item" style="cursor:pointer;" onclick="openPrivateChat('${fUid}')"><div><div style="font-weight:800;">${isUserTrulyOnline(peer) ? "🟢 " : ""}${peer.username || "صديق"}</div><div class="status-sub">${formatLastSeenText(peer)}</div></div></div>`;
       }).join("");
-
-      if (!officialAdminRow && !friendRows) {
-        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px;">لا توجد محادثات بعد. اضغط على عدسة البحث لإضافة صديق.</div>`;
-      } else {
-        listEl.innerHTML = officialAdminRow + friendRows;
-      }
+      listEl.innerHTML = (adminRow + fRows) || `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px;">لا توجد محادثات بعد.</div>`;
     }
 
     let activePrivateChatUnsub = null;
-
-    window.openOfficialAdminChat = function() {
+    window.openOfficialAdminChat = () => {
       activeChatPeerId = "OFFICIAL_ADMIN";
       if (activePrivateChatUnsub) activePrivateChatUnsub();
-
       document.getElementById("friendsListView").classList.add("hidden");
       document.getElementById("privateChatView").classList.remove("hidden");
       document.getElementById("chatPeerName").innerHTML = `<span style="color:#60a5fa;">مشرف سؤال</span> ${renderEightStarVerifiedBadge()}`;
@@ -3076,475 +1914,132 @@
       document.getElementById("unfriendBtn").classList.add("hidden");
       document.getElementById("privateChatInputRow").classList.add("hidden");
       document.getElementById("officialReadOnlyNote").classList.remove("hidden");
-
-      const box = document.getElementById("privateMessagesBox");
-      const ordered = [...adminBroadcastsCache].reverse();
-      box.innerHTML = ordered.map(m => `
-        <div class="msg-row theirs official-admin">
-          <div class="msg-bubble">${m.text}</div>
-        </div>
-      `).join("");
-      box.scrollTop = box.scrollHeight;
+      document.getElementById("privateMessagesBox").innerHTML = [...adminBroadcastsCache].reverse().map(m => `<div class="msg-row theirs official-admin"><div class="msg-bubble">${m.text}</div></div>`).join("");
     };
 
-    function formatMessageCheckMark(m) {
-      if (m.readByMe) {
-        return `<span style="color:#0284c7; font-weight:900;">✔✔ مقروء</span>`;
-      }
-      if (m.deliveredToReceiver) {
-        return `<span style="opacity:0.85;">✔✔ تم الاستلام</span>`;
-      }
-      return `<span style="opacity:0.7;">✓ تم الإرسال</span>`;
-    }
-
-    window.openPrivateChat = function(peerId) {
+    window.openPrivateChat = (peerId) => {
       activeChatPeerId = peerId;
-      unreadByPeer[peerId] = 0;
-      updateTotalUnreadBadge();
-      renderFriendsAndChatsList();
-
       document.getElementById("unfriendBtn").classList.remove("hidden");
       document.getElementById("privateChatInputRow").classList.remove("hidden");
       document.getElementById("officialReadOnlyNote").classList.add("hidden");
-
-      const peer = usersCache[peerId] || { username: "صديق", online: false };
+      const peer = usersCache[peerId] || { username: "صديق" };
       document.getElementById("friendsListView").classList.add("hidden");
       document.getElementById("privateChatView").classList.remove("hidden");
-      document.getElementById("chatPeerName").textContent = peer.username || "صديق";
+      document.getElementById("chatPeerName").textContent = peer.username;
       document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peer);
-
-      const cid = getChatId(currentProfile.uid, peerId);
+      const cid = [currentProfile.uid, peerId].sort().join("_");
       if (activePrivateChatUnsub) activePrivateChatUnsub();
-
-      activePrivateChatUnsub = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "asc"), limit(100)), async (snap) => {
-        const box = document.getElementById("privateMessagesBox");
-        let html = "";
-        let unreadInOpenChat = 0;
-
-        for (const d of snap.docs) {
+      activePrivateChatUnsub = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "asc"), limit(100)), (snap) => {
+        document.getElementById("privateMessagesBox").innerHTML = snap.docs.map(d => {
           const m = { id: d.id, ...d.data() };
-          if (m.senderId === peerId && (!m.readByMe || !m.deliveredToReceiver)) {
-            unreadInOpenChat += 1;
-            updateDoc(doc(db, "chats", cid, "messages", m.id), {
-              deliveredToReceiver: true,
-              readByMe: true,
-              readAtMs: Date.now()
-            }).catch(() => {});
-          }
-          const isMine = m.senderId === currentProfile.uid;
-          const checkMark = isMine ? formatMessageCheckMark(m) : "";
-          const reactionsHtml = Object.entries(m.reactions || {}).map(([emoji, uids]) =>
-            `<span class="react-chip" onclick="showReactorsModal(${JSON.stringify(uids).replace(/"/g, '&quot;')})">${emoji} ${uids.length}</span>`
-          ).join("");
-
-          html += `<div class="msg-row ${isMine ? 'mine' : 'theirs'}"
-            onpointerdown="startMsgLongPress(event, '${cid}', '${m.id}', '${encodeURIComponent(m.text)}', '${encodeURIComponent(m.senderName || '')}')"
-            onpointerup="cancelMsgLongPress()">
-            ${m.replyTo ? `<div class="reply-quote">رد على ${m.replyTo.sender}: ${m.replyTo.text}</div>` : ""}
-            <div class="msg-bubble">${m.text}${isMine ? `<div style="font-size:10px; margin-top:3px;">${checkMark}</div>` : ""}</div>
-            <div class="reactions-bar">${reactionsHtml}</div>
-            <div id="picker-${m.id}" class="reaction-picker hidden">
-              ${["👍","❤️","😢","😮","👏"].map(em => `<span onclick="toggleMessageReaction('${cid}', '${m.id}', '${em}')">${em}</span>`).join("")}
-            </div>
-          </div>`;
-        }
-
-        if (unreadInOpenChat > 0) {
-          unreadByPeer[peerId] = 0;
-          updateTotalUnreadBadge();
-        }
-
-        box.innerHTML = html || `<div style="color:var(--text-muted); font-size:12px;">ابدأ المحادثة الآن.</div>`;
-        box.scrollTop = box.scrollHeight;
+          const reactionsHtml = Object.entries(m.reactions || {}).map(([em, uids]) => `<span class="react-chip">${em} ${uids.length}</span>`).join("");
+          return `<div class="msg-row ${m.senderId === currentProfile.uid ? "mine" : "theirs"}">${m.replyTo ? `<div class="reply-quote">رد على ${m.replyTo.sender}: ${m.replyTo.text}</div>` : ""}<div class="msg-bubble">${m.text}</div><div class="reactions-bar">${reactionsHtml}<span class="react-chip" onclick="toggleMessageReaction('chats/${cid}', '${m.id}', '❤️')">❤️</span></div></div>`;
+        }).join("");
       });
     };
 
-    window.closePrivateChat = function() {
-      activeChatPeerId = null;
-      if (activePrivateChatUnsub) activePrivateChatUnsub();
-      document.getElementById("privateChatView").classList.add("hidden");
-      document.getElementById("friendsListView").classList.remove("hidden");
-      renderFriendsAndChatsList();
-    };
+    window.closePrivateChat = () => { activeChatPeerId = null; if (activePrivateChatUnsub) activePrivateChatUnsub(); document.getElementById("privateChatView").classList.add("hidden"); document.getElementById("friendsListView").classList.remove("hidden"); };
+    window.clearReplyTarget = () => { replyTarget = null; document.getElementById("replyPreviewBar").classList.add("hidden"); };
+    window.clearTeamReply = () => { teamReplyTarget = null; document.getElementById("teamReplyBar").classList.add("hidden"); };
 
-    let longPressTimer = null;
-    let pointerStartX = 0;
-
-    window.startMsgLongPress = function(e, chatPath, msgId, encodedText, encodedSender) {
-      pointerStartX = e.clientX || 0;
-      const text = decodeURIComponent(encodedText);
-      const sender = decodeURIComponent(encodedSender);
-
-      longPressTimer = setTimeout(() => {
-        const picker = document.getElementById(`picker-${msgId}`);
-        if (picker) picker.classList.toggle("hidden");
-      }, 2200);
-
-      const onUp = (upEv) => {
-        clearTimeout(longPressTimer);
-        const dx = (upEv.clientX || 0) - pointerStartX;
-        if (Math.abs(dx) > 55) {
-          setReplyTarget(chatPath.startsWith("teams/") ? "team" : "private", { sender, text });
-        }
-        window.removeEventListener("pointerup", onUp);
-      };
-      window.addEventListener("pointerup", onUp);
-    };
-
-    window.cancelMsgLongPress = () => clearTimeout(longPressTimer);
-
-    function setReplyTarget(mode, payload) {
-      if (mode === "private") {
-        replyTarget = payload;
-        document.getElementById("replyPreviewText").textContent = `رد على ${payload.sender}: ${payload.text}`;
-        document.getElementById("replyPreviewBar").classList.remove("hidden");
-      } else {
-        teamReplyTarget = payload;
-        document.getElementById("teamReplyText").textContent = `رد على ${payload.sender}: ${payload.text}`;
-        document.getElementById("teamReplyBar").classList.remove("hidden");
-      }
-    }
-
-    window.clearReplyTarget = () => {
-      replyTarget = null;
-      document.getElementById("replyPreviewBar").classList.add("hidden");
-    };
-
-    window.clearTeamReply = () => {
-      teamReplyTarget = null;
-      document.getElementById("teamReplyBar").classList.add("hidden");
-    };
-
-    window.toggleMessageReaction = async function(chatPath, msgId, emoji) {
-      const ref = chatPath.startsWith("teams/")
-        ? doc(db, "teams", chatPath.replace("teams/", ""), "messages", msgId)
-        : doc(db, "chats", chatPath, "messages", msgId);
+    window.toggleMessageReaction = async (path, msgId, emoji) => {
+      const ref = path.startsWith("teams/") ? doc(db, "teams", path.replace("teams/", ""), "messages", msgId) : doc(db, "chats", path.replace("chats/", ""), "messages", msgId);
       const snap = await getDoc(ref);
       if (!snap.exists()) return;
       const reactions = { ...(snap.data().reactions || {}) };
       const list = [...(reactions[emoji] || [])];
-      const idx = list.indexOf(currentProfile.uid);
-      if (idx >= 0) list.splice(idx, 1); else list.push(currentProfile.uid);
+      const i = list.indexOf(currentProfile.uid);
+      if (i >= 0) list.splice(i, 1); else list.push(currentProfile.uid);
       reactions[emoji] = list;
       await updateDoc(ref, { reactions });
     };
 
-    window.showReactorsModal = function(uids) {
-      const names = (uids || []).map(u => usersCache[u]?.username || u);
-      openModal("المتفاعلون على الرسالة", names.length ? names.map(n => `<div>• ${n}</div>`).join("") : "لا يوجد");
-    };
-
-    window.sendPrivateMessage = async function() {
+    window.sendPrivateMessage = async () => {
       if (!activeChatPeerId || activeChatPeerId === "OFFICIAL_ADMIN" || !currentProfile) return;
       const inp = document.getElementById("privateMsgInput");
       const text = inp.value.trim();
-      if (!text) return;
-      inp.value = "";
-
-      const peerObj = usersCache[activeChatPeerId];
-      const peerOnline = isUserTrulyOnline(peerObj);
-      const cid = getChatId(currentProfile.uid, activeChatPeerId);
-      await addDoc(collection(db, "chats", cid, "messages"), {
-        senderId: currentProfile.uid,
-        senderName: currentProfile.username,
-        text,
-        replyTo: replyTarget,
-        reactions: {},
-        deliveredToReceiver: peerOnline,
-        readByMe: false,
-        createdAtMs: Date.now()
-      });
+      if (!text) return; inp.value = "";
+      const cid = [currentProfile.uid, activeChatPeerId].sort().join("_");
+      await addDoc(collection(db, "chats", cid, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: replyTarget, reactions: {}, createdAtMs: Date.now() });
       clearReplyTarget();
-      await checkAndFlagContent(text, "private_chat", peerObj?.username || activeChatPeerId);
+      await checkAndFlagContent(text, "private_chat", usersCache[activeChatPeerId]?.username || activeChatPeerId);
     };
 
     const TEAM_ICONS = ["🛡️", "⚔️", "🔥", "🦅", "🦁", "⚡", "👑", "🚀"];
-    let selectedTeamIcon = TEAM_ICONS[0];
-    let teamsListUnsub = null;
-    let teamMsgsUnsub = null;
-
-    function renderTeamIconPicker() {
-      document.getElementById("teamIconPicker").innerHTML = TEAM_ICONS.map(ic =>
-        `<button type="button" class="btn ${ic === selectedTeamIcon ? 'btn-gold' : 'btn-dark'}" style="padding:8px 12px; font-size:18px;" onclick="selectTeamIcon('${ic}')">${ic}</button>`
-      ).join("");
-    }
-    renderTeamIconPicker();
-
-    window.selectTeamIcon = (ic) => {
-      selectedTeamIcon = ic;
-      renderTeamIconPicker();
-    };
+    let selectedTeamIcon = TEAM_ICONS[0], teamsListUnsub = null, teamMsgsUnsub = null, currentTeamData = null;
+    document.getElementById("teamIconPicker").innerHTML = TEAM_ICONS.map(ic => `<button type="button" class="btn btn-dark" style="padding:8px 12px;" onclick="selectedTeamIcon='${ic}'">${ic}</button>`).join("");
 
     function loadTeamsList() {
       if (teamsListUnsub) teamsListUnsub();
       teamsListUnsub = onSnapshot(collection(db, "teams"), (snap) => {
-        if (!currentProfile) return;
         const teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const joined = teams.find(t => (t.members || []).includes(currentProfile.uid));
-        if (joined && currentTab === "teams" && !activeTeamId) {
-          openTeam(joined.id);
-          return;
-        }
-
-        const box = document.getElementById("allTeamsList");
-        if (!teams.length) {
-          box.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">لا توجد فرق بعد، أنشئ أول فريق!</div>`;
-          return;
-        }
-        box.innerHTML = teams.map(t => {
-          const leader = usersCache[t.leaderUid] || { username: "القائد", rankedPoints: 0 };
-          const rank = getUserRank(leader.rankedPoints || 0);
-          const count = (t.members || []).length;
-          return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <div style="font-weight:900; font-size:15px;">${t.icon || "🛡️"} ${t.name}</div>
-              <div style="font-size:12px; margin-top:2px;">القائد: <strong>${leader.username}</strong> • <span style="color:${rank.nameColor};">${rank.name}</span> • ${count}/100</div>
-            </div>
-            <button class="btn btn-blue" style="padding:7px 12px; font-size:12px;" onclick="joinTeam('${t.id}')">انضمام</button>
-          </div>`;
-        }).join("");
+        const joined = teams.find(t => (t.members || []).includes(currentProfile?.uid));
+        if (joined && !activeTeamId) { openTeam(joined.id); return; }
+        document.getElementById("allTeamsList").innerHTML = teams.map(t => `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><div><strong>${t.icon || "🛡️"} ${t.name}</strong> (${(t.members || []).length}/100)</div><button class="btn btn-blue" style="padding:7px 12px; font-size:12px;" onclick="joinTeam('${t.id}')">انضمام</button></div>`).join("") || `<div class="status-sub">لا توجد فرق بعد.</div>`;
       });
     }
 
-    window.createTeam = async function() {
-      if (!currentProfile) return;
+    window.createTeam = async () => {
       const name = document.getElementById("newTeamName").value.trim();
-      if (!name) return alert("أدخل اسم الفريق أولاً.");
-      const existing = (await getDocs(collection(db, "teams"))).docs.map(d => d.data());
-      if (existing.some(t => (t.members || []).includes(currentProfile.uid))) {
-        return alert("أنت منضم بالفعل إلى فريق.");
-      }
-
-      const ref = await addDoc(collection(db, "teams"), {
-        name,
-        icon: selectedTeamIcon,
-        leaderUid: currentProfile.uid,
-        members: [currentProfile.uid],
-        createdAt: serverTimestamp()
-      });
+      if (!name || !currentProfile) return;
+      const ref = await addDoc(collection(db, "teams"), { name, icon: selectedTeamIcon, leaderUid: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() });
       document.getElementById("newTeamName").value = "";
       openTeam(ref.id);
     };
 
-    window.joinTeam = async function(teamId) {
-      if (!currentProfile) return;
-      await runTransaction(db, async (tx) => {
-        const tRef = doc(db, "teams", teamId);
-        const tSnap = await tx.get(tRef);
-        if (!tSnap.exists()) throw new Error("الفريق غير موجود");
-        const tData = tSnap.data();
-        const members = tData.members || [];
-        if (members.length >= 100) throw new Error("الفريق مكتمل (الحد الأقصى 100 عضو)");
-        if (!members.includes(currentProfile.uid)) {
-          tx.update(tRef, { members: [...members, currentProfile.uid] });
-        }
-      }).catch(e => alert(e.message));
-      openTeam(teamId);
-    };
+    window.joinTeam = async (teamId) => { await updateDoc(doc(db, "teams", teamId), { members: arrayUnion(currentProfile.uid) }); openTeam(teamId); };
 
-    let currentTeamData = null;
-
-    window.openTeam = function(teamId) {
+    window.openTeam = (teamId) => {
       activeTeamId = teamId;
       document.getElementById("teamsDirectoryView").classList.add("hidden");
       document.getElementById("activeTeamView").classList.remove("hidden");
-
       onSnapshot(doc(db, "teams", teamId), (snap) => {
-        if (!snap.exists()) {
-          activeTeamId = null;
-          document.getElementById("activeTeamView").classList.add("hidden");
-          document.getElementById("teamsDirectoryView").classList.remove("hidden");
-          return;
-        }
+        if (!snap.exists()) { activeTeamId = null; document.getElementById("activeTeamView").classList.add("hidden"); document.getElementById("teamsDirectoryView").classList.remove("hidden"); return; }
         currentTeamData = { id: snap.id, ...snap.data() };
         document.getElementById("teamHeaderIcon").textContent = currentTeamData.icon || "🛡️";
         document.getElementById("teamHeaderName").textContent = currentTeamData.name;
         document.getElementById("teamHeaderMeta").textContent = `${(currentTeamData.members || []).length} / 100 عضو`;
       });
-
       if (teamMsgsUnsub) teamMsgsUnsub();
-      teamMsgsUnsub = onSnapshot(query(collection(db, "teams", teamId, "messages"), orderBy("createdAtMs", "asc")), (snap) => {
-        const box = document.getElementById("teamMessagesBox");
-        box.innerHTML = snap.docs.map(d => {
+      teamMsgsUnsub = onSnapshot(query(collection(db, "teams", teamId, "messages"), orderBy("createdAtMs", "asc"), limit(100)), (snap) => {
+        document.getElementById("teamMessagesBox").innerHTML = snap.docs.map(d => {
           const m = { id: d.id, ...d.data() };
-          const isMine = m.senderId === currentProfile.uid;
-          const isLeader = currentTeamData && m.senderId === currentTeamData.leaderUid;
-          const crown = isLeader ? " 👑" : "";
-          const reactionsHtml = Object.entries(m.reactions || {}).map(([emoji, uids]) =>
-            `<span class="react-chip" onclick="showReactorsModal(${JSON.stringify(uids).replace(/"/g, '&quot;')})">${emoji} ${uids.length}</span>`
-          ).join("");
-
-          return `<div class="msg-row ${isMine ? 'mine' : 'theirs'}"
-            onpointerdown="startMsgLongPress(event, 'teams/${teamId}', '${m.id}', '${encodeURIComponent(m.text)}', '${encodeURIComponent(m.senderName || '')}')"
-            onpointerup="cancelMsgLongPress()">
-            <div style="font-size:11px; color:var(--text-muted); margin-bottom:2px;">${m.senderName || "عضو"}${crown}</div>
-            ${m.replyTo ? `<div class="reply-quote">رد على ${m.replyTo.sender}: ${m.replyTo.text}</div>` : ""}
-            <div class="msg-bubble">${m.text}</div>
-            <div class="reactions-bar">${reactionsHtml}</div>
-            <div id="picker-${m.id}" class="reaction-picker hidden">
-              ${["👍","❤️","😢","😮","👏"].map(em => `<span onclick="toggleMessageReaction('teams/${teamId}', '${m.id}', '${em}')">${em}</span>`).join("")}
-            </div>
-          </div>`;
-        }).join("") || `<div style="color:var(--text-muted); font-size:12px;">لا توجد رسائل بعد (الحد 100 رسالة).</div>`;
-        box.scrollTop = box.scrollHeight;
+          return `<div class="msg-row ${m.senderId === currentProfile.uid ? "mine" : "theirs"}"><div class="status-sub">${m.senderName || "عضو"}${currentTeamData?.leaderUid === m.senderId ? " 👑" : ""}</div><div class="msg-bubble">${m.text}</div></div>`;
+        }).join("");
       });
     };
 
-    window.sendTeamMessage = async function() {
+    window.sendTeamMessage = async () => {
       const inp = document.getElementById("teamMsgInput");
       const text = inp.value.trim();
-      if (!text || !activeTeamId || !currentProfile) return;
-      inp.value = "";
-
-      const msgsCol = collection(db, "teams", activeTeamId, "messages");
-      const existingSnap = await getDocs(query(msgsCol, orderBy("createdAtMs", "asc")));
-      if (existingSnap.size >= 100) {
-        const overflow = existingSnap.size - 99;
-        for (let i = 0; i < overflow; i++) {
-          await deleteDoc(existingSnap.docs[i].ref);
-        }
-      }
-
-      await addDoc(msgsCol, {
-        senderId: currentProfile.uid,
-        senderName: currentProfile.username,
-        text,
-        replyTo: teamReplyTarget,
-        reactions: {},
-        createdAtMs: Date.now()
-      });
+      if (!text || !activeTeamId) return; inp.value = "";
+      await addDoc(collection(db, "teams", activeTeamId, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: teamReplyTarget, reactions: {}, createdAtMs: Date.now() });
       clearTeamReply();
       await checkAndFlagContent(text, "team_chat", currentTeamData?.name || activeTeamId);
     };
 
-    window.openTeamProfileModal = function() {
+    window.openTeamProfileModal = () => {
       if (!currentTeamData) return;
       const isLeader = currentTeamData.leaderUid === currentProfile.uid;
-      const members = currentTeamData.members || [];
-
-      let leaderControls = "";
-      if (isLeader) {
-        leaderControls = `<div class="card" style="background:var(--bg-soft);">
-          <div style="font-weight:800; margin-bottom:8px;">إعدادات القائد 👑</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-            ${TEAM_ICONS.map(ic => `<button class="btn btn-dark" style="padding:5px 9px;" onclick="changeTeamIcon('${ic}')">${ic}</button>`).join("")}
-          </div>
-          <button class="btn btn-danger" style="width:100%;" onclick="deleteTeamNow()">حذف الفريق نهائياً</button>
-        </div>`;
-      }
-
-      const membersHtml = members.map(mUid => {
+      const membersHtml = (currentTeamData.members || []).map(mUid => {
         const u = usersCache[mUid] || { username: mUid };
-        const badge = mUid === currentTeamData.leaderUid ? " 👑" : "";
-        let actions = "";
-        if (mUid !== currentProfile.uid) {
-          actions += `<button class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="sendDirectFriendTo('${mUid}')">طلب صداقة</button>`;
-          if (isLeader) {
-            actions += ` <button class="btn btn-blue" style="padding:4px 8px; font-size:11px;" onclick="transferLeadership('${mUid}')">نقل القيادة</button>`;
-            actions += ` <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="kickTeamMember('${mUid}')">طرد</button>`;
-          }
-        }
-        return `<div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span><strong>${u.username}</strong>${badge}</span>
-          <div>${actions}</div>
-        </div>`;
+        return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><span><strong>${u.username}</strong>${mUid === currentTeamData.leaderUid ? " 👑" : ""}</span>${isLeader && mUid !== currentProfile.uid ? `<button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="kickTeamMember('${mUid}')">طرد</button>` : ""}</div>`;
       }).join("");
-
-      const leaveBtn = `<button class="btn btn-dark" style="width:100%; margin-top:8px;" onclick="leaveCurrentTeam()">مغادرة الفريق</button>`;
-
-      openModal(
-        `<div style="text-align:center;">
-          <div style="font-size:40px;">${currentTeamData.icon || "🛡️"}</div>
-          <div style="color:#fff; font-weight:900; font-size:18px;">${currentTeamData.name}</div>
-          <div style="font-size:12px; color:var(--text-muted);">الأعضاء: ${members.length} / 100</div>
-        </div>`,
-        `${leaderControls}<h4>أعضاء الفريق</h4>${membersHtml}${leaveBtn}`
-      );
+      openModal(`${currentTeamData.icon || "🛡️"} ${currentTeamData.name}`, `${membersHtml}<button class="btn btn-dark" style="width:100%; margin-top:8px;" onclick="leaveCurrentTeam()">مغادرة الفريق</button>${isLeader ? `<button class="btn btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTeamNow()">حذف الفريق</button>` : ""}`);
     };
 
-    window.changeTeamIcon = async (ic) => {
-      await updateDoc(doc(db, "teams", activeTeamId), { icon: ic });
-      openTeamProfileModal();
-    };
-
-    window.deleteTeamNow = async () => {
-      if (!confirm("تأكيد حذف الفريق وإخراج جميع الأعضاء؟")) return;
-      await deleteDoc(doc(db, "teams", activeTeamId));
-      closeModal();
-    };
-
-    window.transferLeadership = async (newLeaderUid) => {
-      await updateDoc(doc(db, "teams", activeTeamId), { leaderUid: newLeaderUid });
-      openTeamProfileModal();
-    };
-
-    window.kickTeamMember = async (targetUid) => {
-      await updateDoc(doc(db, "teams", activeTeamId), { members: arrayRemove(targetUid) });
-      openTeamProfileModal();
-    };
-
-    window.sendDirectFriendTo = async (targetUid) => {
-      if (!currentProfile || !targetUid || targetUid === currentProfile.uid) return;
-      if ((currentProfile.friends || []).includes(targetUid)) {
-        alert("هذا المستخدم صديقك بالفعل.");
-        return;
-      }
-      if (outgoingPendingFriendUids.has(targetUid)) {
-        alert("تم إرسال طلب الصداقة مسبقاً.");
-        return;
-      }
-      const existingOutSnap = await getDocs(query(
-        collection(db, "friend_requests"),
-        where("fromUid", "==", currentProfile.uid),
-        where("toUid", "==", targetUid),
-        where("type", "==", "friend")
-      ));
-      if (existingOutSnap.docs.some(d => ["pending", "accepted"].includes(d.data().status))) {
-        alert("تم إرسال طلب الصداقة مسبقاً.");
-        return;
-      }
-      outgoingPendingFriendUids.add(targetUid);
-      await addDoc(collection(db, "friend_requests"), {
-        type: "friend",
-        fromUid: currentProfile.uid,
-        fromUsername: currentProfile.username,
-        toUid: targetUid,
-        status: "pending",
-        createdAt: serverTimestamp()
-      });
-      alert("تم إرسال طلب الصداقة.");
-    };
-
+    window.kickTeamMember = async (targetUid) => { await updateDoc(doc(db, "teams", activeTeamId), { members: arrayRemove(targetUid) }); openTeamProfileModal(); };
+    window.deleteTeamNow = async () => { if (confirm("تأكيد حذف الفريق؟")) { await deleteDoc(doc(db, "teams", activeTeamId)); closeModal(); } };
     window.leaveCurrentTeam = async () => {
       if (!currentTeamData) return;
-      const members = currentTeamData.members || [];
-      const isLeader = currentTeamData.leaderUid === currentProfile.uid;
-
-      if (isLeader && members.length === 1) {
-        if (confirm("أنت العضو الوحيد في هذا الفريق، إذا غادرت سيتم حذف الفريق. هل توافق؟")) {
-          await deleteDoc(doc(db, "teams", activeTeamId));
-          closeModal();
-        }
-        return;
-      }
-
-      if (isLeader && members.length > 1) {
-        alert("لا يمكنك مغادرة الفريق قبل منح القيادة لأحد أعضاء الفريق.");
-        return;
-      }
-
+      if (currentTeamData.leaderUid === currentProfile.uid && (currentTeamData.members || []).length > 1) return alert("انقل القيادة أولاً قبل المغادرة.");
       await updateDoc(doc(db, "teams", activeTeamId), { members: arrayRemove(currentProfile.uid) });
-      activeTeamId = null;
-      closeModal();
+      activeTeamId = null; closeModal();
       document.getElementById("activeTeamView").classList.add("hidden");
       document.getElementById("teamsDirectoryView").classList.remove("hidden");
     };
 
-    window.openModal = function(title, bodyHtml) {
-      document.getElementById("modalTitle").innerHTML = title;
-      document.getElementById("modalBody").innerHTML = bodyHtml;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
-    };
+    window.openModal = (title, html) => { document.getElementById("modalTitle").innerHTML = title; document.getElementById("modalBody").innerHTML = html; document.getElementById("modalBackdrop").classList.remove("hidden"); };
     window.closeModal = () => document.getElementById("modalBackdrop").classList.add("hidden");
   </script>
 </body>
