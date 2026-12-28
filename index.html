@@ -198,97 +198,6 @@
       transition: width 0.25s ease;
     }
 
-    .category-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-    @media (min-width: 600px) {
-      .category-picker-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .cat-select-chip {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 12px;
-      padding: 9px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-    .cat-select-chip.selected {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: #fbbf24;
-      color: #fde68a;
-    }
-
-    .soal-scoreboard {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(37,99,235,0.14));
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .team-score-box {
-      background: var(--bg-soft);
-      border: 2px solid transparent;
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
-    .team-score-box.active-turn {
-      border-color: var(--accent);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
-    }
-    .soal-board-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (min-width: 600px) {
-      .soal-board-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .category-tile {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .category-head {
-      text-align: center;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 8px 6px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      color: #fde68a;
-    }
-    .point-btn {
-      width: 100%;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: var(--bg-soft);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 8px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .point-btn:disabled {
-      opacity: 0.32;
-      text-decoration: line-through;
-      cursor: not-allowed;
-    }
-
     .filter-row-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -454,6 +363,35 @@
       background: #0b0e17;
       border: 1px solid rgba(255,255,255,0.12);
     }
+    .board-cols-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .board-col-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .board-tile-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(251,191,36,0.4);
+      background: rgba(245,158,11,0.14);
+      color: #fde68a;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .board-tile-btn.used {
+      background: rgba(148,163,184,0.12);
+      border-color: rgba(148,163,184,0.25);
+      color: #64748b;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -487,7 +425,7 @@
       <div style="display:flex; justify-content:center; margin-bottom:12px;" id="authLogoBox"></div>
       <h2 style="margin:6px 0;">مرحباً بك في سؤال</h2>
       <p style="color:var(--text-muted); font-size:13px; line-height:1.6;">
-        سجّل دخولك بحساب Google للمنافسة في تحديات الفئات والأسئلة، سلم الرتب الـ 31، الألعاب، المحادثات، والفرق.
+        سجّل دخولك بحساب Google للمنافسة في تحدي الـ 7 أسئلة بين اللاعبين الحقيقيين، سلم الرتب الـ 31، الألعاب، المحادثات، والفرق.
       </p>
       <div id="authErrorBox" style="color:#fca5a5; font-size:13px; margin:10px 0;"></div>
       <button class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="signInWithGoogle()">
@@ -533,58 +471,22 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: تحديات الفئات والأسئلة + التصنيف والخصوم + بطاقة الرتبة -->
+      <!-- Tab 1: تحدي الـ 7 أسئلة بين اللاعبين الحقيقيين + التصنيف + بطاقة الرتبة -->
       <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
         <div id="rankingMainView">
-          <div class="card" style="border-color:rgba(251,191,36,0.45);">
-            <h3 style="margin-top:0;">🎯 تحدي الفئات والأسئلة</h3>
-            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
-              اختر حتى 6 فئات للمباراة (أو استخدم جميع الفئات)، بنقاط 200، 400، و600، مع إمكانية سرقة السؤال من الخصم عند الإجابة الخطأ ووسائل مساعدة كاملة.
-            </p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-              <input type="text" id="teamANameInput" value="الفريق الأول" maxlength="20" />
-              <input type="text" id="teamBNameInput" value="الفريق الثاني" maxlength="20" />
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-              <span id="selectedCatsCounter" style="font-size:12px; font-weight:800; color:#fbbf24;">الفئات المختارة: 6 / 6</span>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="selectPresetSixCategories()">6 فئات</button>
-                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="selectAllCategories()">كل الفئات (8)</button>
-              </div>
-            </div>
-            <div id="categoryPickerGrid" class="category-picker-grid"></div>
-            <button class="btn btn-gold" style="width:100%;" onclick="startNewBoardMatch()">بدء تحدي الفئات</button>
-          </div>
-
-          <div id="boardGameArea" class="card hidden">
-            <div class="soal-scoreboard">
-              <div id="scoreBoxA" class="team-score-box active-turn">
-                <div id="labelTeamA" style="font-weight:800; font-size:13px;">الفريق الأول</div>
-                <div id="scoreTeamA" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
-                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
-                  <button id="helpSkipA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','skip')">تغيير</button>
-                  <button id="helpDoubleA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','double')">x2</button>
-                  <button id="helpAskTeamA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','ask')">شورى</button>
+          <div class="ranking-box-card" style="background: linear-gradient(145deg, rgba(37,99,235,0.2), rgba(16,185,129,0.14)); border-color: rgba(96,165,250,0.52);" onclick="startRealOpponent7QuestionsMatch()">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:50px; height:50px; border-radius:14px; background:rgba(37,99,235,0.26); display:flex; align-items:center; justify-content:center; font-size:25px;">⚔️</div>
+                <div>
+                  <div style="font-size:18px; font-weight:900; color:#93c5fd;">تحدي الـ 7 أسئلة (لاعبون حقيقيون)</div>
+                  <div style="font-size:12px; color:var(--text-muted);" id="rankedMatchSubText">+5 عملات لكل إجابة صحيحة • +15 عملة للفوز بالجولة</div>
                 </div>
               </div>
-              <div style="text-align:center;">
-                <div style="font-size:11px; color:var(--text-muted);">الدور الحالي</div>
-                <div id="currentTurnLabel" style="font-weight:900; color:#60a5fa; font-size:13px; margin:4px 0;">-</div>
-                <button class="btn btn-dark" style="padding:5px 9px; font-size:11px;" onclick="resetBoardMatch()">إعادة</button>
-              </div>
-              <div id="scoreBoxB" class="team-score-box">
-                <div id="labelTeamB" style="font-weight:800; font-size:13px;">الفريق الثاني</div>
-                <div id="scoreTeamB" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
-                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
-                  <button id="helpSkipB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','skip')">تغيير</button>
-                  <button id="helpDoubleB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','double')">x2</button>
-                  <button id="helpAskTeamB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','ask')">شورى</button>
-                </div>
-              </div>
+              <span style="font-size:18px; color:#60a5fa;">←</span>
             </div>
-            <div id="soalBoardGrid" class="soal-board-grid"></div>
           </div>
 
           <div class="ranking-box-card" onclick="openTop100LeaderboardScreen()">
@@ -597,19 +499,6 @@
                 </div>
               </div>
               <span style="font-size:18px; color:#fbbf24;">←</span>
-            </div>
-          </div>
-
-          <div class="ranking-box-card" style="background: linear-gradient(145deg, rgba(37,99,235,0.18), rgba(16,185,129,0.12)); border-color: rgba(96,165,250,0.48);" onclick="startRanked7QuestionsMatch()">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-              <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:48px; height:48px; border-radius:14px; background:rgba(37,99,235,0.24); display:flex; align-items:center; justify-content:center; font-size:24px;">⚔️</div>
-                <div>
-                  <div style="font-size:17px; font-weight:900; color:#93c5fd;">البحث عن خصم (7 أسئلة مصنّفة)</div>
-                  <div style="font-size:12px; color:var(--text-muted);" id="rankedMatchSubText">+5 عملات لكل إجابة صحيحة • +15 عملة للفوز بالجولة</div>
-                </div>
-              </div>
-              <span style="font-size:18px; color:#60a5fa;">←</span>
             </div>
           </div>
 
@@ -634,7 +523,8 @@
 
           <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:20px 14px;">
             <div id="searchingAppIcon" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
-            <div style="font-weight:900; font-size:16px;" id="searchingStatusText">جاري البحث عن خصم...</div>
+            <div style="font-weight:900; font-size:16px;" id="searchingStatusText">جاري البحث عن لاعب حقيقي...</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">بانتظار انضمام لاعب حقيقي آخر في قائمة الانتظار</div>
             <button class="btn btn-dark" style="margin-top:12px;" onclick="cancelOpponentSearch()">إلغاء البحث</button>
           </div>
         </div>
@@ -703,7 +593,7 @@
           <div class="card">
             <h3 style="margin-top:0;">المسابقات والألعاب</h3>
             <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
-              ألعاب تلعبها مع فريقك أو مع الآخرين بقواعد وجوائز واضحة، بالإضافة إلى غرف أونو ولودو التفاعلية.
+              أنشئ غرفتك أو انضم لغرفة متاحة والعب مع اللاعبين أو البوتات بقواعد وجوائز واضحة.
             </p>
             <div id="gamesCatalogList"></div>
           </div>
@@ -719,10 +609,10 @@
               <div>جائزة الفائز / التفاصيل المالية: <strong id="introWinPrize" style="color:#34d399;">100</strong></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-gold" onclick="createGameRoom()">إنشاء غرفة (خصم الرسوم)</button>
-              <button class="btn btn-blue" onclick="joinAvailableRoom()">انضمام لغرفة متاحة</button>
+              <button class="btn btn-gold" id="createRoomBtn" onclick="createGameRoom()">إنشاء غرفة (خصم الرسوم)</button>
+              <button class="btn btn-blue" id="joinRoomBtn" onclick="joinAvailableRoom()">انضمام لغرفة متاحة</button>
             </div>
-            <div id="gameLobbyMsg" style="color:#fca5a5; font-size:13px; margin-top:8px;"></div>
+            <div id="gameLobbyMsg" style="color:#fca5a5; font-size:13px; font-weight:700; margin-top:8px;"></div>
           </div>
         </div>
 
@@ -1024,262 +914,6 @@
       return { ...current, points: p, pointsToNext, progressPct };
     }
 
-    // ==================== نظام الفئات والأسئلة الكامل ====================
-    const CATEGORIES_8 = [
-      "معلومات عامة",
-      "ثقافة عربية",
-      "رياضة",
-      "ألغاز",
-      "ألعاب فيديو",
-      "جغرافيا",
-      "لاعبو كرة قدم",
-      "كرة قدم"
-    ];
-
-    const BOARD_QUESTION_BANK = {
-      "معلومات عامة": [
-        { pts: 200, q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "النمر", "الذئب"], ans: 0 },
-        { pts: 400, q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
-        { pts: 600, q: "ما هو أصلب معدن طبيعي معروف؟", opts: ["الذهب", "الألماس", "الحديد", "النحاس"], ans: 1 }
-      ],
-      "ثقافة عربية": [
-        { pts: 200, q: "من لُقّب بشاعر الرسول ﷺ؟", opts: ["حسان بن ثابت", "المتنبي", "امرؤ القيس", "أبو تمام"], ans: 0 },
-        { pts: 400, q: "ما معنى كلمة «الوَجَل»؟", opts: ["الفرح", "الخوف والفزع", "السفر", "الكرم"], ans: 1 },
-        { pts: 600, q: "من مؤلف كتاب «مقدمة ابن خلدون»؟", opts: ["ابن سينا", "ابن خلدون", "الجاحظ", "الطبري"], ans: 1 }
-      ],
-      "رياضة": [
-        { pts: 200, q: "كم عدد أرباع مباراة كرة السلة الأساسية؟", opts: ["2", "3", "4", "5"], ans: 2 },
-        { pts: 400, q: "كل كم سنة تُقام الأولمبياد الصيفية؟", opts: ["سنتان", "4 سنوات", "5 سنوات", "سنة"], ans: 1 },
-        { pts: 600, q: "في أي رياضة يُستخدم مصطلح «إيس»؟", opts: ["التنس", "السباحة", "الملاكمة", "الرماية"], ans: 0 }
-      ],
-      "ألغاز": [
-        { pts: 200, q: "شيء يمشي بلا رجلين ويبكي بلا عينين؟", opts: ["السحاب", "الساعة", "الظل", "الريح"], ans: 0 },
-        { pts: 400, q: "ما الشيء الذي كلما زاد نقص؟", opts: ["العمر", "الماء", "الظل", "الذهب"], ans: 0 },
-        { pts: 600, q: "له أوراق وما هو بنبات، وله جلد وما هو بحيوان؟", opts: ["الكتاب", "الدفتر", "الخريطة", "الصحيفة"], ans: 0 }
-      ],
-      "ألعاب فيديو": [
-        { pts: 200, q: "ما اسم شخصية نينتندو الشهيرة؟", opts: ["ماريو", "سونيك", "كراش", "لينك"], ans: 0 },
-        { pts: 400, q: "في GTA، ما المدينة المستوحاة من لوس أنجلوس؟", opts: ["لوس سانتوس", "فايس سيتي", "ليبرتي سيتي", "سان فييرو"], ans: 0 },
-        { pts: 600, q: "أي لعبة صدرت عام 2017 من Epic Games؟", opts: ["Fortnite", "PUBG", "Apex", "Valorant"], ans: 0 }
-      ],
-      "جغرافيا": [
-        { pts: 200, q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
-        { pts: 400, q: "ما أكبر دولة عربية مساحة؟", opts: ["السعودية", "الجزائر", "مصر", "السودان"], ans: 1 },
-        { pts: 600, q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1 }
-      ],
-      "لاعبو كرة قدم": [
-        { pts: 200, q: "من اللاعب الملقب بـ «البرغوث»؟", opts: ["ميسي", "رونالدو", "نيمار", "مودريتش"], ans: 0 },
-        { pts: 400, q: "من اللاعب الملقب بـ «الدون»؟", opts: ["رونالدو", "محمد صلاح", "بنزيما", "هالاند"], ans: 0 },
-        { pts: 600, q: "من اللاعب العربي الملقب بـ «فخر العرب»؟", opts: ["محمد صلاح", "الخطيب", "أبو تريكة", "حسام حسن"], ans: 0 }
-      ],
-      "كرة قدم": [
-        { pts: 200, q: "كم عدد لاعبي كل فريق في الملعب؟", opts: ["9", "10", "11", "12"], ans: 2 },
-        { pts: 400, q: "كم مدة الشوط الأصلي في كرة القدم؟", opts: ["40 دقيقة", "45 دقيقة", "50 دقيقة", "60 دقيقة"], ans: 1 },
-        { pts: 600, q: "ما المنتخب الأكثر تتويجاً بكأس العالم؟", opts: ["ألمانيا", "الأرجنتين", "البرازيل", "إيطاليا"], ans: 2 }
-      ]
-    };
-
-    let selectedBoardCategories = CATEGORIES_8.slice(0, 6);
-
-    function renderCategoryPicker() {
-      const grid = document.getElementById("categoryPickerGrid");
-      const counter = document.getElementById("selectedCatsCounter");
-      if (!grid || !counter) return;
-      counter.textContent = `الفئات المختارة: ${selectedBoardCategories.length} / ${CATEGORIES_8.length}`;
-      grid.innerHTML = CATEGORIES_8.map(cat => {
-        const active = selectedBoardCategories.includes(cat);
-        return `<button type="button" class="cat-select-chip ${active ? "selected" : ""}" onclick="toggleBoardCategory('${cat.replace(/'/g, "\\'")}')">${active ? "✓ " : ""}${cat}</button>`;
-      }).join("");
-    }
-
-    window.toggleBoardCategory = function(cat) {
-      if (selectedBoardCategories.includes(cat)) {
-        if (selectedBoardCategories.length <= 2) return alert("يجب اختيار فئتين على الأقل.");
-        selectedBoardCategories = selectedBoardCategories.filter(c => c !== cat);
-      } else {
-        if (selectedBoardCategories.length >= 6) return alert("الحد الأقصى للاختيار المخصص هو 6 فئات (أو اضغط «كل الفئات (8)»).");
-        selectedBoardCategories = [...selectedBoardCategories, cat];
-      }
-      renderCategoryPicker();
-    };
-
-    window.selectPresetSixCategories = function() {
-      selectedBoardCategories = CATEGORIES_8.slice(0, 6);
-      renderCategoryPicker();
-    };
-
-    window.selectAllCategories = function() {
-      selectedBoardCategories = [...CATEGORIES_8];
-      renderCategoryPicker();
-    };
-
-    renderCategoryPicker();
-
-    let boardState = {
-      teamA: "الفريق الأول", teamB: "الفريق الثاني",
-      categories: [...selectedBoardCategories],
-      scoreA: 0, scoreB: 0, turn: "A",
-      usedKeys: new Set(),
-      helpers: {
-        A: { skip: true, double: true, ask: true },
-        B: { skip: true, double: true, ask: true }
-      },
-      activeDouble: false
-    };
-
-    window.startNewBoardMatch = function() {
-      boardState = {
-        teamA: (document.getElementById("teamANameInput").value || "").trim() || "الفريق الأول",
-        teamB: (document.getElementById("teamBNameInput").value || "").trim() || "الفريق الثاني",
-        categories: [...selectedBoardCategories],
-        scoreA: 0, scoreB: 0, turn: "A",
-        usedKeys: new Set(),
-        helpers: {
-          A: { skip: true, double: true, ask: true },
-          B: { skip: true, double: true, ask: true }
-        },
-        activeDouble: false
-      };
-      document.getElementById("boardGameArea").classList.remove("hidden");
-      renderBoardGrid();
-    };
-
-    window.resetBoardMatch = function() {
-      document.getElementById("boardGameArea").classList.add("hidden");
-    };
-
-    function renderBoardGrid() {
-      document.getElementById("labelTeamA").textContent = boardState.teamA;
-      document.getElementById("labelTeamB").textContent = boardState.teamB;
-      document.getElementById("scoreTeamA").textContent = boardState.scoreA;
-      document.getElementById("scoreTeamB").textContent = boardState.scoreB;
-      document.getElementById("scoreBoxA").classList.toggle("active-turn", boardState.turn === "A");
-      document.getElementById("scoreBoxB").classList.toggle("active-turn", boardState.turn === "B");
-      document.getElementById("currentTurnLabel").textContent = boardState.turn === "A" ? boardState.teamA : boardState.teamB;
-
-      document.getElementById("helpSkipA").disabled = !boardState.helpers.A.skip;
-      document.getElementById("helpDoubleA").disabled = !boardState.helpers.A.double;
-      document.getElementById("helpAskTeamA").disabled = !boardState.helpers.A.ask;
-      document.getElementById("helpSkipB").disabled = !boardState.helpers.B.skip;
-      document.getElementById("helpDoubleB").disabled = !boardState.helpers.B.double;
-      document.getElementById("helpAskTeamB").disabled = !boardState.helpers.B.ask;
-
-      document.getElementById("soalBoardGrid").innerHTML = boardState.categories.map(cat => {
-        const list = BOARD_QUESTION_BANK[cat] || [];
-        const btns = list.map((qItem, idx) => {
-          const key = `${cat}__${idx}`;
-          return `<button class="point-btn" ${boardState.usedKeys.has(key) ? "disabled" : ""} onclick="openBoardQuestion('${cat.replace(/'/g, "\\'")}', ${idx})">${qItem.pts} نقطة</button>`;
-        }).join("");
-        return `<div class="category-tile"><div class="category-head">${cat}</div><div style="display:grid; gap:6px;">${btns}</div></div>`;
-      }).join("");
-    }
-
-    window.useHelper = function(team, type) {
-      if (boardState.turn !== team || !boardState.helpers[team][type]) return;
-      boardState.helpers[team][type] = false;
-      if (type === "double") {
-        boardState.activeDouble = true;
-        alert("تم تفعيل مضاعفة النقاط (x2) لهذا السؤال!");
-      } else if (type === "ask") {
-        alert("تم تفعيل «شورى الفريق»! تشاور مع فريقك قبل اختيار الإجابة.");
-      } else {
-        alert("تم تفعيل «تغيير السؤال»؛ اختر سؤالاً آخر من اللوحة.");
-      }
-      renderBoardGrid();
-    };
-
-    let activeBoardQ = null;
-    let boardTimer = null;
-
-    window.openBoardQuestion = function(category, qIndex) {
-      const qObj = (BOARD_QUESTION_BANK[category] || [])[qIndex];
-      if (!qObj) return;
-      const finalPts = qObj.pts * (boardState.activeDouble ? 2 : 1);
-      activeBoardQ = { category, qIndex, qObj, finalPts, attemptTeam: boardState.turn, isStealAttempt: false };
-      let sec = 25;
-      openModal(
-        `سؤال (${boardState.turn === "A" ? boardState.teamA : boardState.teamB})`,
-        `<div style="display:flex; justify-content:space-between; font-size:12px; color:#fbbf24; font-weight:800; margin-bottom:8px;">
-          <span>الفئة: ${category}</span><span>النقاط: ${finalPts}</span><span id="bqTimer">الوقت: ${sec}ث</span>
-        </div>
-        <div style="font-size:16px; font-weight:800; margin-bottom:12px;">${qObj.q}</div>
-        <div style="display:grid; gap:8px;">
-          ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardAnswer(${i})">${opt}</button>`).join("")}
-        </div>
-        <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passBoardQuestion()">إغلاق السؤال</button>`
-      );
-      if (boardTimer) clearInterval(boardTimer);
-      boardTimer = setInterval(() => {
-        sec -= 1;
-        const el = document.getElementById("bqTimer");
-        if (el) el.textContent = `الوقت: ${Math.max(0, sec)}ث`;
-        if (sec <= 0) { clearInterval(boardTimer); passBoardQuestion(); }
-      }, 1000);
-    };
-
-    window.submitBoardAnswer = function(choiceIdx) {
-      if (!activeBoardQ) return;
-      if (boardTimer) clearInterval(boardTimer);
-      const { category, qIndex, qObj, finalPts, attemptTeam, isStealAttempt } = activeBoardQ;
-      const otherTeam = attemptTeam === "A" ? "B" : "A";
-      const otherTeamName = otherTeam === "A" ? boardState.teamA : boardState.teamB;
-
-      if (choiceIdx === qObj.ans) {
-        boardState.usedKeys.add(`${category}__${qIndex}`);
-        boardState.activeDouble = false;
-        if (attemptTeam === "A") boardState.scoreA += finalPts;
-        else boardState.scoreB += finalPts;
-        boardState.turn = isStealAttempt ? attemptTeam : otherTeam;
-        activeBoardQ = null;
-        closeModal();
-        renderBoardGrid();
-        alert(`إجابة صحيحة! +${finalPts} نقطة`);
-        return;
-      }
-
-      if (!isStealAttempt) {
-        activeBoardQ = { category, qIndex, qObj, finalPts, attemptTeam: otherTeam, isStealAttempt: true };
-        let stealSec = 12;
-        openModal(
-          `فرصة سرقة النقاط (${otherTeamName})`,
-          `<div style="display:flex; justify-content:space-between; font-size:12px; color:#34d399; font-weight:800; margin-bottom:8px;">
-            <span>إجابة خاطئة من الفريق الأول — فرصة لـ ${otherTeamName}</span><span id="stealTimer">الوقت: ${stealSec}ث</span>
-          </div>
-          <div style="font-size:15px; font-weight:800; margin-bottom:10px;">${qObj.q}</div>
-          <div style="display:grid; gap:8px;">
-            ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardAnswer(${i})">${opt}</button>`).join("")}
-          </div>
-          <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passBoardQuestion()">تجاوز الفرصة</button>`
-        );
-        boardTimer = setInterval(() => {
-          stealSec -= 1;
-          const el = document.getElementById("stealTimer");
-          if (el) el.textContent = `الوقت: ${Math.max(0, stealSec)}ث`;
-          if (stealSec <= 0) { clearInterval(boardTimer); passBoardQuestion(); }
-        }, 1000);
-      } else {
-        boardState.usedKeys.add(`${category}__${qIndex}`);
-        boardState.activeDouble = false;
-        boardState.turn = otherTeam;
-        activeBoardQ = null;
-        closeModal();
-        renderBoardGrid();
-        alert(`إجابة خاطئة أيضاً! الإجابة الصحيحة: ${qObj.opts[qObj.ans]}`);
-      }
-    };
-
-    window.passBoardQuestion = function() {
-      if (!activeBoardQ) return;
-      if (boardTimer) clearInterval(boardTimer);
-      const { category, qIndex, attemptTeam } = activeBoardQ;
-      boardState.usedKeys.add(`${category}__${qIndex}`);
-      boardState.activeDouble = false;
-      boardState.turn = attemptTeam === "A" ? "B" : "A";
-      activeBoardQ = null;
-      closeModal();
-      renderBoardGrid();
-    };
-
     // ==================== قاعدة البيانات والحالة العامة ====================
     let currentAuthUser = null;
     let currentProfile = null;
@@ -1439,7 +1073,7 @@
         isScreenRecordingDetected = true;
         refreshQuestionLockUI();
         await pingPresenceNow(false);
-        await reportCheatDetection("الخروج من التطبيق أو تسجيل الشاشة أثناء الجولة", "مسابقة التصنيف (7 أسئلة)");
+        await reportCheatDetection("الخروج من التطبيق أو تسجيل الشاشة أثناء الجولة", "تحدي الـ 7 أسئلة");
       } else {
         isScreenRecordingDetected = false;
         refreshQuestionLockUI();
@@ -1451,7 +1085,7 @@
       if (isQuizQuestionActive) {
         exitedDuringCurrentQuestion = true;
         refreshQuestionLockUI();
-        await reportCheatDetection("مغادرة نافذة الأسئلة أثناء السؤال", "مسابقة التصنيف (7 أسئلة)");
+        await reportCheatDetection("مغادرة نافذة الأسئلة أثناء السؤال", "تحدي الـ 7 أسئلة");
       }
     });
 
@@ -1471,7 +1105,7 @@
 
     const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني ويُحفظ تسجيلك تلقائياً. إذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة.
 2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة.
-3. نظام العملات والرتب: سلم الرتب يتدرج من حديدي 1 (0 نقطة) حتى عنقاء (100,000 نقطة). في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
+3. نظام العملات والرتب: سلم الرتب يتدرج من حديدي 1 (0 نقطة) حتى عنقاء (100,000 نقطة). في تحدي الـ 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
 4. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ الفرق (حد أقصى 100 عضو و100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑.`;
 
     document.getElementById("obCountry").innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join("");
@@ -1962,6 +1596,7 @@
       `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
     }
 
+    // ==================== تحدي الـ 7 أسئلة بين اللاعبين الحقيقيين ====================
     const ALL_7_QUESTIONS_POOL = [
       { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "الحصان", "النمر"], ans: 0 },
       { q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
@@ -1975,26 +1610,43 @@
     let matchmakingUnsub = null;
     let quizState = null;
 
-    window.startRanked7QuestionsMatch = async function() {
-      if (isScreenRecordingDetected) { await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "مسابقة التصنيف (7 أسئلة)"); refreshQuestionLockUI(); return; }
+    window.startRealOpponent7QuestionsMatch = async function() {
+      if (!currentProfile) return;
+      document.getElementById("rankedMatchStatusNote").textContent = "";
+      if (isScreenRecordingDetected) {
+        await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "تحدي الـ 7 أسئلة");
+        refreshQuestionLockUI();
+        return;
+      }
       document.getElementById("searchingOpponentBox").classList.remove("hidden");
-      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0, mode: "challenge_7q", status: "searching", matchedWith: null, updatedAtMs: Date.now() });
+      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), {
+        uid: currentProfile.uid,
+        username: currentProfile.username,
+        rankedPoints: currentProfile.rankedPoints || 0,
+        mode: "real_7q",
+        status: "searching",
+        matchedWith: null,
+        updatedAtMs: Date.now()
+      });
       if (matchmakingUnsub) matchmakingUnsub();
       matchmakingUnsub = onSnapshot(collection(db, "matchmaking_queue"), async (snap) => {
-        const seekers = snap.docs.map(d => d.data()).filter(item => item.status === "searching" && (Date.now() - (item.updatedAtMs || 0) < 60000));
-        const me = seekers.find(s => s.uid === currentProfile.uid);
-        if (me && me.status === "matched" && me.matchedWith) {
-          matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden"); begin7QuestionsRankedRound(me.matchedWith.username || "خصم");
+        const allEntries = snap.docs.map(d => d.data()).filter(item => item && item.uid && (Date.now() - (item.updatedAtMs || 0) < 90000));
+        const me = allEntries.find(s => s.uid === currentProfile.uid);
+        if (me && me.status === "matched" && me.matchedWith && me.matchedWith.uid !== currentProfile.uid) {
+          matchmakingUnsub();
+          document.getElementById("searchingOpponentBox").classList.add("hidden");
+          begin7QuestionsRealRound(me.matchedWith.username || "لاعب حقيقي");
           return;
         }
-        if (seekers.length >= 2) {
-          const [pA, pB] = [...seekers].sort(() => Math.random() - 0.5);
-          if (pA.uid === currentProfile.uid || pB.uid === currentProfile.uid) {
-            const opponent = pA.uid === currentProfile.uid ? pB : pA;
-            await updateDoc(doc(db, "matchmaking_queue", pA.uid), { status: "matched", matchedWith: pB }).catch(() => {});
-            await updateDoc(doc(db, "matchmaking_queue", pB.uid), { status: "matched", matchedWith: pA }).catch(() => {});
-            matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden"); begin7QuestionsRankedRound(opponent.username || "خصم");
-          }
+        const realSeekers = allEntries.filter(s => s.status === "searching" && s.uid !== currentProfile.uid);
+        if (me && me.status === "searching" && realSeekers.length >= 1) {
+          const opponent = realSeekers[0];
+          const myInfo = { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0 };
+          await updateDoc(doc(db, "matchmaking_queue", currentProfile.uid), { status: "matched", matchedWith: opponent, updatedAtMs: Date.now() }).catch(() => {});
+          await updateDoc(doc(db, "matchmaking_queue", opponent.uid), { status: "matched", matchedWith: myInfo, updatedAtMs: Date.now() }).catch(() => {});
+          matchmakingUnsub();
+          document.getElementById("searchingOpponentBox").classList.add("hidden");
+          begin7QuestionsRealRound(opponent.username || "لاعب حقيقي");
         }
       });
     };
@@ -2005,13 +1657,13 @@
       document.getElementById("searchingOpponentBox").classList.add("hidden");
     };
 
-    function begin7QuestionsRankedRound(opponentName) {
+    function begin7QuestionsRealRound(opponentName) {
       quizState = { opponentName, questions: [...ALL_7_QUESTIONS_POOL].sort(() => Math.random() - 0.5), idx: 0, correctCount: 0, earnedCoins: 0 };
       isQuizQuestionActive = true; exitedDuringCurrentQuestion = false;
       document.getElementById("rankingMainView").classList.add("hidden");
       document.getElementById("top100LeaderboardView").classList.add("hidden");
       document.getElementById("rankedQuizArena").classList.remove("hidden");
-      document.getElementById("rankedOpponentBadge").textContent = `الخصم: ${opponentName}`;
+      document.getElementById("rankedOpponentBadge").textContent = `الخصم (لاعب حقيقي): ${opponentName}`;
       renderRankedQuizStep();
     }
 
@@ -2033,7 +1685,7 @@
     window.answerRankedQuizOption = async function(selectedIdx) {
       if (!quizState) return;
       if (isScreenRecordingDetected || exitedDuringCurrentQuestion) {
-        await reportCheatDetection("محاولة إجابة أثناء حظر السؤال", "مسابقة التصنيف (7 أسئلة)");
+        await reportCheatDetection("محاولة إجابة أثناء حظر السؤال", "تحدي الـ 7 أسئلة");
         refreshQuestionLockUI(); return;
       }
       const qObj = quizState.questions[quizState.idx];
@@ -2062,68 +1714,104 @@
           isQuizQuestionActive = false;
           fb.style.color = "#fbbf24";
           fb.textContent = `انتهت الجولة (${quizState.correctCount}/7) • إجمالي العملات: ${quizState.earnedCoins}`;
-          document.getElementById("quizOptionsBox").innerHTML = `<button class="btn btn-gold" onclick="startRanked7QuestionsMatch()">بحث عن خصم لجولة جديدة</button>`;
+          document.getElementById("quizOptionsBox").innerHTML = `<button class="btn btn-gold" onclick="startRealOpponent7QuestionsMatch()">بحث عن لاعب حقيقي لجولة جديدة</button>`;
         } else renderRankedQuizStep();
       }, 800);
     };
 
-    // ==================== المسابقات والألعاب (الكتالوج الكامل + غرف اللعب) ====================
+    // ==================== المسابقات والألعاب (منطق لعب تفاعلي كامل لكل لعبة) ====================
     const GAMES_CATALOG = [
       {
         id: "challenge_board", icon: "🧩", title: "لوحة التحدي",
         subtitle: "مجموعتك ضد المجموعة الأخرى، مربعاً بمربع (2 ضد 2)",
-        entryFee: 50, prizeText: "85 عملة (أو حسب الغرفة)",
-        rules: "• عمود لكل موضوع فيه 3 مربعات: 200، 400، و600 نقطة.\n• تبدأ مجموعة بمربع واحد ثم تتناوب المجموعتان بمربعين لكل منهما.\n• كل مربع يُفتح مرة واحدة ويُقفل للمجموعتين، ويفوز صاحب أعلى نقاط."
+        entryFee: 50, prizeText: "85 عملة",
+        rules: "• أعمدة مواضيع تضم مربعات 200، 400، و600 نقطة.\n• كل مربع يُفتح مرة واحدة ويُقفل للمجموعتين، ويفوز صاحب أعلى نقاط."
       },
       {
         id: "imposter", icon: "🕵️", title: "امبوستر",
         subtitle: "5 لاعبين — واحد لا يعرف الكلمة، اكتشفوه!",
         entryFee: 50, prizeText: "حتى 200 للامبوستر أو 60/40 لباقي اللاعبين",
-        rules: "• 5 لاعبين: الكل يعرف الموضوع والكل عدا الامبوستر يعرف الكلمة (3 أسئلة لكل لاعب).\n• يُمنع ذكر الكلمة صراحة أو السؤال عن عدد حروفها/نقاطها/كلماتها.\n• الجوائز (الدخول 50): خروج الامبوستر مع الخطأ (60 للباقي)، خروجه وتخمينه (40 للجميع)، نجاته وتخمينه (200 له)، نجاته وخطؤه (100 له و20 للباقي). الخروج أثناء اللعب يخسّرك الدخول."
+        rules: "• 5 لاعبين: الكل يعرف الكلمة السرية عدا الامبوستر، وتُدار الأسئلة والتصويت للكشف عنه."
       },
       {
         id: "trix_complex", icon: "♠️", title: "تركس كومبلكس",
         subtitle: "شراكة أو فردي، 4 لاعبين على الطاولة (4 ممالك)",
-        entryFee: 50, prizeText: "85 لكل فائز (170 لغياب الشريك > جولتين وفوزك) • تعادل 42",
-        rules: "• شراكة (2 ضد 2) أو فردي عبر 4 ممالك و15 ثانية لكل دور.\n• كومبلكس: ملك الكبة -75، بنت -25، ديناري -10، أكلة -15 (ومع التدبيل الضعف وتُخصم/تُضاف للمدبّل).\n• تركس: ابدأ بالولد أو بجانب ورق الطاولة (الأول 200، الثاني 150، الثالث 100، الرابع 50).\n• الخروج قبل اكتمال الغرفة يرجّع 75% وبعد البدء لا يُرجّع."
+        entryFee: 50, prizeText: "85 لكل فائز • تعادل 42",
+        rules: "• شراكة (2 ضد 2) أو فردي عبر 4 ممالك و15 ثانية لكل دور."
       },
       {
         id: "tarneeb", icon: "🃏", title: "طرنيب",
         subtitle: "زايد واختر الطرنيب واسبق مع شريكك إلى 31!",
-        entryFee: 50, prizeText: "85 لكل لاعب (170 إذا غاب الشريك > جولتين وفاز فريقك)",
-        rules: "• 4 لاعبين في فريقين (15 ثانية لكل دور؛ انتهاء الوقت في المزايدة = باس).\n• المزايدة من 7 إلى 13 (أو باس؛ إذا قال الأربعة باس يُعاد التوزيع).\n• أول فريق يصل 31 أو أكثر يفوز.\n• الخروج قبل اكتمال الغرفة يرجّع 75% وبعد البدء لا يُرجّع."
+        entryFee: 50, prizeText: "85 لكل لاعب",
+        rules: "• 4 لاعبين في فريقين (15 ثانية لكل دور)؛ أول فريق يصل 31 أو أكثر يفوز."
       },
       {
         id: "mafia", icon: "🎭", title: "مافيا",
         subtitle: "9 أو 12 لاعباً وأدوار سرية — ليل، نهار، وتصويت",
-        entryFee: 50, prizeText: "9 لاعبين: مواطن 60 / مافيا 180 / مخادع 100 • 12 لاعباً: مواطن 60 / مافيا 160 / مخادع 100",
-        rules: "• غرف 9 أو 12 لاعباً (مافيا + طبيب، محقق، سجان، مراقب، وفي 12: منوّم، سائق، وريث، ومخادع).\n• إذا فاز المخادع تُقتطع جائزته من حصة الفائزين.\n• الخروج قبل اكتمال الغرفة يرجّع 75%؛ يُمنع عدم المشاركة أو الحلف."
+        entryFee: 50, prizeText: "مواطن 60 / مافيا 180 / مخادع 100",
+        rules: "• أدوار سرية وتناوب بين الليل والنهار والتصويت حتى حسم المواجهة."
       },
       {
         id: "ludo", icon: "🎲", title: "لودو",
         subtitle: "ارم النرد وسابق أحجارك الأربعة إلى البيت (4 لاعبين)",
-        entryFee: 50, prizeText: "170 للفائز (أو 100 في الغرف القياسية)",
-        rules: "• 4 لاعبين، 20 ثانية لكل دور، ودخول بوت بعد 5 دقائق من عدم اكتمال الغرفة.\n• إذا لعب بديل بوت وفاز، تُقسّم الجائزة بالتساوي على اللاعبين البشريين الباقين."
+        entryFee: 50, prizeText: "170 للفائز",
+        rules: "• 4 لاعبين، 20 ثانية لكل دور، ودخول بوت بعد 5 دقائق أو عند إضافة بوت."
       },
       {
         id: "connect4", icon: "🔴", title: "أربعة على التوالي",
         subtitle: "لاعب ضد لاعب على لوحة 9 × 7 — 4 أقراص متتالية",
         entryFee: 50, prizeText: "85 للفائز • تعادل: استرجاع 50",
-        rules: "• لوحة 9 × 7؛ صف 4 أقراص أفقياً أو عمودياً أو قطرياً (15ث للدور، 30ث للقرص الأول).\n• 3 أقراص عشوائية أو المغادرة/الاستسلام = خسارة؛ امتلاء اللوحة بلا فائز = تعادل واسترجاع الدخول؛ الخروج قبل البدء يرجّع 75%."
+        rules: "• لوحة 9 × 7؛ صف 4 أقراص أفقياً أو عمودياً أو قطرياً (15ث للدور)."
       },
       {
         id: "last_card", icon: "🎴", title: "آخر ورقة",
         subtitle: "4 لاعبين — تخلّص من 7 أوراق قبل الجميع واضغط «آخر ورقة»",
         entryFee: 50, prizeText: "170 للفائز",
-        rules: "• كل لاعب يبدأ بـ 7 أوراق (15ث لكل دور؛ فوات الدور 3 مرات متتالية يُدخل بوتاً).\n• طابق اللون أو الرقم أو الحركة (تخطي، عكس، +2، +4، جوكر).\n• عند البقاء بورقة أخيرة اضغط «آخر ورقة» وإلا سحبت ورقتين عند إمساكك. الخروج قبل البدء يرجّع 75% وأثناء اللعب خسارة."
+        rules: "• كل لاعب يبدأ بـ 7 أوراق (15ث لكل دور) ويعلن «آخر ورقة» عند ورقته الأخيرة."
       },
       {
         id: "uno", icon: "🃏", title: "أونو السريعة (UNO)",
         subtitle: "غرفة 4 لاعبين بمؤقت 15ث وبوتات فورية",
         entryFee: 50, prizeText: "100 للفائز",
-        rules: "• 7 أوراق لكل لاعب، 15 ثانية لكل دور، ودخول بوت تلقائياً عند التأخر."
+        rules: "• 7 أوراق لكل لاعب، 15 ثانية لكل دور، ويمكن إضافة بوتات أو اللعب مع لاعبين."
       }
     ];
+
+    const CHALLENGE_BOARD_TOPICS = [
+      {
+        topic: "علوم وفضاء",
+        tiles: [
+          { pts: 200, q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", opts: ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيليوم"], ans: 1 },
+          { pts: 400, q: "ما هو أسرع كوكب في الدوران حول الشمس؟", opts: ["عطارد", "الزهرة", "المريخ", "المشتري"], ans: 0 },
+          { pts: 600, q: "ما العنصر الكيميائي الذي رمزه Fe؟", opts: ["الفلور", "الحديد", "الذهب", "الفضة"], ans: 1 }
+        ]
+      },
+      {
+        topic: "تاريخ وجغرافيا",
+        tiles: [
+          { pts: 200, q: "أين تقع مدينة البتراء الأثرية؟", opts: ["مصر", "الأردن", "لبنان", "المغرب"], ans: 1 },
+          { pts: 400, q: "ما المضيق الذي يفصل آسيا عن أمريكا الشمالية؟", opts: ["هرمز", "بيرينغ", "جبل طارق", "البوسفور"], ans: 1 },
+          { pts: 600, q: "في أي قارة تقع دولة سورينام؟", opts: ["أفريقيا", "أمريكا الجنوبية", "آسيا", "أوروبا"], ans: 1 }
+        ]
+      },
+      {
+        topic: "ثقافة ورياضة",
+        tiles: [
+          { pts: 200, q: "كم عدد لاعبي فريق كرة القدم داخل الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
+          { pts: 400, q: "ما الدولة الأكثر تتويجاً بكأس العالم لكرة القدم؟", opts: ["ألمانيا", "الأرجنتين", "البرازيل", "إيطاليا"], ans: 2 },
+          { pts: 600, q: "ما هو أقدم كتاب عربي باقٍ في النحو؟", opts: ["الكامل", "الكتاب لسيبويه", "البيان والتبيين", "الأغاني"], ans: 1 }
+        ]
+      }
+    ];
+
+    const IMPOSTER_WORDS = [
+      { secret: "البيتزا", hint: "طعام إيطالي مخبوز" },
+      { secret: "الطائرة", hint: "وسيلة سفر جوية" },
+      { secret: "الكاميرا", hint: "أداة لالتقاط اللحظات" },
+      { secret: "الصحراء", hint: "بيئة رملية جافة" }
+    ];
+
+    const MAFIA_ROLES = ["مافيا", "محقق", "طبيب", "مواطن"];
 
     function renderGamesCatalog() {
       const box = document.getElementById("gamesCatalogList");
@@ -2145,26 +1833,58 @@
     renderGamesCatalog();
 
     let pendingGameType = null, roomUnsub = null, gameTimerInterval = null, botStepBusy = false, roomActionBusy = false;
+    let activeBoardTilePrompt = null;
     const UNO_COLORS = ["red", "green", "yellow", "blue"];
     const UNO_VALUES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
     const randomUnoCard = () => ({ color: UNO_COLORS[Math.floor(Math.random() * 4)], val: UNO_VALUES[Math.floor(Math.random() * UNO_VALUES.length)] });
     const generateUnoHand = (n = 7) => Array.from({ length: n }, () => randomUnoCard());
     const canPlayUnoCard = (card, top) => !card || !top || card.color === top.color || card.val === top.val;
-    const getNextSeatIndex = (cur, dir = 1) => (((cur + dir) % 4) + 4) % 4;
+    const getNextSeatIndex = (cur, dir = 1, count = 4) => (((cur + dir) % count) + count) % count;
     const setGameStatusNote = (msg) => { const el = document.getElementById("gameActionStatus"); if (el) el.textContent = msg || ""; };
 
     function getGameMeta(id) {
       return GAMES_CATALOG.find(g => g.id === id) || GAMES_CATALOG[0];
     }
 
+    function buildInitialGamePayload(gType, seatCount = 4) {
+      const impWord = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
+      const imposterSeat = Math.floor(Math.random() * seatCount);
+      const roles = Array.from({ length: seatCount }, (_, idx) => {
+        if (gType === "imposter") return idx === imposterSeat ? "امبوستر" : "مواطن";
+        if (gType === "mafia") return MAFIA_ROLES[idx % MAFIA_ROLES.length];
+        return "لاعب";
+      });
+      return {
+        scores: Array(seatCount).fill(0),
+        teamScores: [0, 0],
+        usedTiles: [],
+        trixKingdomIdx: 0,
+        trixKingdoms: ["الملك", "الديناري", "البنات", "الشيخ"],
+        tarneebTrump: "قلب",
+        tarneebBid: 7,
+        imposterSecret: impWord.secret,
+        imposterHint: impWord.hint,
+        imposterClues: [],
+        imposterVotes: {},
+        imposterPhase: "clues",
+        mafiaPhase: "night",
+        mafiaLog: ["بدأ الليل — على المافيا والطبيب والمحقق تنفيذ أدوارهم."],
+        mafiaVotes: {},
+        aliveSeats: Array(seatCount).fill(true),
+        playerRoles: roles,
+        lastUnoCallSeat: null
+      };
+    }
+
     window.openGameIntro = function(type) {
       pendingGameType = type;
       const meta = getGameMeta(type);
+      const fee = Number(appSettings.entryFee ?? meta.entryFee ?? 50);
       document.getElementById("gameLobbyMsg").textContent = "";
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
-      document.getElementById("introEntryFee").textContent = meta.entryFee;
+      document.getElementById("introEntryFee").textContent = fee;
       document.getElementById("introWinPrize").textContent = meta.prizeText;
       document.getElementById("introGameTitle").textContent = `${meta.icon} ${meta.title}`;
       document.getElementById("introGameRules").textContent = meta.rules;
@@ -2195,56 +1915,70 @@
     }
 
     window.createGameRoom = async function() {
-      if (!currentProfile) return;
+      const lobbyMsg = document.getElementById("gameLobbyMsg");
+      lobbyMsg.textContent = "";
+      if (!currentAuthUser || !currentProfile) { lobbyMsg.textContent = "يرجى التأكد من تسجيل الدخول أولاً."; return; }
       const gType = pendingGameType || "uno";
       const meta = getGameMeta(gType);
-      const fee = Number(meta.entryFee ?? 50);
-      const prize = gType === "connect4" ? 85 : (gType === "ludo" || gType === "last_card" ? 170 : 100);
+      const fee = Number(appSettings.entryFee ?? meta.entryFee ?? 50);
+      const prize = Number(appSettings.winPrize ?? (gType === "connect4" ? 85 : (gType === "ludo" || gType === "last_card" ? 170 : 100)));
+      const seatCount = gType === "connect4" ? 2 : (gType === "imposter" ? 5 : 4);
+      const btn = document.getElementById("createRoomBtn");
+      if (btn) btn.disabled = true;
       try {
         const roomRef = doc(collection(db, "rooms"));
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const uSnap = await tx.get(uRef);
+          if (!uSnap.exists()) throw new Error("تعذر العثور على ملف المستخدم.");
           const coins = Number(uSnap.data()?.coins ?? 0);
-          if (coins < fee) throw new Error("عملاتك غير كافية لدخول هذه اللعبة");
+          if (coins < fee) throw new Error(`عملاتك غير كافية (المطلوب ${fee} عملة، رصيدك ${coins}).`);
           const nowMs = Date.now();
-          const colors = ["red", "green", "yellow", "blue"];
+          const colors = ["red", "green", "yellow", "blue", "purple"];
+          const payload = buildInitialGamePayload(gType, seatCount);
           tx.update(uRef, { coins: coins - fee });
           tx.set(roomRef, {
             gameType: gType, hostUid: currentProfile.uid, entryFee: fee, winPrize: prize, status: "active",
             createdAtMs: nowMs, turnSeat: 0, turnDirection: 1, turnStartedAtMs: nowMs, lastDice: 1,
             topCard: { color: "red", val: "5" }, winnerSeat: null, prizeDistributed: false,
+            ...payload,
             c4Board: Array.from({ length: 7 }, () => Array(9).fill(0)),
             c4AutoDrops: [0, 0],
-            seats: [0, 1, 2, 3].map(i => ({
+            seats: Array.from({ length: seatCount }, (_, i) => ({
               seatIndex: i, uid: i === 0 ? currentProfile.uid : null,
               username: i === 0 ? currentProfile.username : "مقعد فارغ",
               isBot: false, leftAfterPay: false, idleTurns: 0,
-              color: colors[i], ludoPos: 0, unoHand: generateUnoHand(7)
+              color: colors[i % colors.length], ludoPos: 0, unoHand: generateUnoHand(7)
             }))
           });
         });
+        activeBoardTilePrompt = null;
         subscribeToRoom(roomRef.id);
       } catch (err) {
-        document.getElementById("gameLobbyMsg").textContent = err.message;
+        lobbyMsg.textContent = err.message || "تعذر إنشاء الغرفة.";
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
 
     window.joinAvailableRoom = async function(targetRoomId = null, preferredSeat = null) {
-      if (!currentProfile) return;
+      const lobbyMsg = document.getElementById("gameLobbyMsg");
+      if (!activeRoomId && lobbyMsg) lobbyMsg.textContent = "";
+      if (!currentAuthUser || !currentProfile) { if (lobbyMsg) lobbyMsg.textContent = "يرجى تسجيل الدخول أولاً."; return; }
       const gType = pendingGameType || "uno";
       let roomIdToJoin = targetRoomId;
-      if (!roomIdToJoin) {
-        const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
-        const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
-        if (!found) { document.getElementById("gameLobbyMsg").textContent = "لا توجد غرف متاحة حالياً؛ أنشئ غرفة جديدة."; return; }
-        roomIdToJoin = found.id;
-      }
       try {
+        if (!roomIdToJoin) {
+          const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
+          const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
+          if (!found) { if (lobbyMsg) lobbyMsg.textContent = "لا توجد غرف متاحة حالياً؛ اضغط «إنشاء غرفة» لبدء غرفة جديدة."; return; }
+          roomIdToJoin = found.id;
+        }
         await runTransaction(db, async (tx) => {
           const rRef = doc(db, "rooms", roomIdToJoin);
           const uRef = doc(db, "users", currentProfile.uid);
           const [rSnap, uSnap] = await Promise.all([tx.get(rRef), tx.get(uRef)]);
+          if (!rSnap.exists()) throw new Error("الغرفة غير موجودة.");
           const room = rSnap.data();
           const fee = Number(room.entryFee ?? 50);
           const coins = Number(uSnap.data()?.coins ?? 0);
@@ -2254,12 +1988,12 @@
             seats[existingIdx] = { ...seats[existingIdx], username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
             tx.update(rRef, { seats }); return;
           }
-          if (coins < fee) throw new Error("عملاتك غير كافية");
-          const maxSeats = room.gameType === "connect4" ? 2 : 4;
+          if (coins < fee) throw new Error(`عملاتك غير كافية (المطلوب ${fee} عملة، رصيدك ${coins}).`);
+          const maxSeats = (room.seats || []).length || (room.gameType === "connect4" ? 2 : 4);
           const seatIdx = (preferredSeat !== null && preferredSeat < maxSeats && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot))
             ? preferredSeat
             : seats.slice(0, maxSeats).findIndex(s => !s.uid || s.isBot);
-          if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة");
+          if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة في هذه الغرفة.");
           tx.update(uRef, { coins: coins - fee });
           seats[seatIdx] = { ...seats[seatIdx], seatIndex: seatIdx, uid: currentProfile.uid, username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
           tx.update(rRef, { seats });
@@ -2267,8 +2001,23 @@
         pendingGameType = null;
         subscribeToRoom(roomIdToJoin);
       } catch (err) {
-        if (activeRoomId) setGameStatusNote(err.message); else document.getElementById("gameLobbyMsg").textContent = err.message;
+        if (activeRoomId) setGameStatusNote(err.message); else if (lobbyMsg) lobbyMsg.textContent = err.message || "تعذر الانضمام للغرفة.";
       }
+    };
+
+    window.fillRoomWithBotsNow = async function(roomId) {
+      if (!currentProfile) return;
+      const rSnap = await getDoc(doc(db, "rooms", roomId));
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      const seats = [...(room.seats || [])];
+      for (let i = 0; i < seats.length; i++) {
+        if (!seats[i]?.uid) {
+          seats[i] = { ...seats[i], seatIndex: i, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false, idleTurns: 0 };
+        }
+      }
+      await updateDoc(doc(db, "rooms", roomId), { seats, turnStartedAtMs: Date.now() });
+      setGameStatusNote("تمت إضافة البوتات للمقاعد الفارغة — يمكنك اللعب الآن.");
     };
 
     function subscribeToRoom(roomId) {
@@ -2287,24 +2036,31 @@
 
     async function applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx = null) {
       let direction = room.turnDirection || 1;
+      const count = seats.length || 4;
       const hand = [...(seats[seatIdx].unoHand || [])];
       let nextTop = room.topCard || { color: "red", val: "5" };
       let stepAdvance = 1;
+      let lastUnoCallSeat = room.lastUnoCallSeat ?? null;
       if (cardIdx !== null && hand[cardIdx]) {
         const played = hand.splice(cardIdx, 1)[0];
         nextTop = played; seats[seatIdx].unoHand = hand; seats[seatIdx].idleTurns = 0;
+        if (hand.length === 1 && lastUnoCallSeat !== seatIdx) {
+          hand.push(randomUnoCard());
+          seats[seatIdx].unoHand = hand;
+          setGameStatusNote(`لم يتم إعلان «آخر ورقة» مسبقاً — سُحبت ورقة جزاء للمقعد #${seatIdx + 1}.`);
+        }
         if (hand.length === 0) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
         if (played.val === "rev") direction *= -1;
         else if (played.val === "skip") stepAdvance = 2;
         else if (played.val === "+2") {
-          const vIdx = getNextSeatIndex(seatIdx, direction);
+          const vIdx = getNextSeatIndex(seatIdx, direction, count);
           seats[vIdx].unoHand = [...(seats[vIdx].unoHand || []), randomUnoCard(), randomUnoCard()];
           stepAdvance = 2;
         }
       } else hand.push(randomUnoCard()), seats[seatIdx].unoHand = hand;
       let nextTurn = seatIdx;
-      for (let i = 0; i < stepAdvance; i++) nextTurn = getNextSeatIndex(nextTurn, direction);
-      await updateDoc(doc(db, "rooms", roomId), { seats, topCard: nextTop, turnDirection: direction, turnSeat: nextTurn, turnStartedAtMs: Date.now() });
+      for (let i = 0; i < stepAdvance; i++) nextTurn = getNextSeatIndex(nextTurn, direction, count);
+      await updateDoc(doc(db, "rooms", roomId), { seats, topCard: nextTop, turnDirection: direction, turnSeat: nextTurn, lastUnoCallSeat, turnStartedAtMs: Date.now() });
     }
 
     async function applyLudoTurnMove(roomId, room, seats, seatIdx) {
@@ -2312,7 +2068,7 @@
       seats[seatIdx].ludoPos = Math.min(56, (seats[seatIdx].ludoPos || 0) + dice);
       seats[seatIdx].idleTurns = 0;
       if (seats[seatIdx].ludoPos >= 56) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
-      await updateDoc(doc(db, "rooms", roomId), { seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1), turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), { seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1, seats.length || 4), turnStartedAtMs: Date.now() });
     }
 
     async function applyConnect4Move(roomId, room, seats, seatIdx, colIdx, isAuto = false) {
@@ -2379,7 +2135,43 @@
           else if (room.gameType === "connect4") {
             const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !(room.c4Board || [])[0]?.[c]);
             if (availCols.length) await applyConnect4Move(roomId, room, seats, turnSeat, availCols[Math.floor(Math.random() * availCols.length)], false);
-          } else await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
+          } else if (room.gameType === "uno" || room.gameType === "last_card") {
+            await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
+          } else if (room.gameType === "challenge_board") {
+            const used = new Set(room.usedTiles || []);
+            const freeKeys = [];
+            CHALLENGE_BOARD_TOPICS.forEach((col, cIdx) => col.tiles.forEach((t, tIdx) => {
+              const k = `${cIdx}_${tIdx}`;
+              if (!used.has(k)) freeKeys.push({ k, pts: t.pts });
+            }));
+            if (freeKeys.length) {
+              const pick = freeKeys[Math.floor(Math.random() * freeKeys.length)];
+              used.add(pick.k);
+              const scores = [...(room.scores || Array(seats.length).fill(0))];
+              scores[turnSeat] = (scores[turnSeat] || 0) + pick.pts;
+              await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+            } else {
+              const best = scores.indexOf(Math.max(...scores));
+              await finishGameWithWinner(roomId, room, seats, Math.max(0, best));
+            }
+          } else if (room.gameType === "imposter") {
+            const clues = [...(room.imposterClues || []), `${curSeat.username}: تلميح سريع عن الكلمة.`];
+            const nextPhase = clues.length >= seats.length ? "voting" : "clues";
+            await updateDoc(doc(db, "rooms", roomId), { imposterClues: clues, imposterPhase: nextPhase, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+          } else if (room.gameType === "mafia") {
+            const logs = [...(room.mafiaLog || []), `تحرك ${curSeat.username} في طور ${room.mafiaPhase === "night" ? "الليل" : "النهار"}.`];
+            await updateDoc(doc(db, "rooms", roomId), { mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+          } else {
+            const scores = [...(room.scores || Array(seats.length).fill(0))];
+            scores[turnSeat] = (scores[turnSeat] || 0) + 10;
+            const targetGoal = room.gameType === "tarneeb" ? 31 : 60;
+            if (scores[turnSeat] >= targetGoal) {
+              await updateDoc(doc(db, "rooms", roomId), { scores });
+              await finishGameWithWinner(roomId, room, seats, turnSeat);
+            } else {
+              await updateDoc(doc(db, "rooms", roomId), { scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+            }
+          }
         } finally { botStepBusy = false; }
       } else if (now - (room.turnStartedAtMs || now) >= limitMs && (isHost || curSeat?.uid === currentProfile.uid)) {
         botStepBusy = true;
@@ -2393,7 +2185,8 @@
               if (curSeat.idleTurns >= 2) { curSeat.isBot = true; curSeat.leftAfterPay = true; curSeat.username = `${curSeat.username} (بوت)`; }
             }
             if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
-            else await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
+            else if (room.gameType === "uno" || room.gameType === "last_card") await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
+            else await updateDoc(doc(db, "rooms", roomId), { seats, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
           }
         } finally { botStepBusy = false; }
       }
@@ -2429,22 +2222,179 @@
       document.getElementById("roomGameBadge").textContent = `${meta.icon} ${meta.title}`;
       document.getElementById("roomTimerText").textContent = room.status === "finished" ? `انتهت المباراة — الفائز مقعد #${(room.winnerSeat ?? 0) + 1}` : `الدور للمقعد #${(room.turnSeat || 0) + 1} • الوقت: ${remSec}ث`;
       const seats = room.gameType === "connect4" ? (room.seats || []).slice(0, 2) : (room.seats || []);
-      document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => `<div class="card" style="margin:0; border-color:${room.turnSeat === idx && room.status === "active" ? '#fbbf24' : 'var(--border)'};"><div style="font-weight:800;">مقعد ${idx + 1} (${s.color})</div><div style="font-size:13px; margin-top:3px;">${s.username}</div></div>`).join("");
+      const hasEmptySeat = seats.some(s => !s.uid);
+      document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => {
+        const roleTag = (room.gameType === "imposter" || room.gameType === "mafia") && s.uid === currentProfile?.uid && (room.playerRoles || [])[idx]
+          ? ` • <strong>${(room.playerRoles || [])[idx]}</strong>`
+          : "";
+        return `<div class="card" style="margin:0; border-color:${room.turnSeat === idx && room.status === "active" ? '#fbbf24' : 'var(--border)'};"><div style="font-weight:800;">مقعد ${idx + 1} (${s.color})${roleTag}</div><div style="font-size:13px; margin-top:3px;">${s.username}</div></div>`;
+      }).join("");
       const board = document.getElementById("liveGameBoard");
       const mySeat = seats.find(s => s.uid === currentProfile?.uid && !s.isBot);
       const isMyTurn = Boolean(mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active");
+      const botHelperBtn = hasEmptySeat && room.status === "active"
+        ? `<button class="btn btn-dark" style="width:100%; margin-bottom:10px; font-size:12px;" onclick="fillRoomWithBotsNow('${roomId}')">🤖 إكمال المقاعد الفارغة ببوتات للبدء الفوري</button>`
+        : "";
+
       if (room.gameType === "ludo") {
-        board.innerHTML = `<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
+        board.innerHTML = `${botHelperBtn}<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
       } else if (room.gameType === "connect4") {
         const c4b = room.c4Board || Array.from({ length: 7 }, () => Array(9).fill(0));
         const colButtons = [0,1,2,3,4,5,6,7,8].map(c => `<button class="btn btn-dark" style="padding:5px 2px; font-size:11px;" ${!isMyTurn ? "disabled" : ""} onclick="dropConnect4Col('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${c})">▼${c+1}</button>`).join("");
         const cellsHtml = c4b.map(row => row.map(cell => `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`).join("")).join("");
-        board.innerHTML = `<div style="display:grid; grid-template-columns:repeat(9,1fr); gap:4px;">${colButtons}</div><div class="c4-grid">${cellsHtml}</div>`;
-      } else {
+        board.innerHTML = `${botHelperBtn}<div style="display:grid; grid-template-columns:repeat(9,1fr); gap:4px;">${colButtons}</div><div class="c4-grid">${cellsHtml}</div>`;
+      } else if (room.gameType === "uno" || room.gameType === "last_card") {
         const top = room.topCard || { color: "red", val: "5" };
-        board.innerHTML = `<div style="text-align:center; margin-bottom:10px;"><span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span></div>` + (mySeat ? `<div style="margin-bottom:6px;"><button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button></div><div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => `<div class="uno-card" style="background:${c.color};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`).join("")}</div>` : "");
+        board.innerHTML = `${botHelperBtn}<div style="text-align:center; margin-bottom:10px;"><span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span></div>` + (mySeat ? `<div style="margin-bottom:6px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button>${room.gameType === "last_card" ? `<button class="btn btn-success" style="padding:6px 10px; font-size:12px;" onclick="declareLastCardCall('${roomId}', ${mySeat.seatIndex})">آخر ورقة</button>` : ""}</div><div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => `<div class="uno-card" style="background:${c.color};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`).join("")}</div>` : "");
+      } else if (room.gameType === "challenge_board") {
+        const used = new Set(room.usedTiles || []);
+        const scores = room.scores || Array(seats.length).fill(0);
+        let promptHtml = "";
+        if (activeBoardTilePrompt) {
+          const tileObj = CHALLENGE_BOARD_TOPICS[activeBoardTilePrompt.colIdx]?.tiles[activeBoardTilePrompt.tileIdx];
+          if (tileObj) {
+            promptHtml = `<div class="card" style="background:var(--bg-soft); border-color:#fbbf24; margin-bottom:10px;"><div style="font-weight:900; color:#fbbf24; margin-bottom:6px;">${tileObj.q} (${tileObj.pts} نقطة)</div><div style="display:grid; gap:6px;">${tileObj.opts.map((opt, oIdx) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardTileAnswer('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${activeBoardTilePrompt.colIdx}, ${activeBoardTilePrompt.tileIdx}, ${oIdx})">${opt}</button>`).join("")}</div></div>`;
+          }
+        }
+        const colsHtml = CHALLENGE_BOARD_TOPICS.map((col, cIdx) => `
+          <div class="board-col-card">
+            <div style="font-weight:900; font-size:12px; text-align:center; color:#93c5fd;">${col.topic}</div>
+            ${col.tiles.map((t, tIdx) => {
+              const key = `${cIdx}_${tIdx}`;
+              const isUsed = used.has(key);
+              return `<button class="board-tile-btn ${isUsed ? "used" : ""}" ${isUsed || !isMyTurn ? "disabled" : ""} onclick="openBoardTileQuestion('${key}', ${cIdx}, ${tIdx})">${isUsed ? "مُغلق" : t.pts}</button>`;
+            }).join("")}
+          </div>
+        `).join("");
+        board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">${seats.map((s, i) => `<span><strong>${s.username}:</strong> ${scores[i] || 0}</span>`).join("")}</div>${promptHtml}<div class="board-cols-grid">${colsHtml}</div>`;
+      } else if (room.gameType === "imposter") {
+        const myRole = mySeat ? ((room.playerRoles || [])[mySeat.seatIndex] || "مواطن") : "مشاهد";
+        const secretBox = mySeat
+          ? (myRole === "امبوستر"
+            ? `<div class="card" style="background:rgba(239,68,68,0.14); border-color:#ef4444;">أنت <strong>امبوستر</strong> — الكلمة مخفية عنك! التلميح العام: <strong>${room.imposterHint || ""}</strong></div>`
+            : `<div class="card" style="background:rgba(16,185,129,0.14); border-color:#10b981;">دورك: <strong>${myRole}</strong> • الكلمة السرية: <strong>${room.imposterSecret || ""}</strong></div>`)
+          : "";
+        const cluesHtml = (room.imposterClues || []).map(c => `<div class="leaderboard-item" style="margin-bottom:5px; font-size:12px;">${c}</div>`).join("");
+        const actionBox = mySeat && room.status === "active"
+          ? ((room.imposterPhase || "clues") === "clues"
+            ? `<div style="display:flex; gap:8px; margin-top:8px;"><input type="text" id="imposterClueInput" placeholder="اكتب تلميحاً دون ذكر الكلمة..." style="margin:0;" /><button class="btn btn-gold" onclick="submitImposterClue('${roomId}', ${mySeat.seatIndex})">إرسال</button></div>`
+            : `<div style="margin-top:8px;"><div style="font-size:12px; font-weight:800; margin-bottom:6px;">صوّت لكشف الامبوستر:</div><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">${seats.map((s, idx) => `<button class="btn btn-danger" style="padding:7px; font-size:12px;" onclick="voteImposterSeat('${roomId}', ${mySeat.seatIndex}, ${idx})">تصويت ضد ${s.username}</button>`).join("")}</div></div>`)
+          : "";
+        board.innerHTML = `${botHelperBtn}${secretBox}<div class="card" style="background:var(--bg-soft);"><div style="font-weight:800; margin-bottom:6px;">التلميحات</div>${cluesHtml || `<div class="status-sub">لا توجد تلميحات بعد.</div>`}${actionBox}</div>`;
+      } else if (room.gameType === "mafia") {
+        const logsHtml = (room.mafiaLog || []).map(l => `<div class="status-sub" style="padding:3px 0;">• ${l}</div>`).join("");
+        const actionButtons = mySeat && room.status === "active"
+          ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button class="btn btn-blue" onclick="performMafiaAction('${roomId}', ${mySeat.seatIndex}, 'action')">${(room.mafiaPhase || "night") === "night" ? "تنفيذ دور الليل" : "تصويت النهار"}</button>
+              <button class="btn btn-gold" onclick="advanceMafiaPhase('${roomId}')">تبديل الليل/النهار</button>
+            </div>`
+          : "";
+        board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft);"><div style="font-weight:900; color:#fde68a; margin-bottom:6px;">طور اللعبة: ${(room.mafiaPhase || "night") === "night" ? "🌙 الليل" : "☀️ النهار"}</div>${logsHtml}${actionButtons}</div>`;
+      } else {
+        const scores = room.scores || [0, 0, 0, 0];
+        const extraInfo = room.gameType === "tarneeb"
+          ? `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">الطرنيب: <strong>${room.tarneebTrump || "قلب"}</strong> • الهدف: <strong>31 نقطة</strong></div>`
+          : `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">المملكة الحالية: <strong>${((room.trixKingdoms || [])[room.trixKingdomIdx || 0]) || "الملك"}</strong></div>`;
+        board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft); margin-bottom:10px;">${extraInfo}<div style="font-weight:800; margin-bottom:6px;">النقاط الحالية داخل الغرفة</div>${seats.map((s, i) => `<div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>${s.username}</span><strong style="color:#fbbf24;">${scores[i] || 0} نقطة</strong></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="playGenericTurnMove('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">تنفيذ دوري (+15 نقطة)</button>`;
       }
     }
+
+    window.openBoardTileQuestion = (key, colIdx, tileIdx) => {
+      activeBoardTilePrompt = { key, colIdx, tileIdx };
+      if (activeRoomId) getDoc(doc(db, "rooms", activeRoomId)).then(s => { if (s.exists()) renderActiveRoom(activeRoomId, s.data()); });
+    };
+
+    window.submitBoardTileAnswer = async (roomId, seatIdx, colIdx, tileIdx, chosenOpt) => {
+      if (roomActionBusy) return; roomActionBusy = true;
+      try {
+        const rSnap = await getDoc(doc(db, "rooms", roomId));
+        if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
+        const room = rSnap.data();
+        const tileObj = CHALLENGE_BOARD_TOPICS[colIdx]?.tiles[tileIdx];
+        if (!tileObj) return;
+        const used = new Set(room.usedTiles || []);
+        used.add(`${colIdx}_${tileIdx}`);
+        const scores = [...(room.scores || Array((room.seats || []).length).fill(0))];
+        const correct = chosenOpt === tileObj.ans;
+        if (correct) scores[seatIdx] = (scores[seatIdx] || 0) + tileObj.pts;
+        activeBoardTilePrompt = null;
+        setGameStatusNote(correct ? `إجابة صحيحة! (+${tileObj.pts} نقطة)` : `إجابة خاطئة. الصحيحة هي: ${tileObj.opts[tileObj.ans]}`);
+        const allUsed = used.size >= CHALLENGE_BOARD_TOPICS.length * 3;
+        if (allUsed) {
+          await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores });
+          await finishGameWithWinner(roomId, room, room.seats || [], Math.max(0, scores.indexOf(Math.max(...scores))));
+        } else {
+          await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
+        }
+      } finally { roomActionBusy = false; }
+    };
+
+    window.submitImposterClue = async (roomId, seatIdx) => {
+      const inp = document.getElementById("imposterClueInput");
+      const txt = (inp?.value || "").trim();
+      if (!txt) return;
+      const rSnap = await getDoc(doc(db, "rooms", roomId));
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      const seatName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
+      const clues = [...(room.imposterClues || []), `${seatName}: ${txt}`];
+      const nextPhase = clues.length >= (room.seats || []).length ? "voting" : "clues";
+      await updateDoc(doc(db, "rooms", roomId), { imposterClues: clues, imposterPhase: nextPhase, turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
+    };
+
+    window.voteImposterSeat = async (roomId, voterSeat, targetSeat) => {
+      const rSnap = await getDoc(doc(db, "rooms", roomId));
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      const roles = room.playerRoles || [];
+      const caughtImposter = roles[targetSeat] === "امبوستر";
+      const winIdx = caughtImposter
+        ? Math.max(0, roles.findIndex(r => r !== "امبوستر"))
+        : Math.max(0, roles.findIndex(r => r === "امبوستر"));
+      await finishGameWithWinner(roomId, room, room.seats || [], winIdx);
+    };
+
+    window.performMafiaAction = async (roomId, seatIdx, mode) => {
+      const rSnap = await getDoc(doc(db, "rooms", roomId));
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      const actorName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
+      const logs = [...(room.mafiaLog || []), `${actorName} نفّذ إجراء (${mode === "action" ? "دور/تصويت" : "تحرك"}).`];
+      await updateDoc(doc(db, "rooms", roomId), { mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
+    };
+
+    window.advanceMafiaPhase = async (roomId) => {
+      const rSnap = await getDoc(doc(db, "rooms", roomId));
+      if (!rSnap.exists()) return;
+      const room = rSnap.data();
+      const nextPhase = (room.mafiaPhase || "night") === "night" ? "day" : "night";
+      const logs = [...(room.mafiaLog || []), nextPhase === "day" ? "☀️ أصبح الصباح وبدأ التصويت." : "🌙 حل الليل وبدأت الأدوار السرية."];
+      await updateDoc(doc(db, "rooms", roomId), { mafiaPhase: nextPhase, mafiaLog: logs.slice(-8), turnStartedAtMs: Date.now() });
+    };
+
+    window.declareLastCardCall = async (roomId, seatIdx) => {
+      await updateDoc(doc(db, "rooms", roomId), { lastUnoCallSeat: seatIdx });
+      setGameStatusNote(`تم إعلان «آخر ورقة» للمقعد #${seatIdx + 1}!`);
+    };
+
+    window.playGenericTurnMove = async (roomId, seatIdx) => {
+      if (roomActionBusy) return; roomActionBusy = true;
+      try {
+        const rSnap = await getDoc(doc(db, "rooms", roomId));
+        if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
+        const room = rSnap.data();
+        const seats = [...(room.seats || [])];
+        const scores = [...(room.scores || Array(seats.length).fill(0))];
+        scores[seatIdx] = (scores[seatIdx] || 0) + 15;
+        const targetGoal = room.gameType === "tarneeb" ? 31 : 60;
+        if (scores[seatIdx] >= targetGoal) {
+          await updateDoc(doc(db, "rooms", roomId), { scores });
+          await finishGameWithWinner(roomId, room, seats, seatIdx);
+          return;
+        }
+        await updateDoc(doc(db, "rooms", roomId), { scores, turnSeat: getNextSeatIndex(seatIdx, 1, seats.length), turnStartedAtMs: Date.now() });
+      } finally { roomActionBusy = false; }
+    };
 
     window.dropConnect4Col = async (roomId, seatIdx, colIdx) => {
       if (roomActionBusy) return; roomActionBusy = true;
@@ -2470,7 +2420,7 @@
     };
     window.leaveGameRoom = async () => {
       if (!activeRoomId || !currentProfile) return;
-      const rid = activeRoomId; activeRoomId = null;
+      const rid = activeRoomId; activeRoomId = null; activeBoardTilePrompt = null;
       if (roomUnsub) roomUnsub(); if (gameTimerInterval) clearInterval(gameTimerInterval);
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("contestsGamesMainView").classList.remove("hidden");
