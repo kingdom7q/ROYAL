@@ -291,7 +291,7 @@
       border-radius: 8px;
     }
     .pencil-btn:hover { background: rgba(255,255,255,0.08); }
-    .status-sub { font-size: 11px; color: var(--text-muted); opacity: 0.8; }
+    .status-sub { font-size: 11px; color: var(--text-muted); opacity: 0.85; }
 
     .msg-row {
       display: flex;
@@ -689,7 +689,7 @@
           </div>
 
           <div id="privateChatInputRow" style="display:flex; gap:8px;">
-            <input type="text" id="privateMsgInput" placeholder="اكتب رسالتك..." />
+            <input type="text" id="privateMsgInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendPrivateMessage();" />
             <button class="btn btn-gold" onclick="sendPrivateMessage()">إرسال</button>
           </div>
           <div id="officialReadOnlyNote" class="hidden" style="text-align:center; font-size:12px; color:#93c5fd; padding:8px;">
@@ -736,7 +736,7 @@
           </div>
 
           <div style="display:flex; gap:8px;">
-            <input type="text" id="teamMsgInput" placeholder="اكتب رسالة للفريق..." />
+            <input type="text" id="teamMsgInput" placeholder="اكتب رسالة للفريق..." onkeydown="if(event.key==='Enter') sendTeamMessage();" />
             <button class="btn btn-gold" onclick="sendTeamMessage()">إرسال</button>
           </div>
         </div>
@@ -842,7 +842,7 @@
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection,
       query, where, getDocs, addDoc, onSnapshot, orderBy, limit, runTransaction,
-      serverTimestamp, arrayUnion, arrayRemove
+      serverTimestamp, arrayUnion, arrayRemove, writeBatch
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     import { firebaseConfig, ADMIN_UID, DEFAULT_GAME_ECONOMY } from "./config.js";
@@ -863,7 +863,6 @@
 
     function syncManifestAndIcons(customSvg = "") {
       const iconUrl = buildPwaIconDataUrl(customSvg);
-      const baseHref = location.pathname.includes("/ROYAL/") ? "/ROYAL/" : "./";
       const linkEl = document.getElementById("pwaManifestLink");
       if (linkEl) {
         if (!customSvg) {
@@ -888,7 +887,6 @@
           linkEl.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifest))}`;
         }
       }
-      void baseHref;
     }
 
     function registerInlineServiceWorker() {
@@ -1001,12 +999,38 @@
     let replyTarget = null;
     let teamReplyTarget = null;
     let bannerAction = null;
+    let presenceHeartbeatTimer = null;
 
     let isScreenRecordingDetected = false;
     let exitedDuringCurrentQuestion = false;
     let isQuizQuestionActive = false;
     let rankedCheatStrikes = 0;
     let lastCheatAlertTime = 0;
+
+    function isUserTrulyOnline(userObj) {
+      if (!userObj) return false;
+      if (userObj.online !== true) return false;
+      const lastSeenMs = userObj.lastSeen?.toMillis
+        ? userObj.lastSeen.toMillis()
+        : (typeof userObj.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
+      if (!lastSeenMs) return true;
+      return (Date.now() - lastSeenMs) < 95000;
+    }
+
+    function formatLastSeenText(userObj) {
+      if (isUserTrulyOnline(userObj)) return "متصل الآن";
+      const lastSeenMs = userObj?.lastSeen?.toMillis
+        ? userObj.lastSeen.toMillis()
+        : (typeof userObj?.lastSeenMs === "number" ? userObj.lastSeenMs : 0);
+      if (!lastSeenMs) return "آخر ظهور مؤخراً";
+      const diffSec = Math.max(1, Math.floor((Date.now() - lastSeenMs) / 1000));
+      if (diffSec < 60) return `آخر ظهور منذ ${diffSec} ثانية`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `آخر ظهور منذ ${diffMin} دقيقة`;
+      const diffHrs = Math.floor(diffMin / 60);
+      if (diffHrs < 24) return `آخر ظهور منذ ${diffHrs} ساعة`;
+      return "آخر ظهور مؤخراً";
+    }
 
     function showAdminDecisionPopup(type, reason) {
       const modal = document.getElementById("adminDecisionModal");
@@ -1178,6 +1202,17 @@
       };
     }
 
+    async function pingPresenceNow(onlineState = true) {
+      if (!currentAuthUser || !currentProfile) return;
+      try {
+        await updateDoc(doc(db, "users", currentAuthUser.uid), {
+          online: Boolean(onlineState),
+          lastSeen: serverTimestamp(),
+          lastSeenMs: Date.now()
+        });
+      } catch (_) {}
+    }
+
     document.addEventListener("visibilitychange", async () => {
       if (document.hidden) {
         if (isQuizQuestionActive) {
@@ -1185,10 +1220,12 @@
         }
         isScreenRecordingDetected = true;
         refreshQuestionLockUI();
+        await pingPresenceNow(false);
         await reportCheatDetection("الخروج من التطبيق أو تسجيل الشاشة أثناء الجولة", "مسابقة التصنيف (7 أسئلة)");
       } else {
         isScreenRecordingDetected = false;
         refreshQuestionLockUI();
+        await pingPresenceNow(true);
       }
     });
 
@@ -1198,6 +1235,10 @@
         refreshQuestionLockUI();
         await reportCheatDetection("مغادرة نافذة الأسئلة أثناء السؤال", "مسابقة التصنيف (7 أسئلة)");
       }
+    });
+
+    window.addEventListener("focus", () => {
+      pingPresenceNow(true);
     });
 
     const WORLD_COUNTRIES = [
@@ -1396,11 +1437,16 @@
     };
 
     window.logoutUser = async function() {
+      if (presenceHeartbeatTimer) {
+        clearInterval(presenceHeartbeatTimer);
+        presenceHeartbeatTimer = null;
+      }
       if (currentAuthUser) {
         try {
           await updateDoc(doc(db, "users", currentAuthUser.uid), {
             online: false,
-            lastSeen: serverTimestamp()
+            lastSeen: serverTimestamp(),
+            lastSeenMs: Date.now()
           });
         } catch (_) {}
       }
@@ -1411,6 +1457,10 @@
     window.deleteUserAccountPermanently = async function() {
       if (!currentAuthUser || !currentProfile) return;
       if (!confirm("هل أنت متأكد من حذف حسابك نهائياً من التطبيق؟")) return;
+      if (presenceHeartbeatTimer) {
+        clearInterval(presenceHeartbeatTimer);
+        presenceHeartbeatTimer = null;
+      }
       const emailLower = (currentAuthUser.email || currentProfile.email || "").toLowerCase();
       try {
         if (emailLower) {
@@ -1483,6 +1533,7 @@
       }
 
       const id8 = await generateUnique8DigitId();
+      const nowMs = Date.now();
       const newProfile = {
         uid: currentAuthUser.uid,
         email: emailLower,
@@ -1497,7 +1548,8 @@
         friends: [],
         online: true,
         lastSeen: serverTimestamp(),
-        lastNameChangeAt: Date.now(),
+        lastSeenMs: nowMs,
+        lastNameChangeAt: nowMs,
         termsAccepted: true,
         verified: currentAuthUser.uid === ADMIN_UID,
         bluePin: currentAuthUser.uid === ADMIN_UID,
@@ -1541,6 +1593,10 @@
       if (userDocUnsub) {
         userDocUnsub();
         userDocUnsub = null;
+      }
+      if (presenceHeartbeatTimer) {
+        clearInterval(presenceHeartbeatTimer);
+        presenceHeartbeatTimer = null;
       }
 
       if (!user) {
@@ -1609,9 +1665,23 @@
         document.getElementById("onboardingScreen").classList.add("hidden");
         document.getElementById("appShell").classList.remove("hidden");
 
-        updateDoc(doc(db, "users", user.uid), { online: true, lastSeen: serverTimestamp() }).catch(() => {});
+        await pingPresenceNow(!document.hidden);
+        if (!presenceHeartbeatTimer) {
+          presenceHeartbeatTimer = setInterval(() => {
+            if (!document.hidden && currentProfile) {
+              pingPresenceNow(true);
+            }
+          }, 30000);
+        }
+
         renderProfileUI();
         subscribeSocialAndNotifications();
+        if (activeChatPeerId && activeChatPeerId !== "OFFICIAL_ADMIN") {
+          const peerObj = usersCache[activeChatPeerId];
+          if (peerObj) {
+            document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peerObj);
+          }
+        }
       }, () => {});
     });
 
@@ -1652,7 +1722,7 @@
       document.getElementById("profileCountryFlag").innerHTML = renderFlag(countryObj.code, countryObj.flag);
       document.getElementById("profileCountryName").textContent = countryObj.name;
 
-      document.getElementById("profilePresenceSub").textContent = `${rank.name} • ${currentProfile.online ? "متصل الآن" : "آخر ظهور مؤخراً"}`;
+      document.getElementById("profilePresenceSub").textContent = `${rank.name} • ${formatLastSeenText(currentProfile)}`;
       document.getElementById("profileBioPlain").textContent = currentProfile.bio || "";
 
       const igStatus = document.getElementById("igRewardStatusText");
@@ -1768,11 +1838,22 @@
         document.getElementById("rankingMainView").classList.remove("hidden");
       }
       if (tabName === "contests") {
-        document.getElementById("gameIntroView").classList.add("hidden");
-        document.getElementById("activeGameRoomView").classList.add("hidden");
-        document.getElementById("contestsGamesMainView").classList.remove("hidden");
+        if (activeRoomId) {
+          document.getElementById("gameIntroView").classList.add("hidden");
+          document.getElementById("contestsGamesMainView").classList.add("hidden");
+          document.getElementById("activeGameRoomView").classList.remove("hidden");
+        } else {
+          document.getElementById("gameIntroView").classList.add("hidden");
+          document.getElementById("activeGameRoomView").classList.add("hidden");
+          document.getElementById("contestsGamesMainView").classList.remove("hidden");
+        }
       }
-      if (tabName === "teams" && !activeTeamId) loadTeamsList();
+      if (tabName === "chats") {
+        renderFriendsAndChatsList();
+      }
+      if (tabName === "teams" && !activeTeamId) {
+        loadTeamsList();
+      }
     };
 
     window.backToRankingMain = function() {
@@ -2046,6 +2127,7 @@
     let roomUnsub = null;
     let gameTimerInterval = null;
     let botStepBusy = false;
+    let roomActionBusy = false;
 
     const UNO_COLORS = ["red", "green", "yellow", "blue"];
     const UNO_VALUES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
@@ -2082,8 +2164,8 @@
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
 
-      const fee = Number(appSettings.entryFee ?? 50);
-      const prize = Number(appSettings.winPrize ?? 100);
+      const fee = Number(appSettings.entryFee ?? DEFAULT_GAME_ECONOMY.entryFee ?? 50);
+      const prize = Number(appSettings.winPrize ?? DEFAULT_GAME_ECONOMY.winPrize ?? 100);
       document.getElementById("introEntryFee").textContent = fee;
       document.getElementById("introWinPrize").textContent = prize;
 
@@ -2138,33 +2220,40 @@
     }
 
     window.createGameRoom = async function() {
+      if (!currentProfile) return;
       const msgEl = document.getElementById("gameLobbyMsg");
       msgEl.textContent = "";
-      const fee = Number(appSettings.entryFee ?? 50);
+      const fee = Number(appSettings.entryFee ?? DEFAULT_GAME_ECONOMY.entryFee ?? 50);
+      const prize = Number(appSettings.winPrize ?? DEFAULT_GAME_ECONOMY.winPrize ?? 100);
+      const gType = pendingGameType || "uno";
 
       try {
         const roomRef = doc(collection(db, "rooms"));
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const uSnap = await tx.get(uRef);
+          if (!uSnap.exists()) throw new Error("الملف الشخصي غير موجود");
           const coins = Number(uSnap.data()?.coins ?? 0);
           if (coins < fee) {
             throw new Error("عملاتك غير كافية");
           }
+          const nowMs = Date.now();
           tx.update(uRef, { coins: coins - fee });
           tx.set(roomRef, {
-            gameType: pendingGameType || "uno",
+            gameType: gType,
             hostUid: currentProfile.uid,
             entryFee: fee,
-            winPrize: Number(appSettings.winPrize ?? 100),
+            winPrize: prize,
             status: "active",
-            createdAtMs: Date.now(),
+            createdAt: serverTimestamp(),
+            createdAtMs: nowMs,
             turnSeat: 0,
             turnDirection: 1,
-            turnStartedAtMs: Date.now(),
+            turnStartedAtMs: nowMs,
             lastDice: 1,
             topCard: { color: "red", val: "5" },
             winnerSeat: null,
+            prizeDistributed: false,
             seats: createInitialSeats(currentProfile)
           });
         });
@@ -2175,19 +2264,22 @@
     };
 
     window.joinAvailableRoom = async function(targetRoomId = null, preferredSeat = null) {
+      if (!currentProfile) return;
       const msgEl = document.getElementById("gameLobbyMsg");
       msgEl.textContent = "";
-      const fee = Number(appSettings.entryFee ?? 50);
+      const gType = pendingGameType || "uno";
 
       let roomIdToJoin = targetRoomId;
       if (!roomIdToJoin) {
-        const snap = await getDocs(query(collection(db, "rooms"), where("gameType", "==", pendingGameType || "uno"), where("status", "==", "active")));
-        const openRoom = snap.docs.find(d => (d.data().seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
-        if (!openRoom) {
+        const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
+        const candidates = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(r => r.gameType === gType && Array.isArray(r.seats) && r.seats.some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
+        if (!candidates.length) {
           msgEl.textContent = "لا توجد غرف متاحة حالياً، أنشئ غرفة جديدة.";
           return;
         }
-        roomIdToJoin = openRoom.id;
+        roomIdToJoin = candidates[0].id;
       }
 
       try {
@@ -2197,12 +2289,21 @@
           const [rSnap, uSnap] = await Promise.all([tx.get(rRef), tx.get(uRef)]);
           if (!rSnap.exists()) throw new Error("الغرفة غير موجودة");
           const room = rSnap.data();
+          if (room.status !== "active") throw new Error("انتهت هذه المباراة");
+
+          const fee = Number(room.entryFee ?? appSettings.entryFee ?? 50);
           const coins = Number(uSnap.data()?.coins ?? 0);
           const seats = [...(room.seats || [])];
 
           const existingIdx = seats.findIndex(s => s.uid === currentProfile.uid);
           if (existingIdx !== -1) {
-            seats[existingIdx] = { ...seats[existingIdx], isBot: false, leftAfterPay: false, idleTurns: 0 };
+            seats[existingIdx] = {
+              ...seats[existingIdx],
+              username: currentProfile.username,
+              isBot: false,
+              leftAfterPay: false,
+              idleTurns: 0
+            };
             tx.update(rRef, { seats });
             return;
           }
@@ -2211,7 +2312,12 @@
             throw new Error("عملاتك غير كافية");
           }
 
-          let seatIdx = preferredSeat !== null ? preferredSeat : seats.findIndex(s => !s.uid || s.isBot);
+          let seatIdx = -1;
+          if (preferredSeat !== null && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot)) {
+            seatIdx = preferredSeat;
+          } else {
+            seatIdx = seats.findIndex(s => !s.uid || s.isBot);
+          }
           if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة");
 
           tx.update(uRef, { coins: coins - fee });
@@ -2226,9 +2332,15 @@
           };
           tx.update(rRef, { seats });
         });
+        pendingGameType = null;
         subscribeToRoom(roomIdToJoin);
       } catch (err) {
-        msgEl.textContent = err.message === "عملاتك غير كافية" ? "عملاتك غير كافية" : (err.message || "تعذر الانضمام");
+        const displayErr = err.message === "عملاتك غير كافية" ? "عملاتك غير كافية" : (err.message || "تعذر الانضمام");
+        if (activeRoomId) {
+          setGameStatusNote(displayErr);
+        } else {
+          msgEl.textContent = displayErr;
+        }
       }
     };
 
@@ -2243,7 +2355,12 @@
       if (gameTimerInterval) clearInterval(gameTimerInterval);
 
       roomUnsub = onSnapshot(doc(db, "rooms", roomId), (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          activeRoomId = null;
+          document.getElementById("activeGameRoomView").classList.add("hidden");
+          document.getElementById("contestsGamesMainView").classList.remove("hidden");
+          return;
+        }
         renderActiveRoom(roomId, snap.data());
       });
 
@@ -2316,7 +2433,7 @@
     }
 
     async function enforceRoomTimers(roomId) {
-      if (botStepBusy) return;
+      if (botStepBusy || !currentProfile) return;
       const rRef = doc(db, "rooms", roomId);
       const rSnap = await getDoc(rRef);
       if (!rSnap.exists()) return;
@@ -2339,8 +2456,10 @@
       const limitMs = room.gameType === "uno" ? 15000 : 20000;
       const turnSeat = room.turnSeat || 0;
       const curSeat = seats[turnSeat];
+      const isHost = room.hostUid === currentProfile.uid;
 
       if (curSeat && curSeat.isBot && now - (room.turnStartedAtMs || now) >= 2000) {
+        if (!isHost) return;
         botStepBusy = true;
         try {
           if (room.gameType === "ludo") {
@@ -2356,6 +2475,8 @@
       }
 
       if (now - (room.turnStartedAtMs || now) >= limitMs) {
+        const canAdvance = isHost || (curSeat && curSeat.uid === currentProfile.uid);
+        if (!canAdvance) return;
         botStepBusy = true;
         try {
           if (curSeat && !curSeat.isBot && curSeat.uid) {
@@ -2377,41 +2498,51 @@
         return;
       }
 
-      if (changed) {
+      if (changed && isHost) {
         await updateDoc(rRef, { seats });
       }
     }
 
     async function finishGameWithWinner(roomId, room, seats, winIdx) {
-      const prize = Number(room.winPrize ?? 100);
+      const prize = Number(room.winPrize ?? appSettings.winPrize ?? 100);
       const winnerSeat = seats[winIdx];
-      await updateDoc(doc(db, "rooms", roomId), { status: "finished", winnerSeat: winIdx, seats });
 
-      if (!winnerSeat || winnerSeat.isBot || !winnerSeat.uid) return;
+      await runTransaction(db, async (tx) => {
+        const rRef = doc(db, "rooms", roomId);
+        const rSnap = await tx.get(rRef);
+        if (!rSnap.exists()) return;
+        const latestRoom = rSnap.data();
+        if (latestRoom.prizeDistributed) {
+          tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats });
+          return;
+        }
 
-      if (winnerSeat.leftAfterPay) {
-        const otherPlayers = seats.filter((_, idx) => idx !== winIdx && !seats[idx].isBot && seats[idx].uid);
-        if (otherPlayers.length > 0) {
-          const share = Math.floor(prize / otherPlayers.length);
-          for (const p of otherPlayers) {
-            await runTransaction(db, async (tx) => {
+        tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats, prizeDistributed: true });
+
+        if (!winnerSeat || winnerSeat.isBot || !winnerSeat.uid || String(winnerSeat.uid).startsWith("bot_")) {
+          return;
+        }
+
+        if (winnerSeat.leftAfterPay) {
+          const otherPlayers = seats.filter((_, idx) => idx !== winIdx && !seats[idx].isBot && seats[idx].uid && !String(seats[idx].uid).startsWith("bot_"));
+          if (otherPlayers.length > 0) {
+            const share = Math.floor(prize / otherPlayers.length);
+            for (const p of otherPlayers) {
               const pRef = doc(db, "users", p.uid);
               const pSnap = await tx.get(pRef);
               if (pSnap.exists()) {
                 tx.update(pRef, { coins: Number(pSnap.data().coins || 0) + share });
               }
-            });
+            }
           }
-        }
-      } else {
-        await runTransaction(db, async (tx) => {
+        } else {
           const wRef = doc(db, "users", winnerSeat.uid);
           const wSnap = await tx.get(wRef);
           if (wSnap.exists()) {
             tx.update(wRef, { coins: Number(wSnap.data().coins || 0) + prize });
           }
-        });
-      }
+        }
+      });
     }
 
     function renderActiveRoom(roomId, room) {
@@ -2428,7 +2559,7 @@
         const inviteBtn = !s.uid && currentProfile
           ? `<button class="btn btn-dark" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="inviteFriendToSeat('${roomId}', ${idx})">دعوة صديق</button>`
           : (s.isBot && s.uid !== currentProfile?.uid && room.status === "active"
-            ? `<button class="btn btn-gold" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="joinAvailableRoom('${roomId}', ${idx})">دخول مكان البوت (${room.entryFee} عملة)</button>`
+            ? `<button class="btn btn-gold" style="padding:4px 8px; font-size:11px; margin-top:6px;" onclick="joinAvailableRoom('${roomId}', ${idx})">دخول مكان البوت (${room.entryFee ?? 50} عملة)</button>`
             : "");
         return `<div class="card" style="margin:0; border-color:${isTurn ? '#fbbf24' : 'var(--border)'};">
           <div style="font-weight:800;">مقعد ${idx + 1} (${s.color})</div>
@@ -2471,54 +2602,85 @@
     }
 
     window.drawUnoCard = async function(roomId, seatIdx) {
+      if (roomActionBusy) return;
+      roomActionBusy = true;
       setGameStatusNote("");
-      const rRef = doc(db, "rooms", roomId);
-      const rSnap = await getDoc(rRef);
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      if (room.turnSeat !== seatIdx || room.status !== "active") return;
-      await applyUnoTurnMove(roomId, room, [...(room.seats || [])], seatIdx, null);
+      try {
+        const rRef = doc(db, "rooms", roomId);
+        const rSnap = await getDoc(rRef);
+        if (!rSnap.exists()) return;
+        const room = rSnap.data();
+        if (room.turnSeat !== seatIdx || room.status !== "active") return;
+        await applyUnoTurnMove(roomId, room, [...(room.seats || [])], seatIdx, null);
+      } finally {
+        roomActionBusy = false;
+      }
     };
 
     window.playUnoCard = async function(roomId, seatIdx, cardIdx) {
+      if (roomActionBusy) return;
+      roomActionBusy = true;
       setGameStatusNote("");
-      const rRef = doc(db, "rooms", roomId);
-      const rSnap = await getDoc(rRef);
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      if (room.turnSeat !== seatIdx || room.status !== "active") return;
+      try {
+        const rRef = doc(db, "rooms", roomId);
+        const rSnap = await getDoc(rRef);
+        if (!rSnap.exists()) return;
+        const room = rSnap.data();
+        if (room.turnSeat !== seatIdx || room.status !== "active") return;
 
-      const seats = [...(room.seats || [])];
-      const chosenCard = (seats[seatIdx]?.unoHand || [])[cardIdx];
-      if (!chosenCard) return;
+        const seats = [...(room.seats || [])];
+        const chosenCard = (seats[seatIdx]?.unoHand || [])[cardIdx];
+        if (!chosenCard) return;
 
-      if (!canPlayUnoCard(chosenCard, room.topCard)) {
-        setGameStatusNote("هذه البطاقة لا تطابق اللون أو القيمة الحالية؛ اختر بطاقة مطابقة أو اسحب ورقة.");
-        return;
+        if (!canPlayUnoCard(chosenCard, room.topCard)) {
+          setGameStatusNote("هذه البطاقة لا تطابق اللون أو القيمة الحالية؛ اختر بطاقة مطابقة أو اسحب ورقة.");
+          return;
+        }
+
+        await applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx);
+      } finally {
+        roomActionBusy = false;
       }
-
-      await applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx);
     };
 
     window.rollLudoDice = async function(roomId, seatIdx) {
+      if (roomActionBusy) return;
+      roomActionBusy = true;
       setGameStatusNote("");
-      const rRef = doc(db, "rooms", roomId);
-      const rSnap = await getDoc(rRef);
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      if (room.turnSeat !== seatIdx || room.status !== "active") return;
+      try {
+        const rRef = doc(db, "rooms", roomId);
+        const rSnap = await getDoc(rRef);
+        if (!rSnap.exists()) return;
+        const room = rSnap.data();
+        if (room.turnSeat !== seatIdx || room.status !== "active") return;
 
-      await applyLudoTurnMove(roomId, room, [...(room.seats || [])], seatIdx);
+        await applyLudoTurnMove(roomId, room, [...(room.seats || [])], seatIdx);
+      } finally {
+        roomActionBusy = false;
+      }
     };
 
     window.inviteFriendToSeat = async function(roomId, seatIdx) {
       const friendUid = prompt("أدخل UID الصديق لدعوته إلى المقعد:");
-      if (!friendUid) return;
+      if (!friendUid || !currentProfile) return;
+      const cleanUid = friendUid.trim();
+      const dupSnap = await getDocs(query(
+        collection(db, "friend_requests"),
+        where("fromUid", "==", currentProfile.uid),
+        where("toUid", "==", cleanUid),
+        where("type", "==", "game_invite"),
+        where("roomId", "==", roomId),
+        where("status", "==", "pending")
+      ));
+      if (!dupSnap.empty) {
+        alert("تم إرسال دعوة مسبقة إلى هذا الصديق لهذه الغرفة.");
+        return;
+      }
       await addDoc(collection(db, "friend_requests"), {
         type: "game_invite",
         fromUid: currentProfile.uid,
         fromUsername: currentProfile.username,
-        toUid: friendUid.trim(),
+        toUid: cleanUid,
         roomId,
         seatIdx,
         status: "pending",
@@ -2529,67 +2691,130 @@
 
     window.leaveGameRoom = async function() {
       if (!activeRoomId || !currentProfile) return;
-      const rRef = doc(db, "rooms", activeRoomId);
+      const roomToLeave = activeRoomId;
+      activeRoomId = null;
+      if (roomUnsub) {
+        roomUnsub();
+        roomUnsub = null;
+      }
+      if (gameTimerInterval) {
+        clearInterval(gameTimerInterval);
+        gameTimerInterval = null;
+      }
+      document.getElementById("activeGameRoomView").classList.add("hidden");
+      document.getElementById("contestsGamesMainView").classList.remove("hidden");
+
+      const rRef = doc(db, "rooms", roomToLeave);
       const rSnap = await getDoc(rRef);
       if (rSnap.exists()) {
         const room = rSnap.data();
         const seats = (room.seats || []).map(s => s.uid === currentProfile.uid ? {
           ...s, isBot: true, leftAfterPay: true, username: `${s.username} (بوت)`
         } : s);
-        await updateDoc(rRef, { seats });
+        await updateDoc(rRef, { seats }).catch(() => {});
       }
-      if (roomUnsub) roomUnsub();
-      if (gameTimerInterval) clearInterval(gameTimerInterval);
-      activeRoomId = null;
-      document.getElementById("activeGameRoomView").classList.add("hidden");
-      document.getElementById("contestsGamesMainView").classList.remove("hidden");
     };
 
-    // ==================== المحادثات والرقابة والفرق ====================
+    // ==================== المحادثات وطلبات الصداقة والحضور والفرق ====================
     let usersCache = {};
     let adminBroadcastsCache = [];
+    let incomingRequestsCache = [];
+    let outgoingPendingFriendUids = new Set();
+    let usersListUnsub = null;
+    let incomingReqUnsub = null;
+    let outgoingReqUnsub = null;
+    let adminBroadcastsUnsub = null;
 
     function subscribeSocialAndNotifications() {
-      onSnapshot(collection(db, "users"), (snap) => {
-        usersCache = {};
-        snap.forEach(d => { usersCache[d.id] = d.data(); });
-        renderTop100Leaderboard();
-        renderFriendsAndChatsList();
+      if (!currentProfile) return;
+
+      if (!usersListUnsub) {
+        usersListUnsub = onSnapshot(collection(db, "users"), (snap) => {
+          usersCache = {};
+          snap.forEach(d => { usersCache[d.id] = { id: d.id, ...d.data() }; });
+          if (currentProfile && usersCache[currentProfile.uid]) {
+            currentProfile = { ...currentProfile, ...usersCache[currentProfile.uid] };
+            renderProfileUI();
+          }
+          renderTop100Leaderboard();
+          renderFriendsAndChatsList();
+          if (activeChatPeerId && activeChatPeerId !== "OFFICIAL_ADMIN") {
+            const peer = usersCache[activeChatPeerId];
+            if (peer) {
+              document.getElementById("chatPeerName").textContent = peer.username || "صديق";
+              document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peer);
+            }
+          }
+        });
+      }
+
+      if (incomingReqUnsub) incomingReqUnsub();
+      incomingReqUnsub = onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
+        const bySender = new Map();
+        snap.docs.forEach(d => {
+          const item = { id: d.id, ...d.data() };
+          if (item.status !== "pending") return;
+          const key = item.type === "game_invite"
+            ? `invite_${item.fromUid}_${item.roomId}`
+            : `friend_${item.fromUid}`;
+          if (!bySender.has(key)) {
+            bySender.set(key, item);
+          }
+        });
+        incomingRequestsCache = Array.from(bySender.values());
+        renderIncomingRequests();
       });
 
-      onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
-        const items = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.status === "pending");
-        const box = document.getElementById("incomingRequestsBox");
-        if (!items.length) {
-          box.innerHTML = "";
-          return;
-        }
-        box.innerHTML = `<div class="card">${items.map(req => {
-          if (req.type === "game_invite") {
-            return `<div style="padding:6px 0; border-bottom:1px solid var(--border);">
-              <div>دعوة لعبة من <strong>${req.fromUsername}</strong></div>
-              <div style="display:flex; gap:8px; margin-top:6px;">
-                <button class="btn btn-gold" style="padding:5px 10px; font-size:12px;" onclick="acceptGameInvite('${req.id}', '${req.roomId}', ${req.seatIdx})">قبول ودفع الرسوم</button>
-                <button class="btn btn-dark" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
-              </div>
-            </div>`;
+      if (outgoingReqUnsub) outgoingReqUnsub();
+      outgoingReqUnsub = onSnapshot(query(collection(db, "friend_requests"), where("fromUid", "==", currentProfile.uid)), (snap) => {
+        const nextSet = new Set();
+        snap.forEach(d => {
+          const item = d.data();
+          if (item.type === "friend" && item.status === "pending" && item.toUid) {
+            nextSet.add(item.toUid);
           }
-          return `<div style="padding:6px 0; border-bottom:1px solid var(--border);">
-            <div>طلب صداقة من <strong>${req.fromUsername}</strong></div>
+        });
+        outgoingPendingFriendUids = nextSet;
+        if (!document.getElementById("friendSearchPanel").classList.contains("hidden")) {
+          liveSearchFriends();
+        }
+      });
+
+      if (!adminBroadcastsUnsub) {
+        adminBroadcastsUnsub = onSnapshot(query(collection(db, "admin_messages"), orderBy("createdAt", "desc"), limit(30)), (snap) => {
+          adminBroadcastsCache = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(m => !m.targetUid || (currentProfile && m.targetUid === currentProfile.uid));
+          renderFriendsAndChatsList();
+        });
+      }
+    }
+
+    function renderIncomingRequests() {
+      const box = document.getElementById("incomingRequestsBox");
+      if (!box) return;
+      if (!incomingRequestsCache.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = `<div class="card">${incomingRequestsCache.map(req => {
+        if (req.type === "game_invite") {
+          return `<div style="padding:8px 0; border-bottom:1px solid var(--border);">
+            <div>دعوة لعبة من <strong>${req.fromUsername}</strong></div>
             <div style="display:flex; gap:8px; margin-top:6px;">
-              <button class="btn btn-success" style="padding:5px 10px; font-size:12px;" onclick="acceptFriendRequest('${req.id}', '${req.fromUid}')">موافقة</button>
-              <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
+              <button class="btn btn-gold" style="padding:5px 10px; font-size:12px;" onclick="acceptGameInvite('${req.id}', '${req.roomId}', ${req.seatIdx})">قبول ودفع الرسوم</button>
+              <button class="btn btn-dark" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
             </div>
           </div>`;
-        }).join("")}</div>`;
-      });
-
-      onSnapshot(query(collection(db, "admin_messages"), orderBy("createdAt", "desc"), limit(30)), (snap) => {
-        adminBroadcastsCache = snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
-          .filter(m => !m.targetUid || m.targetUid === currentProfile.uid);
-        renderFriendsAndChatsList();
-      });
+        }
+        return `<div style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div>طلب صداقة من <strong>${req.fromUsername}</strong></div>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <button class="btn btn-success" style="padding:5px 10px; font-size:12px;" onclick="acceptFriendRequest('${req.id}', '${req.fromUid}')">موافقة</button>
+            <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="rejectRequest('${req.id}')">رفض</button>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
     }
 
     window.toggleFriendSearchBar = function() {
@@ -2603,7 +2828,7 @@
     window.liveSearchFriends = function() {
       const qVal = (document.getElementById("friendSearchInput").value || "").trim();
       const resBox = document.getElementById("friendSearchResults");
-      if (!qVal) {
+      if (!qVal || !currentProfile) {
         resBox.innerHTML = "";
         return;
       }
@@ -2630,16 +2855,55 @@
 
       resBox.innerHTML = matches.map(u => {
         const alreadyFriend = (currentProfile.friends || []).includes(u.uid);
+        const alreadySent = outgoingPendingFriendUids.has(u.uid);
+        const hasIncoming = incomingRequestsCache.some(r => r.type === "friend" && r.fromUid === u.uid);
+        let actionControl = "";
+        if (alreadyFriend) {
+          actionControl = `<span style="font-size:12px; color:#34d399; font-weight:700;">صديق</span>`;
+        } else if (alreadySent) {
+          actionControl = `<span style="font-size:12px; color:#fbbf24; font-weight:700;">تم الإرسال</span>`;
+        } else if (hasIncoming) {
+          actionControl = `<span style="font-size:12px; color:#93c5fd; font-weight:700;">بانتظار موافقتك</span>`;
+        } else {
+          actionControl = `<button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="sendFriendRequestToUser('${u.uid}', '${(u.username || '').replace(/'/g, "\\'")}')">إضافة صديق</button>`;
+        }
         return `<div class="leaderboard-item">
-          <strong>${u.username}</strong>
-          ${alreadyFriend
-            ? `<span style="font-size:12px; color:#34d399;">صديق</span>`
-            : `<button class="btn btn-blue" style="padding:5px 10px; font-size:11px;" onclick="sendFriendRequestToUser('${u.uid}', '${u.username}')">إضافة صديق</button>`}
+          <div>
+            <strong>${u.username}</strong>
+            <div class="status-sub">ID: ${u.id8 || "-"} • ${formatLastSeenText(u)}</div>
+          </div>
+          ${actionControl}
         </div>`;
       }).join("");
     };
 
     window.sendFriendRequestToUser = async function(targetUid, targetUsername) {
+      if (!currentProfile || !targetUid || targetUid === currentProfile.uid) return;
+      if ((currentProfile.friends || []).includes(targetUid)) {
+        alert("هذا المستخدم صديقك بالفعل.");
+        return;
+      }
+      if (outgoingPendingFriendUids.has(targetUid)) {
+        alert("تم إرسال طلب الصداقة مسبقاً.");
+        return;
+      }
+
+      const existingOutSnap = await getDocs(query(
+        collection(db, "friend_requests"),
+        where("fromUid", "==", currentProfile.uid),
+        where("toUid", "==", targetUid),
+        where("type", "==", "friend")
+      ));
+      const hasPendingOrAccepted = existingOutSnap.docs.some(d => ["pending", "accepted"].includes(d.data().status));
+      if (hasPendingOrAccepted) {
+        outgoingPendingFriendUids.add(targetUid);
+        liveSearchFriends();
+        return;
+      }
+
+      outgoingPendingFriendUids.add(targetUid);
+      liveSearchFriends();
+
       await addDoc(collection(db, "friend_requests"), {
         type: "friend",
         fromUid: currentProfile.uid,
@@ -2652,26 +2916,65 @@
     };
 
     window.acceptFriendRequest = async function(reqId, fromUid) {
-      await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted" });
-      await updateDoc(doc(db, "users", currentProfile.uid), { friends: arrayUnion(fromUid) });
-      await updateDoc(doc(db, "users", fromUid), { friends: arrayUnion(currentProfile.uid) });
+      if (!currentProfile || !fromUid) return;
+      try {
+        const batch = writeBatch(db);
+        const reqRef = doc(db, "friend_requests", reqId);
+        const myRef = doc(db, "users", currentProfile.uid);
+        const peerRef = doc(db, "users", fromUid);
+
+        batch.update(reqRef, { status: "accepted", acceptedAt: serverTimestamp() });
+        batch.update(myRef, { friends: arrayUnion(fromUid) });
+        batch.update(peerRef, { friends: arrayUnion(currentProfile.uid) });
+        await batch.commit();
+
+        const allFromPeer = await getDocs(query(
+          collection(db, "friend_requests"),
+          where("fromUid", "==", fromUid),
+          where("toUid", "==", currentProfile.uid),
+          where("type", "==", "friend")
+        ));
+        for (const d of allFromPeer.docs) {
+          if (d.id !== reqId && d.data().status === "pending") {
+            await updateDoc(d.ref, { status: "accepted" }).catch(() => {});
+          }
+        }
+
+        if (!Array.isArray(currentProfile.friends)) currentProfile.friends = [];
+        if (!currentProfile.friends.includes(fromUid)) {
+          currentProfile.friends.push(fromUid);
+        }
+        incomingRequestsCache = incomingRequestsCache.filter(r => !(r.type === "friend" && r.fromUid === fromUid));
+        renderIncomingRequests();
+        renderFriendsAndChatsList();
+      } catch (err) {
+        alert(err.message || "تعذر إتمام قبول الصداقة، حاول مرة أخرى.");
+      }
     };
 
     window.rejectRequest = async function(reqId) {
-      await updateDoc(doc(db, "friend_requests", reqId), { status: "rejected" });
+      if (!reqId) return;
+      await updateDoc(doc(db, "friend_requests", reqId), { status: "rejected" }).catch(() => {});
+      incomingRequestsCache = incomingRequestsCache.filter(r => r.id !== reqId);
+      renderIncomingRequests();
     };
 
     window.acceptGameInvite = async function(reqId, roomId, seatIdx) {
-      await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted" });
+      await updateDoc(doc(db, "friend_requests", reqId), { status: "accepted" }).catch(() => {});
+      incomingRequestsCache = incomingRequestsCache.filter(r => r.id !== reqId);
+      renderIncomingRequests();
       switchTab("contests");
       await joinAvailableRoom(roomId, seatIdx);
     };
 
     window.unfriendPeer = async function() {
       if (!activeChatPeerId || !currentProfile) return;
-      await updateDoc(doc(db, "users", currentProfile.uid), { friends: arrayRemove(activeChatPeerId) });
-      await updateDoc(doc(db, "users", activeChatPeerId), { friends: arrayRemove(currentProfile.uid) });
+      const peerId = activeChatPeerId;
+      await updateDoc(doc(db, "users", currentProfile.uid), { friends: arrayRemove(peerId) }).catch(() => {});
+      await updateDoc(doc(db, "users", peerId), { friends: arrayRemove(currentProfile.uid) }).catch(() => {});
+      currentProfile.friends = (currentProfile.friends || []).filter(id => id !== peerId);
       closePrivateChat();
+      renderFriendsAndChatsList();
     };
 
     function getChatId(uidA, uidB) {
@@ -2680,34 +2983,51 @@
 
     let chatListeners = {};
     let unreadByPeer = {};
+    let seenIncomingMsgIds = new Set();
+
+    function updateTotalUnreadBadge() {
+      const totalUnread = Object.values(unreadByPeer).reduce((a, b) => a + Number(b || 0), 0);
+      const badge = document.getElementById("totalUnreadBadge");
+      if (!badge) return;
+      badge.textContent = totalUnread;
+      badge.classList.toggle("hidden", totalUnread <= 0);
+    }
 
     function renderFriendsAndChatsList() {
       if (!currentProfile) return;
-      const friends = currentProfile.friends || [];
+      const friends = Array.from(new Set(currentProfile.friends || []));
       const listEl = document.getElementById("friendsChatsList");
 
       friends.forEach(fUid => {
         if (!chatListeners[fUid]) {
           const cid = getChatId(currentProfile.uid, fUid);
-          chatListeners[fUid] = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "desc"), limit(10)), (snap) => {
+          chatListeners[fUid] = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "desc"), limit(25)), (snap) => {
             let unread = 0;
             snap.forEach(mDoc => {
-              const m = mDoc.data();
-              if (m.senderId === fUid && !m.readByMe) unread += 1;
-              if (m.senderId === fUid && m.createdAtMs && (Date.now() - m.createdAtMs < 4000)) {
-                const senderName = usersCache[fUid]?.username || "صديق";
-                triggerSmartNotification({
-                  title: senderName,
-                  body: m.text,
-                  chatPeerId: fUid
-                });
+              const m = { id: mDoc.id, ...mDoc.data() };
+              if (m.senderId === fUid && !m.readByMe) {
+                unread += 1;
+                if (!m.deliveredToReceiver) {
+                  updateDoc(doc(db, "chats", cid, "messages", m.id), {
+                    deliveredToReceiver: true,
+                    deliveredAtMs: Date.now()
+                  }).catch(() => {});
+                }
+                if (!seenIncomingMsgIds.has(m.id)) {
+                  seenIncomingMsgIds.add(m.id);
+                  if (m.createdAtMs && (Date.now() - m.createdAtMs < 15000)) {
+                    const senderName = usersCache[fUid]?.username || "صديق";
+                    triggerSmartNotification({
+                      title: senderName,
+                      body: m.text,
+                      chatPeerId: fUid
+                    });
+                  }
+                }
               }
             });
             unreadByPeer[fUid] = unread;
-            const totalUnread = Object.values(unreadByPeer).reduce((a, b) => a + b, 0);
-            const badge = document.getElementById("totalUnreadBadge");
-            badge.textContent = totalUnread;
-            badge.classList.toggle("hidden", totalUnread <= 0);
+            updateTotalUnreadBadge();
             renderFriendsAndChatsList();
           });
         }
@@ -2723,13 +3043,13 @@
         </div>` : "";
 
       const friendRows = friends.map(fUid => {
-        const peer = usersCache[fUid];
-        if (!peer) return "";
+        const peer = usersCache[fUid] || { username: "صديق", online: false };
         const unread = unreadByPeer[fUid] || 0;
-        const statusTxt = peer.online ? "متصل الآن" : "آخر ظهور مؤخراً";
+        const statusTxt = formatLastSeenText(peer);
+        const onlineDot = isUserTrulyOnline(peer) ? "🟢 " : "";
         return `<div class="leaderboard-item" style="cursor:pointer;" onclick="openPrivateChat('${fUid}')">
           <div>
-            <div style="font-weight:800;">${peer.username}</div>
+            <div style="font-weight:800;">${onlineDot}${peer.username || "صديق"}</div>
             <div class="status-sub">${statusTxt}</div>
           </div>
           ${unread > 0 ? `<span class="badge-orange">${unread}</span>` : ""}
@@ -2767,8 +3087,22 @@
       box.scrollTop = box.scrollHeight;
     };
 
+    function formatMessageCheckMark(m) {
+      if (m.readByMe) {
+        return `<span style="color:#0284c7; font-weight:900;">✔✔ مقروء</span>`;
+      }
+      if (m.deliveredToReceiver) {
+        return `<span style="opacity:0.85;">✔✔ تم الاستلام</span>`;
+      }
+      return `<span style="opacity:0.7;">✓ تم الإرسال</span>`;
+    }
+
     window.openPrivateChat = function(peerId) {
       activeChatPeerId = peerId;
+      unreadByPeer[peerId] = 0;
+      updateTotalUnreadBadge();
+      renderFriendsAndChatsList();
+
       document.getElementById("unfriendBtn").classList.remove("hidden");
       document.getElementById("privateChatInputRow").classList.remove("hidden");
       document.getElementById("officialReadOnlyNote").classList.add("hidden");
@@ -2776,8 +3110,8 @@
       const peer = usersCache[peerId] || { username: "صديق", online: false };
       document.getElementById("friendsListView").classList.add("hidden");
       document.getElementById("privateChatView").classList.remove("hidden");
-      document.getElementById("chatPeerName").textContent = peer.username;
-      document.getElementById("chatPeerStatus").textContent = peer.online ? "متصل الآن" : "آخر ظهور مؤخراً";
+      document.getElementById("chatPeerName").textContent = peer.username || "صديق";
+      document.getElementById("chatPeerStatus").textContent = formatLastSeenText(peer);
 
       const cid = getChatId(currentProfile.uid, peerId);
       if (activePrivateChatUnsub) activePrivateChatUnsub();
@@ -2785,13 +3119,20 @@
       activePrivateChatUnsub = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAtMs", "asc"), limit(100)), async (snap) => {
         const box = document.getElementById("privateMessagesBox");
         let html = "";
+        let unreadInOpenChat = 0;
+
         for (const d of snap.docs) {
           const m = { id: d.id, ...d.data() };
-          if (m.senderId === peerId && !m.readByMe) {
-            updateDoc(doc(db, "chats", cid, "messages", m.id), { readByMe: true }).catch(() => {});
+          if (m.senderId === peerId && (!m.readByMe || !m.deliveredToReceiver)) {
+            unreadInOpenChat += 1;
+            updateDoc(doc(db, "chats", cid, "messages", m.id), {
+              deliveredToReceiver: true,
+              readByMe: true,
+              readAtMs: Date.now()
+            }).catch(() => {});
           }
           const isMine = m.senderId === currentProfile.uid;
-          const checkMark = isMine ? (m.readByMe ? " ✔✔ (مقروء)" : " ✔✔") : "";
+          const checkMark = isMine ? formatMessageCheckMark(m) : "";
           const reactionsHtml = Object.entries(m.reactions || {}).map(([emoji, uids]) =>
             `<span class="react-chip" onclick="showReactorsModal(${JSON.stringify(uids).replace(/"/g, '&quot;')})">${emoji} ${uids.length}</span>`
           ).join("");
@@ -2800,13 +3141,19 @@
             onpointerdown="startMsgLongPress(event, '${cid}', '${m.id}', '${encodeURIComponent(m.text)}', '${encodeURIComponent(m.senderName || '')}')"
             onpointerup="cancelMsgLongPress()">
             ${m.replyTo ? `<div class="reply-quote">رد على ${m.replyTo.sender}: ${m.replyTo.text}</div>` : ""}
-            <div class="msg-bubble">${m.text}<div style="font-size:10px; opacity:0.75; margin-top:3px;">${checkMark}</div></div>
+            <div class="msg-bubble">${m.text}${isMine ? `<div style="font-size:10px; margin-top:3px;">${checkMark}</div>` : ""}</div>
             <div class="reactions-bar">${reactionsHtml}</div>
             <div id="picker-${m.id}" class="reaction-picker hidden">
               ${["👍","❤️","😢","😮","👏"].map(em => `<span onclick="toggleMessageReaction('${cid}', '${m.id}', '${em}')">${em}</span>`).join("")}
             </div>
           </div>`;
         }
+
+        if (unreadInOpenChat > 0) {
+          unreadByPeer[peerId] = 0;
+          updateTotalUnreadBadge();
+        }
+
         box.innerHTML = html || `<div style="color:var(--text-muted); font-size:12px;">ابدأ المحادثة الآن.</div>`;
         box.scrollTop = box.scrollHeight;
       });
@@ -2817,6 +3164,7 @@
       if (activePrivateChatUnsub) activePrivateChatUnsub();
       document.getElementById("privateChatView").classList.add("hidden");
       document.getElementById("friendsListView").classList.remove("hidden");
+      renderFriendsAndChatsList();
     };
 
     let longPressTimer = null;
@@ -2887,12 +3235,14 @@
     };
 
     window.sendPrivateMessage = async function() {
-      if (!activeChatPeerId || activeChatPeerId === "OFFICIAL_ADMIN") return;
+      if (!activeChatPeerId || activeChatPeerId === "OFFICIAL_ADMIN" || !currentProfile) return;
       const inp = document.getElementById("privateMsgInput");
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
 
+      const peerObj = usersCache[activeChatPeerId];
+      const peerOnline = isUserTrulyOnline(peerObj);
       const cid = getChatId(currentProfile.uid, activeChatPeerId);
       await addDoc(collection(db, "chats", cid, "messages"), {
         senderId: currentProfile.uid,
@@ -2900,11 +3250,12 @@
         text,
         replyTo: replyTarget,
         reactions: {},
+        deliveredToReceiver: peerOnline,
         readByMe: false,
         createdAtMs: Date.now()
       });
       clearReplyTarget();
-      await checkAndFlagContent(text, "private_chat", usersCache[activeChatPeerId]?.username || activeChatPeerId);
+      await checkAndFlagContent(text, "private_chat", peerObj?.username || activeChatPeerId);
     };
 
     const TEAM_ICONS = ["🛡️", "⚔️", "🔥", "🦅", "🦁", "⚡", "👑", "🚀"];
@@ -2927,6 +3278,7 @@
     function loadTeamsList() {
       if (teamsListUnsub) teamsListUnsub();
       teamsListUnsub = onSnapshot(collection(db, "teams"), (snap) => {
+        if (!currentProfile) return;
         const teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         const joined = teams.find(t => (t.members || []).includes(currentProfile.uid));
         if (joined && currentTab === "teams" && !activeTeamId) {
@@ -2955,6 +3307,7 @@
     }
 
     window.createTeam = async function() {
+      if (!currentProfile) return;
       const name = document.getElementById("newTeamName").value.trim();
       if (!name) return alert("أدخل اسم الفريق أولاً.");
       const existing = (await getDocs(collection(db, "teams"))).docs.map(d => d.data());
@@ -2974,6 +3327,7 @@
     };
 
     window.joinTeam = async function(teamId) {
+      if (!currentProfile) return;
       await runTransaction(db, async (tx) => {
         const tRef = doc(db, "teams", teamId);
         const tSnap = await tx.get(tRef);
@@ -3039,7 +3393,7 @@
     window.sendTeamMessage = async function() {
       const inp = document.getElementById("teamMsgInput");
       const text = inp.value.trim();
-      if (!text || !activeTeamId) return;
+      if (!text || !activeTeamId || !currentProfile) return;
       inp.value = "";
 
       const msgsCol = collection(db, "teams", activeTeamId, "messages");
@@ -3130,6 +3484,26 @@
     };
 
     window.sendDirectFriendTo = async (targetUid) => {
+      if (!currentProfile || !targetUid || targetUid === currentProfile.uid) return;
+      if ((currentProfile.friends || []).includes(targetUid)) {
+        alert("هذا المستخدم صديقك بالفعل.");
+        return;
+      }
+      if (outgoingPendingFriendUids.has(targetUid)) {
+        alert("تم إرسال طلب الصداقة مسبقاً.");
+        return;
+      }
+      const existingOutSnap = await getDocs(query(
+        collection(db, "friend_requests"),
+        where("fromUid", "==", currentProfile.uid),
+        where("toUid", "==", targetUid),
+        where("type", "==", "friend")
+      ));
+      if (existingOutSnap.docs.some(d => ["pending", "accepted"].includes(d.data().status))) {
+        alert("تم إرسال طلب الصداقة مسبقاً.");
+        return;
+      }
+      outgoingPendingFriendUids.add(targetUid);
       await addDoc(collection(db, "friend_requests"), {
         type: "friend",
         fromUid: currentProfile.uid,
