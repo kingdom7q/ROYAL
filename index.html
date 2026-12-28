@@ -471,7 +471,7 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: تحدي الـ 7 أسئلة بين اللاعبين الحقيقيين + التصنيف + بطاقة الرتبة -->
+      <!-- Tab 1: التصنيف والتحدي -->
       <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
@@ -585,7 +585,7 @@
         </div>
       </section>
 
-      <!-- Tab 2: المسابقات (جميع الألعاب المعتمدة) -->
+      <!-- Tab 2: المسابقات والألعاب -->
       <section id="tab-contests" class="app-tab hidden">
         <div id="contestsGamesMainView">
           <div class="card">
@@ -791,6 +791,24 @@
     const ONE_HOUR_MS = 60 * 60 * 1000;
     const SESSION_FLAG_KEY = "soal_registered_session_v1";
 
+    // دالة تنظيف البيانات لمنع أي undefined أو مصفوفات متداخلة في Firestore
+    function sanitizeForFirestore(val) {
+      if (val === undefined) return null;
+      if (val === null || typeof val !== "object") return val;
+      if (Array.isArray(val)) {
+        return val.map((item, idx) => {
+          const clean = sanitizeForFirestore(item);
+          if (Array.isArray(clean)) return { rowIndex: idx, cells: clean };
+          return clean;
+        });
+      }
+      const out = {};
+      for (const [k, v] of Object.entries(val)) {
+        if (v !== undefined) out[k] = sanitizeForFirestore(v);
+      }
+      return out;
+    }
+
     let deferredInstallPrompt = null;
     function buildPwaIconDataUrl(customSvg = "") {
       const svgMarkup = customSvg && customSvg.trim().startsWith("<svg")
@@ -844,9 +862,9 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    // ==================== سلم الرتب الكامل (31 رتبة من حديدي 1 إلى عنقاء) ====================
     const RANKS_31 = [
       { id: "iron_1", name: "حديدي 1", minPoints: 0, borderColor: "#64748b", nameColor: "#cbd5e1" },
       { id: "iron_2", name: "حديدي 2", minPoints: 150, borderColor: "#64748b", nameColor: "#cbd5e1" },
@@ -886,8 +904,7 @@
       return sorted.map((r, idx) => {
         const nextRank = sorted[idx + 1] || null;
         return {
-          ...r,
-          index: idx,
+          ...r, index: idx,
           nextRankName: nextRank ? nextRank.name : null,
           nextRankMin: nextRank ? Number(nextRank.minPoints) : null
         };
@@ -1024,13 +1041,13 @@
       const now = Date.now();
       if (rankedCheatStrikes >= 2 && now - lastCheatAlertTime > 6000) {
         lastCheatAlertTime = now;
-        await addDoc(collection(db, "moderation_alerts"), {
+        await addDoc(collection(db, "moderation_alerts"), sanitizeForFirestore({
           userId: currentAuthUser.uid, userId8: currentProfile.id8 || "", username: currentProfile.username || "",
           alertType: "cheat_alert", cheatReason: "الغش", cheatMethod: `اكتشاف طريقة الغش (${methodName})`,
           contextType: "ranked_and_quiz", targetLabel: contextLabel,
           originalText: `تكرار المخالفة (${rankedCheatStrikes} مرات) — ${methodName}`,
           arabicTranslation: `الغش — اكتشاف طريقة الغش: ${methodName}`, createdAt: serverTimestamp()
-        }).catch(() => {});
+        })).catch(() => {});
       }
     }
 
@@ -1117,10 +1134,10 @@
     async function checkAndFlagContent(text, contextType, targetLabel = "") {
       if (!text || !currentProfile) return;
       if (!BAD_PATTERNS.some(rx => rx.test(text))) return;
-      await addDoc(collection(db, "moderation_alerts"), {
+      await addDoc(collection(db, "moderation_alerts"), sanitizeForFirestore({
         userId: currentAuthUser.uid, userId8: currentProfile.id8 || "", username: currentProfile.username || "",
         contextType, targetLabel, originalText: text, arabicTranslation: text, createdAt: serverTimestamp()
-      }).catch(() => {});
+      })).catch(() => {});
     }
 
     function renderCoinSVG(size = 20) {
@@ -1163,6 +1180,7 @@
       if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
       if (currentAuthUser) await updateDoc(doc(db, "users", currentAuthUser.uid), { online: false, lastSeenMs: Date.now() }).catch(() => {});
       localStorage.removeItem(SESSION_FLAG_KEY);
+      hadActiveProfileOnce = false;
       await signOut(auth);
     };
 
@@ -1174,6 +1192,7 @@
       }
       await deleteDoc(doc(db, "users", currentAuthUser.uid)).catch(() => {});
       localStorage.removeItem(SESSION_FLAG_KEY);
+      hadActiveProfileOnce = false;
       await deleteUser(currentAuthUser).catch(() => signOut(auth));
     };
 
@@ -1198,13 +1217,13 @@
       if (!dupSnap.empty) { errEl.textContent = "اسم المستخدم محجوز مسبقاً."; return; }
       const id8 = String(Math.floor(10000000 + Math.random() * 90000000));
       const nowMs = Date.now();
-      await setDoc(doc(db, "users", currentAuthUser.uid), {
+      await setDoc(doc(db, "users", currentAuthUser.uid), sanitizeForFirestore({
         uid: currentAuthUser.uid, email: emailLower, id8, username: rawName, usernameLower: rawName.toLowerCase(),
         countryCode, bio, photoDataUrl: "", coins: 100, rankedPoints: 0, lovePoints: 0, generosityCoins: 0, friends: [],
         online: true, lastSeen: serverTimestamp(), lastSeenMs: nowMs, lastNameChangeAt: nowMs,
         termsAccepted: true, verified: currentAuthUser.uid === ADMIN_UID, bluePin: currentAuthUser.uid === ADMIN_UID,
         instagramRewardClaimed: false, accountStatus: "active", suspensionReason: "", createdAt: serverTimestamp()
-      });
+      }));
       localStorage.setItem(SESSION_FLAG_KEY, currentAuthUser.uid);
     };
 
@@ -1228,6 +1247,7 @@
 
     let userDocUnsub = null;
     let hadActiveProfileOnce = false;
+    let authInitializedOnce = false;
 
     onAuthStateChanged(auth, async (user) => {
       currentAuthUser = user;
@@ -1235,19 +1255,29 @@
       if (presenceHeartbeatTimer) { clearInterval(presenceHeartbeatTimer); presenceHeartbeatTimer = null; }
 
       if (!user) {
-        if (localStorage.getItem(SESSION_FLAG_KEY) && hadActiveProfileOnce) showAdminDecisionPopup("deleted", "تم حذف الحساب أو إنهاء الجلسة من الإدارة");
+        const hadStoredSession = Boolean(localStorage.getItem(SESSION_FLAG_KEY));
+        if (authInitializedOnce && hadStoredSession && hadActiveProfileOnce) {
+          showAdminDecisionPopup("deleted", "تم حذف الحساب أو إنهاء الجلسة من الإدارة");
+        }
+        localStorage.removeItem(SESSION_FLAG_KEY);
+        hadActiveProfileOnce = false;
         currentProfile = null;
         document.getElementById("authScreen").classList.remove("hidden");
         document.getElementById("onboardingScreen").classList.add("hidden");
         document.getElementById("appShell").classList.add("hidden");
+        authInitializedOnce = true;
         return;
       }
+
+      authInitializedOnce = true;
+      localStorage.setItem(SESSION_FLAG_KEY, user.uid);
 
       const email = (user.email || "").toLowerCase();
       if (email) {
         const banSnap = await getDoc(doc(db, "banned_emails", email));
         if (banSnap.exists()) {
           localStorage.removeItem(SESSION_FLAG_KEY);
+          hadActiveProfileOnce = false;
           await signOut(auth);
           showAdminDecisionPopup("suspended", banSnap.data()?.reason || "تم حظر هذا البريد الإلكتروني من قبل المشرف");
           return;
@@ -1258,6 +1288,7 @@
         if (!snap.exists()) {
           if (hadActiveProfileOnce) {
             localStorage.removeItem(SESSION_FLAG_KEY);
+            hadActiveProfileOnce = false;
             currentProfile = null;
             document.getElementById("appShell").classList.add("hidden");
             document.getElementById("onboardingScreen").classList.add("hidden");
@@ -1393,7 +1424,7 @@
       document.getElementById("rankingMainView").classList.remove("hidden");
     };
 
-    // ==================== ترتيب أول 100 (اللاعبون / الفرق / الهدايا) ====================
+    // ==================== ترتيب أول 100 ====================
     let lbMode = "players";
     let lbScope = "world";
     let lbPeriod = "current";
@@ -1444,15 +1475,13 @@
           <div>🥇 <strong>المركز الأول:</strong> جوائز كبرى + شارة الصدارة الأسبوعية.</div>
           <div>🥈 <strong>المركز الثاني:</strong> عملات ذهبية + نقاط تصنيف إضافية.</div>
           <div>🥉 <strong>المركز الثالث:</strong> عملات ذهبية + إطار تميّز.</div>
-          <div style="margin-top:8px; color:var(--text-muted); font-size:12px;">يتم احتساب الترتيب الأسبوعي لللاعبين، الفرق، والهدايا (الأكثر حباً والأكثر كرماً) حتى أول 100 مركز.</div>
+          <div style="margin-top:8px; color:var(--text-muted); font-size:12px;">يتم احتساب الترتيب الأسبوعي لللاعبين، الفرق، والهدايا حتى أول 100 مركز.</div>
         </div>`
       );
     };
 
     function renderPodiumSlot(item, placeNum, pillarClass) {
-      if (!item) {
-        return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:12px; color:var(--text-muted);">لا يوجد</span><span style="font-size:11px; color:var(--text-muted);">0</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
-      }
+      if (!item) return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:12px; color:var(--text-muted);">لا يوجد</span><span style="font-size:11px; color:var(--text-muted);">0</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
       return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:13px; font-weight:900; color:${item.nameColor || '#fff'};">${item.title}</span><span style="font-size:11px; color:var(--text-muted);">${item.subLabel}</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
     }
 
@@ -1477,33 +1506,16 @@
           const leader = usersCache[t.leaderUid] || {};
           const rank = getUserRankInfo(score * 10);
           return {
-            id: t.id,
-            title: `${t.icon || "🛡️"} ${t.name}`,
-            nameColor: "#fde68a",
-            subLabel: `${rank.name} • ${(t.members || []).length} أعضاء`,
-            score,
-            scoreText: `${score} حرب`,
+            id: t.id, title: `${t.icon || "🛡️"} ${t.name}`, nameColor: "#fde68a",
+            subLabel: `${rank.name} • ${(t.members || []).length} أعضاء`, score, scoreText: `${score} حرب`,
             countryCode: t.countryCode || leader.countryCode || ""
           };
         });
-        if (lbScope === "country" && myCountry) {
-          teamItems = teamItems.filter(x => x.countryCode === myCountry);
-        }
+        if (lbScope === "country" && myCountry) teamItems = teamItems.filter(x => x.countryCode === myCountry);
         teamItems.sort((a, b) => b.score - a.score);
         const top100 = teamItems.slice(0, 100);
         podiumEl.innerHTML = renderPodiumSlot(top100[1] || null, 2, "pillar-2") + renderPodiumSlot(top100[0] || null, 1, "pillar-1") + renderPodiumSlot(top100[2] || null, 3, "pillar-3");
-        restEl.innerHTML = top100.slice(3).map((item, idx) => `
-          <div class="leaderboard-item">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong style="color:#fbbf24;">#${idx + 4}</strong>
-              <div>
-                <div style="font-weight:800; color:${item.nameColor};">${item.title}</div>
-                <div class="status-sub">${item.subLabel}</div>
-              </div>
-            </div>
-            <strong>${item.scoreText}</strong>
-          </div>
-        `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا توجد فرق إضافية في هذا التصنيف حالياً.</div>`;
+        restEl.innerHTML = top100.slice(3).map((item, idx) => `<div class="leaderboard-item"><div style="display:flex; align-items:center; gap:8px;"><strong style="color:#fbbf24;">#${idx + 4}</strong><div><div style="font-weight:800; color:${item.nameColor};">${item.title}</div><div class="status-sub">${item.subLabel}</div></div></div><strong>${item.scoreText}</strong></div>`).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا توجد فرق إضافية في هذا التصنيف حالياً.</div>`;
         return;
       }
 
@@ -1511,89 +1523,42 @@
         const isLove = giftsSubMode === "love";
         document.getElementById("leaderboardScreenTitle").textContent = isLove ? "الهدايا — الأكثر حباً (أول 100)" : "الهدايا — الأكثر كرماً (أول 100)";
         timerEl.textContent = lbPeriod === "current" ? "⏳ أسبوع جديد بعد 4 أيام" : "📜 نتائج الأسبوع الماضي — الهدايا";
-
         const allUsers = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended");
         const rankedUsers = allUsers.map(u => {
-          const rawVal = isLove
-            ? Number(u.lovePoints ?? Math.max(0, Math.round((u.rankedPoints || 0) * 0.35)))
-            : Number(u.generosityCoins ?? Math.max(0, Math.round((u.coins || 0) * 1.2)));
+          const rawVal = isLove ? Number(u.lovePoints ?? Math.max(0, Math.round((u.rankedPoints || 0) * 0.35))) : Number(u.generosityCoins ?? Math.max(0, Math.round((u.coins || 0) * 1.2)));
           const score = Math.round(rawVal * periodFactor);
-          return {
-            uid: u.uid,
-            title: u.username,
-            nameColor: isLove ? "#f9a8d4" : "#fde68a",
-            subLabel: isLove ? `${score} ♥` : `${score} عملة`,
-            score,
-            scoreText: isLove ? `${score} ♥` : `${score}`
-          };
+          return { uid: u.uid, title: u.username, nameColor: isLove ? "#f9a8d4" : "#fde68a", subLabel: isLove ? `${score} ♥` : `${score} عملة`, score, scoreText: isLove ? `${score} ♥` : `${score}` };
         }).sort((a, b) => b.score - a.score);
-
         if (currentProfile) {
           const myIdx = rankedUsers.findIndex(x => x.uid === currentProfile.uid);
           const myRankNum = myIdx >= 0 ? myIdx + 1 : rankedUsers.length + 1;
           const myScore = myIdx >= 0 ? rankedUsers[myIdx].score : 0;
-          const targetIdx = Math.max(0, Math.min(rankedUsers.length - 1, myRankNum - 51));
-          const targetItem = rankedUsers[targetIdx];
-          const diffPts = targetItem ? Math.max(0, targetItem.score - myScore + 1) : 0;
+          const targetItem = rankedUsers[Math.max(0, Math.min(rankedUsers.length - 1, myRankNum - 51))];
           standingBanner.classList.remove("hidden");
-          standingBanner.textContent = `أنت #${myRankNum} — تحتاج ${diffPts} ${isLove ? "نقطة حب" : "عملة"} للتقدم نحو المراكز الأولى`;
-        } else {
-          standingBanner.classList.add("hidden");
-        }
-
+          standingBanner.textContent = `أنت #${myRankNum} — تحتاج ${targetItem ? Math.max(0, targetItem.score - myScore + 1) : 0} ${isLove ? "نقطة حب" : "عملة"} للتقدم نحو المراكز الأولى`;
+        } else standingBanner.classList.add("hidden");
         const top100 = rankedUsers.slice(0, 100);
         podiumEl.innerHTML = renderPodiumSlot(top100[1] || null, 2, "pillar-2") + renderPodiumSlot(top100[0] || null, 1, "pillar-1") + renderPodiumSlot(top100[2] || null, 3, "pillar-3");
-        restEl.innerHTML = top100.slice(3).map((item, idx) => `
-          <div class="leaderboard-item">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong style="color:#fbbf24;">#${idx + 4}</strong>
-              <span style="font-weight:800; color:${item.nameColor};">${item.title}</span>
-            </div>
-            <strong>${item.scoreText}</strong>
-          </div>
-        `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
+        restEl.innerHTML = top100.slice(3).map((item, idx) => `<div class="leaderboard-item"><div style="display:flex; align-items:center; gap:8px;"><strong style="color:#fbbf24;">#${idx + 4}</strong><span style="font-weight:800; color:${item.nameColor};">${item.title}</span></div><strong>${item.scoreText}</strong></div>`).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
         return;
       }
 
       document.getElementById("leaderboardScreenTitle").textContent = lbScope === "country" ? "ترتيب اللاعبين — بلدك (أول 100)" : "ترتيب اللاعبين — العالم (أول 100)";
       timerEl.textContent = lbPeriod === "current" ? "🏆 جوائز الأسبوع بعد 4 أيام" : "📜 نتائج الأسبوع الماضي — اللاعبون";
       standingBanner.classList.add("hidden");
-
       let playerPool = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended");
-      if (lbScope === "country" && myCountry) {
-        playerPool = playerPool.filter(u => u.countryCode === myCountry);
-      }
-
+      if (lbScope === "country" && myCountry) playerPool = playerPool.filter(u => u.countryCode === myCountry);
       const sortedPlayers = playerPool.map(u => {
         const pts = Math.round(Number(u.rankedPoints || 0) * periodFactor);
         const rank = getUserRankInfo(pts);
         const cObj = WORLD_COUNTRIES.find(c => c.code === u.countryCode);
-        return {
-          uid: u.uid,
-          title: `${u.username} ${cObj ? cObj.flag : ""}`.trim(),
-          nameColor: rank.nameColor || "#fff",
-          subLabel: `${rank.name} • ${pts}`,
-          score: pts,
-          scoreText: `${pts} نقطة`
-        };
+        return { uid: u.uid, title: `${u.username} ${cObj ? cObj.flag : ""}`.trim(), nameColor: rank.nameColor || "#fff", subLabel: `${rank.name} • ${pts}`, score: pts, scoreText: `${pts} نقطة` };
       }).sort((a, b) => b.score - a.score).slice(0, 100);
-
       podiumEl.innerHTML = renderPodiumSlot(sortedPlayers[1] || null, 2, "pillar-2") + renderPodiumSlot(sortedPlayers[0] || null, 1, "pillar-1") + renderPodiumSlot(sortedPlayers[2] || null, 3, "pillar-3");
-      restEl.innerHTML = sortedPlayers.slice(3).map((item, idx) => `
-        <div class="leaderboard-item">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="color:#fbbf24;">#${idx + 4}</strong>
-            <div>
-              <div style="font-weight:800; color:${item.nameColor};">${item.title}</div>
-              <div class="status-sub">${item.subLabel}</div>
-            </div>
-          </div>
-          <strong>${item.scoreText}</strong>
-        </div>
-      `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
+      restEl.innerHTML = sortedPlayers.slice(3).map((item, idx) => `<div class="leaderboard-item"><div style="display:flex; align-items:center; gap:8px;"><strong style="color:#fbbf24;">#${idx + 4}</strong><div><div style="font-weight:800; color:${item.nameColor};">${item.title}</div><div class="status-sub">${item.subLabel}</div></div></div><strong>${item.scoreText}</strong></div>`).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
     }
 
-    // ==================== تحدي الـ 7 أسئلة بين اللاعبين الحقيقيين ====================
+    // ==================== تحدي الـ 7 أسئلة ====================
     const ALL_7_QUESTIONS_POOL = [
       { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "الحصان", "النمر"], ans: 0 },
       { q: "ما هي عاصمة سوريا؟", opts: ["حلب", "دمشق", "حمص", "اللاذقية"], ans: 1 },
@@ -1610,30 +1575,19 @@
     window.startRealOpponent7QuestionsMatch = async function() {
       if (!currentProfile) return;
       document.getElementById("rankedMatchStatusNote").textContent = "";
-      if (isScreenRecordingDetected) {
-        await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "تحدي الـ 7 أسئلة");
-        refreshQuestionLockUI();
-        return;
-      }
+      if (isScreenRecordingDetected) { await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "تحدي الـ 7 أسئلة"); refreshQuestionLockUI(); return; }
       document.getElementById("searchingOpponentBox").classList.remove("hidden");
-      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), {
-        uid: currentProfile.uid,
-        username: currentProfile.username,
-        rankedPoints: currentProfile.rankedPoints || 0,
-        mode: "real_7q",
-        status: "searching",
-        matchedWith: null,
-        updatedAtMs: Date.now()
-      });
+      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), sanitizeForFirestore({
+        uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0,
+        mode: "real_7q", status: "searching", matchedWith: null, updatedAtMs: Date.now()
+      }));
       if (matchmakingUnsub) matchmakingUnsub();
       matchmakingUnsub = onSnapshot(collection(db, "matchmaking_queue"), async (snap) => {
         const allEntries = snap.docs.map(d => d.data()).filter(item => item && item.uid && (Date.now() - (item.updatedAtMs || 0) < 90000));
         const me = allEntries.find(s => s.uid === currentProfile.uid);
         if (me && me.status === "matched" && me.matchedWith && me.matchedWith.uid !== currentProfile.uid) {
-          matchmakingUnsub();
-          document.getElementById("searchingOpponentBox").classList.add("hidden");
-          begin7QuestionsRealRound(me.matchedWith.username || "لاعب حقيقي");
-          return;
+          matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden");
+          begin7QuestionsRealRound(me.matchedWith.username || "لاعب حقيقي"); return;
         }
         const realSeekers = allEntries.filter(s => s.status === "searching" && s.uid !== currentProfile.uid);
         if (me && me.status === "searching" && realSeekers.length >= 1) {
@@ -1641,8 +1595,7 @@
           const myInfo = { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0 };
           await updateDoc(doc(db, "matchmaking_queue", currentProfile.uid), { status: "matched", matchedWith: opponent, updatedAtMs: Date.now() }).catch(() => {});
           await updateDoc(doc(db, "matchmaking_queue", opponent.uid), { status: "matched", matchedWith: myInfo, updatedAtMs: Date.now() }).catch(() => {});
-          matchmakingUnsub();
-          document.getElementById("searchingOpponentBox").classList.add("hidden");
+          matchmakingUnsub(); document.getElementById("searchingOpponentBox").classList.add("hidden");
           begin7QuestionsRealRound(opponent.username || "لاعب حقيقي");
         }
       });
@@ -1716,89 +1669,35 @@
       }, 800);
     };
 
-    // ==================== المسابقات والألعاب (منطق لعب تفاعلي كامل لكل لعبة) ====================
+    // ==================== المسابقات والألعاب (9 ألعاب متكاملة) ====================
     const GAMES_CATALOG = [
-      {
-        id: "challenge_board", icon: "🧩", title: "لوحة التحدي",
-        subtitle: "مجموعتك ضد المجموعة الأخرى، مربعاً بمربع (2 ضد 2)",
-        entryFee: 50, prizeText: "85 عملة",
-        rules: "• أعمدة مواضيع تضم مربعات 200، 400، و600 نقطة.\n• كل مربع يُفتح مرة واحدة ويُقفل للمجموعتين، ويفوز صاحب أعلى نقاط."
-      },
-      {
-        id: "imposter", icon: "🕵️", title: "امبوستر",
-        subtitle: "5 لاعبين — واحد لا يعرف الكلمة، اكتشفوه!",
-        entryFee: 50, prizeText: "حتى 200 للامبوستر أو 60/40 لباقي اللاعبين",
-        rules: "• 5 لاعبين: الكل يعرف الكلمة السرية عدا الامبوستر، وتُدار الأسئلة والتصويت للكشف عنه."
-      },
-      {
-        id: "trix_complex", icon: "♠️", title: "تركس كومبلكس",
-        subtitle: "شراكة أو فردي، 4 لاعبين على الطاولة (4 ممالك)",
-        entryFee: 50, prizeText: "85 لكل فائز • تعادل 42",
-        rules: "• شراكة (2 ضد 2) أو فردي عبر 4 ممالك و15 ثانية لكل دور."
-      },
-      {
-        id: "tarneeb", icon: "🃏", title: "طرنيب",
-        subtitle: "زايد واختر الطرنيب واسبق مع شريكك إلى 31!",
-        entryFee: 50, prizeText: "85 لكل لاعب",
-        rules: "• 4 لاعبين في فريقين (15 ثانية لكل دور)؛ أول فريق يصل 31 أو أكثر يفوز."
-      },
-      {
-        id: "mafia", icon: "🎭", title: "مافيا",
-        subtitle: "9 أو 12 لاعباً وأدوار سرية — ليل، نهار، وتصويت",
-        entryFee: 50, prizeText: "مواطن 60 / مافيا 180 / مخادع 100",
-        rules: "• أدوار سرية وتناوب بين الليل والنهار والتصويت حتى حسم المواجهة."
-      },
-      {
-        id: "ludo", icon: "🎲", title: "لودو",
-        subtitle: "ارم النرد وسابق أحجارك الأربعة إلى البيت (4 لاعبين)",
-        entryFee: 50, prizeText: "170 للفائز",
-        rules: "• 4 لاعبين، 20 ثانية لكل دور، ودخول بوت بعد 5 دقائق أو عند إضافة بوت."
-      },
-      {
-        id: "connect4", icon: "🔴", title: "أربعة على التوالي",
-        subtitle: "لاعب ضد لاعب على لوحة 9 × 7 — 4 أقراص متتالية",
-        entryFee: 50, prizeText: "85 للفائز • تعادل: استرجاع 50",
-        rules: "• لوحة 9 × 7؛ صف 4 أقراص أفقياً أو عمودياً أو قطرياً (15ث للدور)."
-      },
-      {
-        id: "last_card", icon: "🎴", title: "آخر ورقة",
-        subtitle: "4 لاعبين — تخلّص من 7 أوراق قبل الجميع واضغط «آخر ورقة»",
-        entryFee: 50, prizeText: "170 للفائز",
-        rules: "• كل لاعب يبدأ بـ 7 أوراق (15ث لكل دور) ويعلن «آخر ورقة» عند ورقته الأخيرة."
-      },
-      {
-        id: "uno", icon: "🃏", title: "أونو السريعة (UNO)",
-        subtitle: "غرفة 4 لاعبين بمؤقت 15ث وبوتات فورية",
-        entryFee: 50, prizeText: "100 للفائز",
-        rules: "• 7 أوراق لكل لاعب، 15 ثانية لكل دور، ويمكن إضافة بوتات أو اللعب مع لاعبين."
-      }
+      { id: "challenge_board", icon: "🧩", title: "لوحة التحدي", subtitle: "مجموعتك ضد المجموعة الأخرى، مربعاً بمربع (2 ضد 2)", entryFee: 50, prizeText: "85 عملة", rules: "• أعمدة مواضيع تضم مربعات 200، 400، و600 نقطة.\n• كل مربع يُفتح مرة واحدة ويُقفل للمجموعتين، ويفوز صاحب أعلى نقاط." },
+      { id: "imposter", icon: "🕵️", title: "امبوستر", subtitle: "5 لاعبين — واحد لا يعرف الكلمة، اكتشفوه!", entryFee: 50, prizeText: "حتى 200 للامبوستر أو 60/40 لباقي اللاعبين", rules: "• 5 لاعبين: الكل يعرف الكلمة السرية عدا الامبوستر، وتُدار الأسئلة والتصويت للكشف عنه." },
+      { id: "trix_complex", icon: "♠️", title: "تركس كومبلكس", subtitle: "شراكة أو فردي، 4 لاعبين على الطاولة (4 ممالك)", entryFee: 50, prizeText: "85 لكل فائز • تعادل 42", rules: "• شراكة (2 ضد 2) أو فردي عبر 4 ممالك و15 ثانية لكل دور." },
+      { id: "tarneeb", icon: "🃏", title: "طرنيب", subtitle: "زايد واختر الطرنيب واسبق مع شريكك إلى 31!", entryFee: 50, prizeText: "85 لكل لاعب", rules: "• 4 لاعبين في فريقين (15 ثانية لكل دور)؛ أول فريق يصل 31 أو أكثر يفوز." },
+      { id: "mafia", icon: "🎭", title: "مافيا", subtitle: "9 أو 12 لاعباً وأدوار سرية — ليل، نهار، وتصويت", entryFee: 50, prizeText: "مواطن 60 / مافيا 180 / مخادع 100", rules: "• أدوار سرية وتناوب بين الليل والنهار والتصويت حتى حسم المواجهة." },
+      { id: "ludo", icon: "🎲", title: "لودو", subtitle: "ارم النرد وسابق أحجارك الأربعة إلى البيت (4 لاعبين)", entryFee: 50, prizeText: "170 للفائز", rules: "• 4 لاعبين، 20 ثانية لكل دور، ودخول بوت بعد 5 دقائق أو عند إضافة بوت." },
+      { id: "connect4", icon: "🔴", title: "أربعة على التوالي", subtitle: "لاعب ضد لاعب على لوحة 9 × 7 — 4 أقراص متتالية", entryFee: 50, prizeText: "85 للفائز • تعادل: استرجاع 50", rules: "• لوحة 9 × 7؛ صف 4 أقراص أفقياً أو عمودياً أو قطرياً (15ث للدور)." },
+      { id: "last_card", icon: "🎴", title: "آخر ورقة", subtitle: "4 لاعبين — تخلّص من 7 أوراق قبل الجميع واضغط «آخر ورقة»", entryFee: 50, prizeText: "170 للفائز", rules: "• كل لاعب يبدأ بـ 7 أوراق (15ث لكل دور) ويعلن «آخر ورقة» عند ورقته الأخيرة." },
+      { id: "uno", icon: "🃏", title: "أونو السريعة (UNO)", subtitle: "غرفة 4 لاعبين بمؤقت 15ث وبوتات فورية", entryFee: 50, prizeText: "100 للفائز", rules: "• 7 أوراق لكل لاعب، 15 ثانية لكل دور، ويمكن إضافة بوتات أو اللعب مع لاعبين." }
     ];
 
     const CHALLENGE_BOARD_TOPICS = [
-      {
-        topic: "علوم وفضاء",
-        tiles: [
-          { pts: 200, q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", opts: ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيليوم"], ans: 1 },
-          { pts: 400, q: "ما هو أسرع كوكب في الدوران حول الشمس؟", opts: ["عطارد", "الزهرة", "المريخ", "المشتري"], ans: 0 },
-          { pts: 600, q: "ما العنصر الكيميائي الذي رمزه Fe؟", opts: ["الفلور", "الحديد", "الذهب", "الفضة"], ans: 1 }
-        ]
-      },
-      {
-        topic: "تاريخ وجغرافيا",
-        tiles: [
-          { pts: 200, q: "أين تقع مدينة البتراء الأثرية؟", opts: ["مصر", "الأردن", "لبنان", "المغرب"], ans: 1 },
-          { pts: 400, q: "ما المضيق الذي يفصل آسيا عن أمريكا الشمالية؟", opts: ["هرمز", "بيرينغ", "جبل طارق", "البوسفور"], ans: 1 },
-          { pts: 600, q: "في أي قارة تقع دولة سورينام؟", opts: ["أفريقيا", "أمريكا الجنوبية", "آسيا", "أوروبا"], ans: 1 }
-        ]
-      },
-      {
-        topic: "ثقافة ورياضة",
-        tiles: [
-          { pts: 200, q: "كم عدد لاعبي فريق كرة القدم داخل الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
-          { pts: 400, q: "ما الدولة الأكثر تتويجاً بكأس العالم لكرة القدم؟", opts: ["ألمانيا", "الأرجنتين", "البرازيل", "إيطاليا"], ans: 2 },
-          { pts: 600, q: "ما هو أقدم كتاب عربي باقٍ في النحو؟", opts: ["الكامل", "الكتاب لسيبويه", "البيان والتبيين", "الأغاني"], ans: 1 }
-        ]
-      }
+      { topic: "علوم وفضاء", tiles: [
+        { pts: 200, q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", opts: ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيليوم"], ans: 1 },
+        { pts: 400, q: "ما هو أسرع كوكب في الدوران حول الشمس؟", opts: ["عطارد", "الزهرة", "المريخ", "المشتري"], ans: 0 },
+        { pts: 600, q: "ما العنصر الكيميائي الذي رمزه Fe؟", opts: ["الفلور", "الحديد", "الذهب", "الفضة"], ans: 1 }
+      ]},
+      { topic: "تاريخ وجغرافيا", tiles: [
+        { pts: 200, q: "أين تقع مدينة البتراء الأثرية؟", opts: ["مصر", "الأردن", "لبنان", "المغرب"], ans: 1 },
+        { pts: 400, q: "ما المضيق الذي يفصل آسيا عن أمريكا الشمالية؟", opts: ["هرمز", "بيرينغ", "جبل طارق", "البوسفور"], ans: 1 },
+        { pts: 600, q: "في أي قارة تقع دولة سورينام؟", opts: ["أفريقيا", "أمريكا الجنوبية", "آسيا", "أوروبا"], ans: 1 }
+      ]},
+      { topic: "ثقافة ورياضة", tiles: [
+        { pts: 200, q: "كم عدد لاعبي فريق كرة القدم داخل الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2 },
+        { pts: 400, q: "ما الدولة الأكثر تتويجاً بكأس العالم لكرة القدم؟", opts: ["ألمانيا", "الأرجنتين", "البرازيل", "إيطاليا"], ans: 2 },
+        { pts: 600, q: "ما هو أقدم كتاب عربي باقٍ في النحو؟", opts: ["الكامل", "الكتاب لسيبويه", "البيان والتبيين", "الأغاني"], ans: 1 }
+      ]}
     ];
 
     const IMPOSTER_WORDS = [
@@ -1816,9 +1715,7 @@
     }
 
     function setC4Cell(board, r, c, val) {
-      const flat = Array.isArray(board?.[0])
-        ? board.flat().map(x => Number(x || 0))
-        : Array.from({ length: 63 }, (_, i) => Number(board?.[i] || 0));
+      const flat = Array.isArray(board?.[0]) ? board.flat().map(x => Number(x || 0)) : Array.from({ length: 63 }, (_, i) => Number(board?.[i] || 0));
       flat[r * 9 + c] = val;
       return flat;
     }
@@ -1852,9 +1749,7 @@
     const getNextSeatIndex = (cur, dir = 1, count = 4) => (((cur + dir) % count) + count) % count;
     const setGameStatusNote = (msg) => { const el = document.getElementById("gameActionStatus"); if (el) el.textContent = msg || ""; };
 
-    function getGameMeta(id) {
-      return GAMES_CATALOG.find(g => g.id === id) || GAMES_CATALOG[0];
-    }
+    function getGameMeta(id) { return GAMES_CATALOG.find(g => g.id === id) || GAMES_CATALOG[0]; }
 
     function buildInitialGamePayload(gType, seatCount = 4) {
       const impWord = IMPOSTER_WORDS[Math.floor(Math.random() * IMPOSTER_WORDS.length)];
@@ -1865,24 +1760,11 @@
         return "لاعب";
       });
       return {
-        scores: Array(seatCount).fill(0),
-        teamScores: [0, 0],
-        usedTiles: [],
-        trixKingdomIdx: 0,
-        trixKingdoms: ["الملك", "الديناري", "البنات", "الشيخ"],
-        tarneebTrump: "قلب",
-        tarneebBid: 7,
-        imposterSecret: impWord.secret,
-        imposterHint: impWord.hint,
-        imposterClues: [],
-        imposterVotes: {},
-        imposterPhase: "clues",
-        mafiaPhase: "night",
-        mafiaLog: ["بدأ الليل — على المافيا والطبيب والمحقق تنفيذ أدوارهم."],
-        mafiaVotes: {},
-        aliveSeats: Array(seatCount).fill(true),
-        playerRoles: roles,
-        lastUnoCallSeat: null
+        scores: Array(seatCount).fill(0), teamScores: [0, 0], usedTiles: [], trixKingdomIdx: 0,
+        trixKingdoms: ["الملك", "الديناري", "البنات", "الشيخ"], tarneebTrump: "قلب", tarneebBid: 7,
+        imposterSecret: impWord.secret, imposterHint: impWord.hint, imposterClues: [], imposterVotes: {},
+        imposterPhase: "clues", mafiaPhase: "night", mafiaLog: ["بدأ الليل — على المافيا والطبيب والمحقق تنفيذ أدوارهم."],
+        mafiaVotes: {}, aliveSeats: Array(seatCount).fill(true), playerRoles: roles, lastUnoCallSeat: null
       };
     }
 
@@ -1927,9 +1809,9 @@
 
     window.createGameRoom = async function() {
       const lobbyMsg = document.getElementById("gameLobbyMsg");
-      lobbyMsg.textContent = "";
-      if (!currentAuthUser || !currentProfile) { lobbyMsg.textContent = "يرجى التأكد من تسجيل الدخول أولاً."; return; }
-      const gType = pendingGameType || "uno";
+      if (lobbyMsg) lobbyMsg.textContent = "";
+      if (!currentAuthUser || !currentProfile) { if (lobbyMsg) lobbyMsg.textContent = "يرجى التأكد من تسجيل الدخول أولاً."; return; }
+      const gType = String(pendingGameType || "uno");
       const meta = getGameMeta(gType);
       const fee = Number(appSettings.entryFee ?? meta.entryFee ?? 50);
       const prize = Number(appSettings.winPrize ?? (gType === "connect4" ? 85 : (gType === "ludo" || gType === "last_card" ? 170 : 100)));
@@ -1947,26 +1829,29 @@
           const nowMs = Date.now();
           const colors = ["red", "green", "yellow", "blue", "purple"];
           const payload = buildInitialGamePayload(gType, seatCount);
-          tx.update(uRef, { coins: coins - fee });
-          tx.set(roomRef, {
-            gameType: gType, hostUid: currentProfile.uid, entryFee: fee, winPrize: prize, status: "active",
+          const safeUsername = String(currentProfile.username || uSnap.data()?.username || "لاعب");
+          const roomDocData = sanitizeForFirestore({
+            gameType: gType, hostUid: String(currentProfile.uid), entryFee: fee, winPrize: prize, status: "active",
             createdAtMs: nowMs, turnSeat: 0, turnDirection: 1, turnStartedAtMs: nowMs, lastDice: 1,
             topCard: { color: "red", val: "5" }, winnerSeat: null, prizeDistributed: false,
-            ...payload,
-            c4Board: Array(63).fill(0),
-            c4AutoDrops: [0, 0],
+            ...payload, c4Board: Array(63).fill(0), c4AutoDrops: [0, 0],
             seats: Array.from({ length: seatCount }, (_, i) => ({
-              seatIndex: i, uid: i === 0 ? currentProfile.uid : null,
-              username: i === 0 ? currentProfile.username : "مقعد فارغ",
+              seatIndex: i, uid: i === 0 ? String(currentProfile.uid) : null,
+              username: i === 0 ? safeUsername : "مقعد فارغ",
               isBot: false, leftAfterPay: false, idleTurns: 0,
               color: colors[i % colors.length], ludoPos: 0, unoHand: generateUnoHand(7)
             }))
           });
+          tx.update(uRef, { coins: coins - fee });
+          tx.set(roomRef, roomDocData);
         });
         activeBoardTilePrompt = null;
         subscribeToRoom(roomRef.id);
       } catch (err) {
-        lobbyMsg.textContent = err.message || "تعذر إنشاء الغرفة.";
+        const msg = err?.code === "permission-denied"
+          ? "صلاحيات قاعدة البيانات تمنع إنشاء الغرفة (تحقق من Firestore Rules)."
+          : (err?.message || "تعذر إنشاء الغرفة.");
+        if (lobbyMsg) lobbyMsg.textContent = msg;
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1976,12 +1861,12 @@
       const lobbyMsg = document.getElementById("gameLobbyMsg");
       if (!activeRoomId && lobbyMsg) lobbyMsg.textContent = "";
       if (!currentAuthUser || !currentProfile) { if (lobbyMsg) lobbyMsg.textContent = "يرجى تسجيل الدخول أولاً."; return; }
-      const gType = pendingGameType || "uno";
+      const gType = String(pendingGameType || "uno");
       let roomIdToJoin = targetRoomId;
       try {
         if (!roomIdToJoin) {
-          const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
-          const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
+          const snap = await getDocs(collection(db, "rooms"));
+          const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.status === "active" && r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
           if (!found) { if (lobbyMsg) lobbyMsg.textContent = "لا توجد غرف متاحة حالياً؛ اضغط «إنشاء غرفة» لبدء غرفة جديدة."; return; }
           roomIdToJoin = found.id;
         }
@@ -1994,10 +1879,11 @@
           const fee = Number(room.entryFee ?? 50);
           const coins = Number(uSnap.data()?.coins ?? 0);
           const seats = [...(room.seats || [])];
+          const safeUsername = String(currentProfile.username || uSnap.data()?.username || "لاعب");
           const existingIdx = seats.findIndex(s => s.uid === currentProfile.uid);
           if (existingIdx !== -1) {
-            seats[existingIdx] = { ...seats[existingIdx], username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
-            tx.update(rRef, { seats }); return;
+            seats[existingIdx] = { ...seats[existingIdx], username: safeUsername, isBot: false, leftAfterPay: false, idleTurns: 0 };
+            tx.update(rRef, sanitizeForFirestore({ seats })); return;
           }
           if (coins < fee) throw new Error(`عملاتك غير كافية (المطلوب ${fee} عملة، رصيدك ${coins}).`);
           const maxSeats = (room.seats || []).length || (room.gameType === "connect4" ? 2 : 4);
@@ -2006,8 +1892,8 @@
             : seats.slice(0, maxSeats).findIndex(s => !s.uid || s.isBot);
           if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة في هذه الغرفة.");
           tx.update(uRef, { coins: coins - fee });
-          seats[seatIdx] = { ...seats[seatIdx], seatIndex: seatIdx, uid: currentProfile.uid, username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
-          tx.update(rRef, { seats });
+          seats[seatIdx] = { ...seats[seatIdx], seatIndex: seatIdx, uid: String(currentProfile.uid), username: safeUsername, isBot: false, leftAfterPay: false, idleTurns: 0 };
+          tx.update(rRef, sanitizeForFirestore({ seats }));
         });
         pendingGameType = null;
         subscribeToRoom(roomIdToJoin);
@@ -2023,11 +1909,9 @@
       const room = rSnap.data();
       const seats = [...(room.seats || [])];
       for (let i = 0; i < seats.length; i++) {
-        if (!seats[i]?.uid) {
-          seats[i] = { ...seats[i], seatIndex: i, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false, idleTurns: 0 };
-        }
+        if (!seats[i]?.uid) seats[i] = { ...seats[i], seatIndex: i, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false, idleTurns: 0 };
       }
-      await updateDoc(doc(db, "rooms", roomId), { seats, turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ seats, turnStartedAtMs: Date.now() }));
       setGameStatusNote("تمت إضافة البوتات للمقاعد الفارغة — يمكنك اللعب الآن.");
     };
 
@@ -2056,8 +1940,7 @@
         const played = hand.splice(cardIdx, 1)[0];
         nextTop = played; seats[seatIdx].unoHand = hand; seats[seatIdx].idleTurns = 0;
         if (hand.length === 1 && lastUnoCallSeat !== seatIdx) {
-          hand.push(randomUnoCard());
-          seats[seatIdx].unoHand = hand;
+          hand.push(randomUnoCard()); seats[seatIdx].unoHand = hand;
           setGameStatusNote(`لم يتم إعلان «آخر ورقة» مسبقاً — سُحبت ورقة جزاء للمقعد #${seatIdx + 1}.`);
         }
         if (hand.length === 0) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
@@ -2071,7 +1954,7 @@
       } else hand.push(randomUnoCard()), seats[seatIdx].unoHand = hand;
       let nextTurn = seatIdx;
       for (let i = 0; i < stepAdvance; i++) nextTurn = getNextSeatIndex(nextTurn, direction, count);
-      await updateDoc(doc(db, "rooms", roomId), { seats, topCard: nextTop, turnDirection: direction, turnSeat: nextTurn, lastUnoCallSeat, turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ seats, topCard: nextTop, turnDirection: direction, turnSeat: nextTurn, lastUnoCallSeat, turnStartedAtMs: Date.now() }));
     }
 
     async function applyLudoTurnMove(roomId, room, seats, seatIdx) {
@@ -2079,36 +1962,26 @@
       seats[seatIdx].ludoPos = Math.min(56, (seats[seatIdx].ludoPos || 0) + dice);
       seats[seatIdx].idleTurns = 0;
       if (seats[seatIdx].ludoPos >= 56) { await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
-      await updateDoc(doc(db, "rooms", roomId), { seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1, seats.length || 4), turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1, seats.length || 4), turnStartedAtMs: Date.now() }));
     }
 
     async function applyConnect4Move(roomId, room, seats, seatIdx, colIdx, isAuto = false) {
-      let board = Array.isArray(room.c4Board?.[0])
-        ? room.c4Board.flat().map(x => Number(x || 0))
-        : Array.from({ length: 63 }, (_, i) => Number(room.c4Board?.[i] || 0));
+      let board = Array.isArray(room.c4Board?.[0]) ? room.c4Board.flat().map(x => Number(x || 0)) : Array.from({ length: 63 }, (_, i) => Number(room.c4Board?.[i] || 0));
       let placedRow = -1;
       for (let r = 6; r >= 0; r--) {
-        if (!getC4Cell(board, r, colIdx)) {
-          board = setC4Cell(board, r, colIdx, seatIdx + 1);
-          placedRow = r;
-          break;
-        }
+        if (!getC4Cell(board, r, colIdx)) { board = setC4Cell(board, r, colIdx, seatIdx + 1); placedRow = r; break; }
       }
       if (placedRow === -1) return;
       const autoDrops = [...(room.c4AutoDrops || [0, 0])];
       if (isAuto) autoDrops[seatIdx] = (autoDrops[seatIdx] || 0) + 1;
-      if (autoDrops[seatIdx] >= 3) {
-        const winnerSeat = seatIdx === 0 ? 1 : 0;
-        await finishGameWithWinner(roomId, room, seats, winnerSeat);
-        return;
-      }
+      if (autoDrops[seatIdx] >= 3) { await finishGameWithWinner(roomId, room, seats, seatIdx === 0 ? 1 : 0); return; }
       const res = checkConnect4Win(board);
       if (res === "draw") {
         await runTransaction(db, async (tx) => {
           const rRef = doc(db, "rooms", roomId);
           const rSnap = await tx.get(rRef);
           if (!rSnap.exists() || rSnap.data().prizeDistributed) return;
-          tx.update(rRef, { c4Board: board, c4AutoDrops: autoDrops, status: "finished", prizeDistributed: true });
+          tx.update(rRef, sanitizeForFirestore({ c4Board: board, c4AutoDrops: autoDrops, status: "finished", prizeDistributed: true }));
           for (const s of seats) {
             if (s && !s.isBot && s.uid) {
               const uRef = doc(db, "users", s.uid);
@@ -2120,14 +1993,11 @@
         return;
       }
       if (res === 1 || res === 2) {
-        await updateDoc(doc(db, "rooms", roomId), { c4Board: board, c4AutoDrops: autoDrops });
+        await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ c4Board: board, c4AutoDrops: autoDrops }));
         await finishGameWithWinner(roomId, room, seats, res - 1);
         return;
       }
-      await updateDoc(doc(db, "rooms", roomId), {
-        c4Board: board, c4AutoDrops: autoDrops,
-        turnSeat: seatIdx === 0 ? 1 : 0, turnStartedAtMs: Date.now()
-      });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ c4Board: board, c4AutoDrops: autoDrops, turnSeat: seatIdx === 0 ? 1 : 0, turnStartedAtMs: Date.now() }));
     }
 
     async function enforceRoomTimers(roomId) {
@@ -2157,37 +2027,25 @@
           } else if (room.gameType === "challenge_board") {
             const used = new Set(room.usedTiles || []);
             const freeKeys = [];
-            CHALLENGE_BOARD_TOPICS.forEach((col, cIdx) => col.tiles.forEach((t, tIdx) => {
-              const k = `${cIdx}_${tIdx}`;
-              if (!used.has(k)) freeKeys.push({ k, pts: t.pts });
-            }));
+            CHALLENGE_BOARD_TOPICS.forEach((col, cIdx) => col.tiles.forEach((t, tIdx) => { const k = `${cIdx}_${tIdx}`; if (!used.has(k)) freeKeys.push({ k, pts: t.pts }); }));
             const scores = [...(room.scores || Array(seats.length).fill(0))];
             if (freeKeys.length) {
               const pick = freeKeys[Math.floor(Math.random() * freeKeys.length)];
-              used.add(pick.k);
-              scores[turnSeat] = (scores[turnSeat] || 0) + pick.pts;
-              await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
-            } else {
-              const best = scores.indexOf(Math.max(...scores));
-              await finishGameWithWinner(roomId, room, seats, Math.max(0, best));
-            }
+              used.add(pick.k); scores[turnSeat] = (scores[turnSeat] || 0) + pick.pts;
+              await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() }));
+            } else await finishGameWithWinner(roomId, room, seats, Math.max(0, scores.indexOf(Math.max(...scores))));
           } else if (room.gameType === "imposter") {
             const clues = [...(room.imposterClues || []), `${curSeat.username}: تلميح سريع عن الكلمة.`];
-            const nextPhase = clues.length >= seats.length ? "voting" : "clues";
-            await updateDoc(doc(db, "rooms", roomId), { imposterClues: clues, imposterPhase: nextPhase, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+            await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ imposterClues: clues, imposterPhase: clues.length >= seats.length ? "voting" : "clues", turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() }));
           } else if (room.gameType === "mafia") {
             const logs = [...(room.mafiaLog || []), `تحرك ${curSeat.username} في طور ${room.mafiaPhase === "night" ? "الليل" : "النهار"}.`];
-            await updateDoc(doc(db, "rooms", roomId), { mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+            await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() }));
           } else {
             const scores = [...(room.scores || Array(seats.length).fill(0))];
             scores[turnSeat] = (scores[turnSeat] || 0) + 10;
             const targetGoal = room.gameType === "tarneeb" ? 31 : 60;
-            if (scores[turnSeat] >= targetGoal) {
-              await updateDoc(doc(db, "rooms", roomId), { scores });
-              await finishGameWithWinner(roomId, room, seats, turnSeat);
-            } else {
-              await updateDoc(doc(db, "rooms", roomId), { scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
-            }
+            if (scores[turnSeat] >= targetGoal) { await updateDoc(doc(db, "rooms", roomId), { scores }); await finishGameWithWinner(roomId, room, seats, turnSeat); }
+            else await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() }));
           }
         } finally { botStepBusy = false; }
       } else if (now - (room.turnStartedAtMs || now) >= limitMs && (isHost || curSeat?.uid === currentProfile.uid)) {
@@ -2203,7 +2061,7 @@
             }
             if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
             else if (room.gameType === "uno" || room.gameType === "last_card") await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
-            else await updateDoc(doc(db, "rooms", roomId), { seats, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
+            else await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ seats, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() }));
           }
         } finally { botStepBusy = false; }
       }
@@ -2216,8 +2074,8 @@
         const rRef = doc(db, "rooms", roomId);
         const rSnap = await tx.get(rRef);
         if (!rSnap.exists()) return;
-        if (rSnap.data().prizeDistributed) { tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats }); return; }
-        tx.update(rRef, { status: "finished", winnerSeat: winIdx, seats, prizeDistributed: true });
+        if (rSnap.data().prizeDistributed) { tx.update(rRef, sanitizeForFirestore({ status: "finished", winnerSeat: winIdx, seats })); return; }
+        tx.update(rRef, sanitizeForFirestore({ status: "finished", winnerSeat: winIdx, seats, prizeDistributed: true }));
         if (!winnerSeat || winnerSeat.isBot || !winnerSeat.uid) return;
         if (winnerSeat.leftAfterPay) {
           const others = seats.filter((_, idx) => idx !== winIdx && !seats[idx].isBot && seats[idx].uid);
@@ -2241,29 +2099,23 @@
       const seats = room.gameType === "connect4" ? (room.seats || []).slice(0, 2) : (room.seats || []);
       const hasEmptySeat = seats.some(s => !s.uid);
       document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => {
-        const roleTag = (room.gameType === "imposter" || room.gameType === "mafia") && s.uid === currentProfile?.uid && (room.playerRoles || [])[idx]
-          ? ` • <strong>${(room.playerRoles || [])[idx]}</strong>`
-          : "";
+        const roleTag = (room.gameType === "imposter" || room.gameType === "mafia") && s.uid === currentProfile?.uid && (room.playerRoles || [])[idx] ? ` • <strong>${(room.playerRoles || [])[idx]}</strong>` : "";
         return `<div class="card" style="margin:0; border-color:${room.turnSeat === idx && room.status === "active" ? '#fbbf24' : 'var(--border)'};"><div style="font-weight:800;">مقعد ${idx + 1} (${s.color})${roleTag}</div><div style="font-size:13px; margin-top:3px;">${s.username}</div></div>`;
       }).join("");
       const board = document.getElementById("liveGameBoard");
       const mySeat = seats.find(s => s.uid === currentProfile?.uid && !s.isBot);
       const isMyTurn = Boolean(mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active");
-      const botHelperBtn = hasEmptySeat && room.status === "active"
-        ? `<button class="btn btn-dark" style="width:100%; margin-bottom:10px; font-size:12px;" onclick="fillRoomWithBotsNow('${roomId}')">🤖 إكمال المقاعد الفارغة ببوتات للبدء الفوري</button>`
-        : "";
+      const botHelperBtn = hasEmptySeat && room.status === "active" ? `<button class="btn btn-dark" style="width:100%; margin-bottom:10px; font-size:12px;" onclick="fillRoomWithBotsNow('${roomId}')">🤖 إكمال المقاعد الفارغة ببوتات للبدء الفوري</button>` : "";
 
       if (room.gameType === "ludo") {
         board.innerHTML = `${botHelperBtn}<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
       } else if (room.gameType === "connect4") {
         const c4b = room.c4Board || Array(63).fill(0);
         const colButtons = [0,1,2,3,4,5,6,7,8].map(c => `<button class="btn btn-dark" style="padding:5px 2px; font-size:11px;" ${!isMyTurn ? "disabled" : ""} onclick="dropConnect4Col('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${c})">▼${c+1}</button>`).join("");
-        const cellsHtml = Array.from({ length: 7 }, (_, r) =>
-          Array.from({ length: 9 }, (_, c) => {
-            const cell = getC4Cell(c4b, r, c);
-            return `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`;
-          }).join("")
-        ).join("");
+        const cellsHtml = Array.from({ length: 7 }, (_, r) => Array.from({ length: 9 }, (_, c) => {
+          const cell = getC4Cell(c4b, r, c);
+          return `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`;
+        }).join("")).join("");
         board.innerHTML = `${botHelperBtn}<div style="display:grid; grid-template-columns:repeat(9,1fr); gap:4px;">${colButtons}</div><div class="c4-grid">${cellsHtml}</div>`;
       } else if (room.gameType === "uno" || room.gameType === "last_card") {
         const top = room.topCard || { color: "red", val: "5" };
@@ -2274,150 +2126,78 @@
         let promptHtml = "";
         if (activeBoardTilePrompt) {
           const tileObj = CHALLENGE_BOARD_TOPICS[activeBoardTilePrompt.colIdx]?.tiles[activeBoardTilePrompt.tileIdx];
-          if (tileObj) {
-            promptHtml = `<div class="card" style="background:var(--bg-soft); border-color:#fbbf24; margin-bottom:10px;"><div style="font-weight:900; color:#fbbf24; margin-bottom:6px;">${tileObj.q} (${tileObj.pts} نقطة)</div><div style="display:grid; gap:6px;">${tileObj.opts.map((opt, oIdx) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardTileAnswer('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${activeBoardTilePrompt.colIdx}, ${activeBoardTilePrompt.tileIdx}, ${oIdx})">${opt}</button>`).join("")}</div></div>`;
-          }
+          if (tileObj) promptHtml = `<div class="card" style="background:var(--bg-soft); border-color:#fbbf24; margin-bottom:10px;"><div style="font-weight:900; color:#fbbf24; margin-bottom:6px;">${tileObj.q} (${tileObj.pts} نقطة)</div><div style="display:grid; gap:6px;">${tileObj.opts.map((opt, oIdx) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardTileAnswer('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${activeBoardTilePrompt.colIdx}, ${activeBoardTilePrompt.tileIdx}, ${oIdx})">${opt}</button>`).join("")}</div></div>`;
         }
-        const colsHtml = CHALLENGE_BOARD_TOPICS.map((col, cIdx) => `
-          <div class="board-col-card">
-            <div style="font-weight:900; font-size:12px; text-align:center; color:#93c5fd;">${col.topic}</div>
-            ${col.tiles.map((t, tIdx) => {
-              const key = `${cIdx}_${tIdx}`;
-              const isUsed = used.has(key);
-              return `<button class="board-tile-btn ${isUsed ? "used" : ""}" ${isUsed || !isMyTurn ? "disabled" : ""} onclick="openBoardTileQuestion('${key}', ${cIdx}, ${tIdx})">${isUsed ? "مُغلق" : t.pts}</button>`;
-            }).join("")}
-          </div>
-        `).join("");
+        const colsHtml = CHALLENGE_BOARD_TOPICS.map((col, cIdx) => `<div class="board-col-card"><div style="font-weight:900; font-size:12px; text-align:center; color:#93c5fd;">${col.topic}</div>${col.tiles.map((t, tIdx) => { const key = `${cIdx}_${tIdx}`; const isUsed = used.has(key); return `<button class="board-tile-btn ${isUsed ? "used" : ""}" ${isUsed || !isMyTurn ? "disabled" : ""} onclick="openBoardTileQuestion('${key}', ${cIdx}, ${tIdx})">${isUsed ? "مُغلق" : t.pts}</button>`; }).join("")}</div>`).join("");
         board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">${seats.map((s, i) => `<span><strong>${s.username}:</strong> ${scores[i] || 0}</span>`).join("")}</div>${promptHtml}<div class="board-cols-grid">${colsHtml}</div>`;
       } else if (room.gameType === "imposter") {
         const myRole = mySeat ? ((room.playerRoles || [])[mySeat.seatIndex] || "مواطن") : "مشاهد";
-        const secretBox = mySeat
-          ? (myRole === "امبوستر"
-            ? `<div class="card" style="background:rgba(239,68,68,0.14); border-color:#ef4444;">أنت <strong>امبوستر</strong> — الكلمة مخفية عنك! التلميح العام: <strong>${room.imposterHint || ""}</strong></div>`
-            : `<div class="card" style="background:rgba(16,185,129,0.14); border-color:#10b981;">دورك: <strong>${myRole}</strong> • الكلمة السرية: <strong>${room.imposterSecret || ""}</strong></div>`)
-          : "";
+        const secretBox = mySeat ? (myRole === "امبوستر" ? `<div class="card" style="background:rgba(239,68,68,0.14); border-color:#ef4444;">أنت <strong>امبوستر</strong> — الكلمة مخفية عنك! التلميح العام: <strong>${room.imposterHint || ""}</strong></div>` : `<div class="card" style="background:rgba(16,185,129,0.14); border-color:#10b981;">دورك: <strong>${myRole}</strong> • الكلمة السرية: <strong>${room.imposterSecret || ""}</strong></div>`) : "";
         const cluesHtml = (room.imposterClues || []).map(c => `<div class="leaderboard-item" style="margin-bottom:5px; font-size:12px;">${c}</div>`).join("");
-        const actionBox = mySeat && room.status === "active"
-          ? ((room.imposterPhase || "clues") === "clues"
-            ? `<div style="display:flex; gap:8px; margin-top:8px;"><input type="text" id="imposterClueInput" placeholder="اكتب تلميحاً دون ذكر الكلمة..." style="margin:0;" /><button class="btn btn-gold" onclick="submitImposterClue('${roomId}', ${mySeat.seatIndex})">إرسال</button></div>`
-            : `<div style="margin-top:8px;"><div style="font-size:12px; font-weight:800; margin-bottom:6px;">صوّت لكشف الامبوستر:</div><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">${seats.map((s, idx) => `<button class="btn btn-danger" style="padding:7px; font-size:12px;" onclick="voteImposterSeat('${roomId}', ${mySeat.seatIndex}, ${idx})">تصويت ضد ${s.username}</button>`).join("")}</div></div>`)
-          : "";
+        const actionBox = mySeat && room.status === "active" ? ((room.imposterPhase || "clues") === "clues" ? `<div style="display:flex; gap:8px; margin-top:8px;"><input type="text" id="imposterClueInput" placeholder="اكتب تلميحاً دون ذكر الكلمة..." style="margin:0;" /><button class="btn btn-gold" onclick="submitImposterClue('${roomId}', ${mySeat.seatIndex})">إرسال</button></div>` : `<div style="margin-top:8px;"><div style="font-size:12px; font-weight:800; margin-bottom:6px;">صوّت لكشف الامبوستر:</div><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;">${seats.map((s, idx) => `<button class="btn btn-danger" style="padding:7px; font-size:12px;" onclick="voteImposterSeat('${roomId}', ${mySeat.seatIndex}, ${idx})">تصويت ضد ${s.username}</button>`).join("")}</div></div>`) : "";
         board.innerHTML = `${botHelperBtn}${secretBox}<div class="card" style="background:var(--bg-soft);"><div style="font-weight:800; margin-bottom:6px;">التلميحات</div>${cluesHtml || `<div class="status-sub">لا توجد تلميحات بعد.</div>`}${actionBox}</div>`;
       } else if (room.gameType === "mafia") {
         const logsHtml = (room.mafiaLog || []).map(l => `<div class="status-sub" style="padding:3px 0;">• ${l}</div>`).join("");
-        const actionButtons = mySeat && room.status === "active"
-          ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-              <button class="btn btn-blue" onclick="performMafiaAction('${roomId}', ${mySeat.seatIndex}, 'action')">${(room.mafiaPhase || "night") === "night" ? "تنفيذ دور الليل" : "تصويت النهار"}</button>
-              <button class="btn btn-gold" onclick="advanceMafiaPhase('${roomId}')">تبديل الليل/النهار</button>
-            </div>`
-          : "";
+        const actionButtons = mySeat && room.status === "active" ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><button class="btn btn-blue" onclick="performMafiaAction('${roomId}', ${mySeat.seatIndex}, 'action')">${(room.mafiaPhase || "night") === "night" ? "تنفيذ دور الليل" : "تصويت النهار"}</button><button class="btn btn-gold" onclick="advanceMafiaPhase('${roomId}')">تبديل الليل/النهار</button></div>` : "";
         board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft);"><div style="font-weight:900; color:#fde68a; margin-bottom:6px;">طور اللعبة: ${(room.mafiaPhase || "night") === "night" ? "🌙 الليل" : "☀️ النهار"}</div>${logsHtml}${actionButtons}</div>`;
       } else {
         const scores = room.scores || [0, 0, 0, 0];
-        const extraInfo = room.gameType === "tarneeb"
-          ? `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">الطرنيب: <strong>${room.tarneebTrump || "قلب"}</strong> • الهدف: <strong>31 نقطة</strong></div>`
-          : `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">المملكة الحالية: <strong>${((room.trixKingdoms || [])[room.trixKingdomIdx || 0]) || "الملك"}</strong></div>`;
+        const extraInfo = room.gameType === "tarneeb" ? `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">الطرنيب: <strong>${room.tarneebTrump || "قلب"}</strong> • الهدف: <strong>31 نقطة</strong></div>` : `<div style="font-size:12px; color:#93c5fd; margin-bottom:6px;">المملكة الحالية: <strong>${((room.trixKingdoms || [])[room.trixKingdomIdx || 0]) || "الملك"}</strong></div>`;
         board.innerHTML = `${botHelperBtn}<div class="card" style="background:var(--bg-soft); margin-bottom:10px;">${extraInfo}<div style="font-weight:800; margin-bottom:6px;">النقاط الحالية داخل الغرفة</div>${seats.map((s, i) => `<div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;"><span>${s.username}</span><strong style="color:#fbbf24;">${scores[i] || 0} نقطة</strong></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="playGenericTurnMove('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">تنفيذ دوري (+15 نقطة)</button>`;
       }
     }
 
-    window.openBoardTileQuestion = (key, colIdx, tileIdx) => {
-      activeBoardTilePrompt = { key, colIdx, tileIdx };
-      if (activeRoomId) getDoc(doc(db, "rooms", activeRoomId)).then(s => { if (s.exists()) renderActiveRoom(activeRoomId, s.data()); });
-    };
-
+    window.openBoardTileQuestion = (key, colIdx, tileIdx) => { activeBoardTilePrompt = { key, colIdx, tileIdx }; if (activeRoomId) getDoc(doc(db, "rooms", activeRoomId)).then(s => { if (s.exists()) renderActiveRoom(activeRoomId, s.data()); }); };
     window.submitBoardTileAnswer = async (roomId, seatIdx, colIdx, tileIdx, chosenOpt) => {
       if (roomActionBusy) return; roomActionBusy = true;
       try {
         const rSnap = await getDoc(doc(db, "rooms", roomId));
         if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
-        const room = rSnap.data();
-        const tileObj = CHALLENGE_BOARD_TOPICS[colIdx]?.tiles[tileIdx];
-        if (!tileObj) return;
-        const used = new Set(room.usedTiles || []);
-        used.add(`${colIdx}_${tileIdx}`);
+        const room = rSnap.data(); const tileObj = CHALLENGE_BOARD_TOPICS[colIdx]?.tiles[tileIdx]; if (!tileObj) return;
+        const used = new Set(room.usedTiles || []); used.add(`${colIdx}_${tileIdx}`);
         const scores = [...(room.scores || Array((room.seats || []).length).fill(0))];
-        const correct = chosenOpt === tileObj.ans;
-        if (correct) scores[seatIdx] = (scores[seatIdx] || 0) + tileObj.pts;
-        activeBoardTilePrompt = null;
-        setGameStatusNote(correct ? `إجابة صحيحة! (+${tileObj.pts} نقطة)` : `إجابة خاطئة. الصحيحة هي: ${tileObj.opts[tileObj.ans]}`);
-        const allUsed = used.size >= CHALLENGE_BOARD_TOPICS.length * 3;
-        if (allUsed) {
-          await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores });
-          await finishGameWithWinner(roomId, room, room.seats || [], Math.max(0, scores.indexOf(Math.max(...scores))));
-        } else {
-          await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
-        }
+        const correct = chosenOpt === tileObj.ans; if (correct) scores[seatIdx] = (scores[seatIdx] || 0) + tileObj.pts;
+        activeBoardTilePrompt = null; setGameStatusNote(correct ? `إجابة صحيحة! (+${tileObj.pts} نقطة)` : `إجابة خاطئة. الصحيحة هي: ${tileObj.opts[tileObj.ans]}`);
+        if (used.size >= CHALLENGE_BOARD_TOPICS.length * 3) { await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ usedTiles: Array.from(used), scores })); await finishGameWithWinner(roomId, room, room.seats || [], Math.max(0, scores.indexOf(Math.max(...scores)))); }
+        else await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() }));
       } finally { roomActionBusy = false; }
     };
-
     window.submitImposterClue = async (roomId, seatIdx) => {
-      const inp = document.getElementById("imposterClueInput");
-      const txt = (inp?.value || "").trim();
-      if (!txt) return;
-      const rSnap = await getDoc(doc(db, "rooms", roomId));
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      const seatName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
+      const inp = document.getElementById("imposterClueInput"); const txt = (inp?.value || "").trim(); if (!txt) return;
+      const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists()) return;
+      const room = rSnap.data(); const seatName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
       const clues = [...(room.imposterClues || []), `${seatName}: ${txt}`];
-      const nextPhase = clues.length >= (room.seats || []).length ? "voting" : "clues";
-      await updateDoc(doc(db, "rooms", roomId), { imposterClues: clues, imposterPhase: nextPhase, turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ imposterClues: clues, imposterPhase: clues.length >= (room.seats || []).length ? "voting" : "clues", turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() }));
     };
-
     window.voteImposterSeat = async (roomId, voterSeat, targetSeat) => {
-      const rSnap = await getDoc(doc(db, "rooms", roomId));
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      const roles = room.playerRoles || [];
-      const caughtImposter = roles[targetSeat] === "امبوستر";
-      const winIdx = caughtImposter
-        ? Math.max(0, roles.findIndex(r => r !== "امبوستر"))
-        : Math.max(0, roles.findIndex(r => r === "امبوستر"));
+      const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists()) return;
+      const room = rSnap.data(); const roles = room.playerRoles || [];
+      const winIdx = roles[targetSeat] === "امبوستر" ? Math.max(0, roles.findIndex(r => r !== "امبوستر")) : Math.max(0, roles.findIndex(r => r === "امبوستر"));
       await finishGameWithWinner(roomId, room, room.seats || [], winIdx);
     };
-
     window.performMafiaAction = async (roomId, seatIdx, mode) => {
-      const rSnap = await getDoc(doc(db, "rooms", roomId));
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      const actorName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
+      const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists()) return;
+      const room = rSnap.data(); const actorName = (room.seats || [])[seatIdx]?.username || `مقعد ${seatIdx + 1}`;
       const logs = [...(room.mafiaLog || []), `${actorName} نفّذ إجراء (${mode === "action" ? "دور/تصويت" : "تحرك"}).`];
-      await updateDoc(doc(db, "rooms", roomId), { mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ mafiaLog: logs.slice(-8), turnSeat: getNextSeatIndex(seatIdx, 1, (room.seats || []).length), turnStartedAtMs: Date.now() }));
     };
-
     window.advanceMafiaPhase = async (roomId) => {
-      const rSnap = await getDoc(doc(db, "rooms", roomId));
-      if (!rSnap.exists()) return;
-      const room = rSnap.data();
-      const nextPhase = (room.mafiaPhase || "night") === "night" ? "day" : "night";
+      const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists()) return;
+      const room = rSnap.data(); const nextPhase = (room.mafiaPhase || "night") === "night" ? "day" : "night";
       const logs = [...(room.mafiaLog || []), nextPhase === "day" ? "☀️ أصبح الصباح وبدأ التصويت." : "🌙 حل الليل وبدأت الأدوار السرية."];
-      await updateDoc(doc(db, "rooms", roomId), { mafiaPhase: nextPhase, mafiaLog: logs.slice(-8), turnStartedAtMs: Date.now() });
+      await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ mafiaPhase: nextPhase, mafiaLog: logs.slice(-8), turnStartedAtMs: Date.now() }));
     };
-
-    window.declareLastCardCall = async (roomId, seatIdx) => {
-      await updateDoc(doc(db, "rooms", roomId), { lastUnoCallSeat: seatIdx });
-      setGameStatusNote(`تم إعلان «آخر ورقة» للمقعد #${seatIdx + 1}!`);
-    };
-
+    window.declareLastCardCall = async (roomId, seatIdx) => { await updateDoc(doc(db, "rooms", roomId), { lastUnoCallSeat: seatIdx }); setGameStatusNote(`تم إعلان «آخر ورقة» للمقعد #${seatIdx + 1}!`); };
     window.playGenericTurnMove = async (roomId, seatIdx) => {
       if (roomActionBusy) return; roomActionBusy = true;
       try {
-        const rSnap = await getDoc(doc(db, "rooms", roomId));
-        if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
-        const room = rSnap.data();
-        const seats = [...(room.seats || [])];
-        const scores = [...(room.scores || Array(seats.length).fill(0))];
+        const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
+        const room = rSnap.data(); const seats = [...(room.seats || [])]; const scores = [...(room.scores || Array(seats.length).fill(0))];
         scores[seatIdx] = (scores[seatIdx] || 0) + 15;
-        const targetGoal = room.gameType === "tarneeb" ? 31 : 60;
-        if (scores[seatIdx] >= targetGoal) {
-          await updateDoc(doc(db, "rooms", roomId), { scores });
-          await finishGameWithWinner(roomId, room, seats, seatIdx);
-          return;
-        }
-        await updateDoc(doc(db, "rooms", roomId), { scores, turnSeat: getNextSeatIndex(seatIdx, 1, seats.length), turnStartedAtMs: Date.now() });
+        if (scores[seatIdx] >= (room.gameType === "tarneeb" ? 31 : 60)) { await updateDoc(doc(db, "rooms", roomId), { scores }); await finishGameWithWinner(roomId, room, seats, seatIdx); return; }
+        await updateDoc(doc(db, "rooms", roomId), sanitizeForFirestore({ scores, turnSeat: getNextSeatIndex(seatIdx, 1, seats.length), turnStartedAtMs: Date.now() }));
       } finally { roomActionBusy = false; }
     };
-
     window.dropConnect4Col = async (roomId, seatIdx, colIdx) => {
       if (roomActionBusy) return; roomActionBusy = true;
       try { const rSnap = await getDoc(doc(db, "rooms", roomId)); if (rSnap.exists() && rSnap.data().turnSeat === seatIdx) await applyConnect4Move(roomId, rSnap.data(), [...(rSnap.data().seats || [])], seatIdx, colIdx, false); } finally { roomActionBusy = false; }
@@ -2429,8 +2209,7 @@
     window.playUnoCard = async (roomId, seatIdx, cardIdx) => {
       if (roomActionBusy) return; roomActionBusy = true;
       try {
-        const rSnap = await getDoc(doc(db, "rooms", roomId));
-        if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
+        const rSnap = await getDoc(doc(db, "rooms", roomId)); if (!rSnap.exists() || rSnap.data().turnSeat !== seatIdx) return;
         const room = rSnap.data(); const seats = [...(room.seats || [])];
         if (!canPlayUnoCard((seats[seatIdx]?.unoHand || [])[cardIdx], room.topCard)) { setGameStatusNote("بطاقة غير مطابقة."); return; }
         await applyUnoTurnMove(roomId, room, seats, seatIdx, cardIdx);
@@ -2455,7 +2234,7 @@
           const myIdx = (room.seats || []).findIndex(s => s.uid === currentProfile.uid);
           if (myIdx !== -1) { updates.status = "finished"; updates.winnerSeat = myIdx === 0 ? 1 : 0; }
         }
-        await updateDoc(doc(db, "rooms", rid), updates).catch(() => {});
+        await updateDoc(doc(db, "rooms", rid), sanitizeForFirestore(updates)).catch(() => {});
       }
     };
 
@@ -2466,10 +2245,7 @@
         if (currentProfile && usersCache[currentProfile.uid]) { currentProfile = { ...currentProfile, ...usersCache[currentProfile.uid] }; renderProfileUI(); }
         renderTop100Leaderboard(); renderFriendsAndChatsList();
       });
-      onSnapshot(collection(db, "teams"), (snap) => {
-        teamsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderTop100Leaderboard();
-      });
+      onSnapshot(collection(db, "teams"), (snap) => { teamsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTop100Leaderboard(); });
       onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
         incomingRequestsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.status === "pending");
         renderIncomingRequests();
@@ -2502,7 +2278,7 @@
     window.sendFriendRequestToUser = async (targetUid, targetUsername) => {
       if (outgoingPendingFriendUids.has(targetUid)) return alert("تم إرسال الطلب مسبقاً.");
       outgoingPendingFriendUids.add(targetUid);
-      await addDoc(collection(db, "friend_requests"), { type: "friend", fromUid: currentProfile.uid, fromUsername: currentProfile.username, toUid: targetUid, status: "pending", createdAt: serverTimestamp() });
+      await addDoc(collection(db, "friend_requests"), sanitizeForFirestore({ type: "friend", fromUid: currentProfile.uid, fromUsername: currentProfile.username, toUid: targetUid, status: "pending", createdAt: serverTimestamp() }));
       alert(`تم إرسال طلب الصداقة إلى ${targetUsername}.`);
     };
 
@@ -2537,8 +2313,7 @@
 
     let activePrivateChatUnsub = null;
     window.openOfficialAdminChat = () => {
-      activeChatPeerId = "OFFICIAL_ADMIN";
-      if (activePrivateChatUnsub) activePrivateChatUnsub();
+      activeChatPeerId = "OFFICIAL_ADMIN"; if (activePrivateChatUnsub) activePrivateChatUnsub();
       document.getElementById("friendsListView").classList.add("hidden");
       document.getElementById("privateChatView").classList.remove("hidden");
       document.getElementById("chatPeerName").innerHTML = `<span style="color:#60a5fa;">مشرف سؤال</span> ${renderEightStarVerifiedBadge()}`;
@@ -2576,25 +2351,21 @@
 
     window.toggleMessageReaction = async (path, msgId, emoji) => {
       const ref = path.startsWith("teams/") ? doc(db, "teams", path.replace("teams/", ""), "messages", msgId) : doc(db, "chats", path.replace("chats/", ""), "messages", msgId);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) return;
+      const snap = await getDoc(ref); if (!snap.exists()) return;
       const reactions = { ...(snap.data().reactions || {}) };
       const list = [...(reactions[emoji] || [])];
       const i = list.indexOf(currentProfile.uid);
       if (i >= 0) list.splice(i, 1); else list.push(currentProfile.uid);
       reactions[emoji] = list;
-      await updateDoc(ref, { reactions });
+      await updateDoc(ref, sanitizeForFirestore({ reactions }));
     };
 
     window.sendPrivateMessage = async () => {
       if (!activeChatPeerId || activeChatPeerId === "OFFICIAL_ADMIN" || !currentProfile) return;
-      const inp = document.getElementById("privateMsgInput");
-      const text = inp.value.trim();
-      if (!text) return; inp.value = "";
+      const inp = document.getElementById("privateMsgInput"); const text = inp.value.trim(); if (!text) return; inp.value = "";
       const cid = [currentProfile.uid, activeChatPeerId].sort().join("_");
-      await addDoc(collection(db, "chats", cid, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: replyTarget, reactions: {}, createdAtMs: Date.now() });
-      clearReplyTarget();
-      await checkAndFlagContent(text, "private_chat", usersCache[activeChatPeerId]?.username || activeChatPeerId);
+      await addDoc(collection(db, "chats", cid, "messages"), sanitizeForFirestore({ senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: replyTarget, reactions: {}, createdAtMs: Date.now() }));
+      clearReplyTarget(); await checkAndFlagContent(text, "private_chat", usersCache[activeChatPeerId]?.username || activeChatPeerId);
     };
 
     const TEAM_ICONS = ["🛡️", "⚔️", "🔥", "🦅", "🦁", "⚡", "👑", "🚀"];
@@ -2604,8 +2375,7 @@
     function loadTeamsList() {
       if (teamsListUnsub) teamsListUnsub();
       teamsListUnsub = onSnapshot(collection(db, "teams"), (snap) => {
-        const teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        teamsCache = teams;
+        const teams = snap.docs.map(d => ({ id: d.id, ...d.data() })); teamsCache = teams;
         const joined = teams.find(t => (t.members || []).includes(currentProfile?.uid));
         if (joined && !activeTeamId) { openTeam(joined.id); return; }
         document.getElementById("allTeamsList").innerHTML = teams.map(t => `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><div><strong>${t.icon || "🛡️"} ${t.name}</strong> (${(t.members || []).length}/100)</div><button class="btn btn-blue" style="padding:7px 12px; font-size:12px;" onclick="joinTeam('${t.id}')">انضمام</button></div>`).join("") || `<div class="status-sub">لا توجد فرق بعد.</div>`;
@@ -2613,13 +2383,10 @@
     }
 
     window.createTeam = async () => {
-      const name = document.getElementById("newTeamName").value.trim();
-      if (!name || !currentProfile) return;
-      const ref = await addDoc(collection(db, "teams"), { name, icon: selectedTeamIcon, countryCode: currentProfile.countryCode || "", leaderUid: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() });
-      document.getElementById("newTeamName").value = "";
-      openTeam(ref.id);
+      const name = document.getElementById("newTeamName").value.trim(); if (!name || !currentProfile) return;
+      const ref = await addDoc(collection(db, "teams"), sanitizeForFirestore({ name, icon: selectedTeamIcon, countryCode: currentProfile.countryCode || "", leaderUid: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() }));
+      document.getElementById("newTeamName").value = ""; openTeam(ref.id);
     };
-
     window.joinTeam = async (teamId) => { await updateDoc(doc(db, "teams", teamId), { members: arrayUnion(currentProfile.uid) }); openTeam(teamId); };
 
     window.openTeam = (teamId) => {
@@ -2643,12 +2410,9 @@
     };
 
     window.sendTeamMessage = async () => {
-      const inp = document.getElementById("teamMsgInput");
-      const text = inp.value.trim();
-      if (!text || !activeTeamId) return; inp.value = "";
-      await addDoc(collection(db, "teams", activeTeamId, "messages"), { senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: teamReplyTarget, reactions: {}, createdAtMs: Date.now() });
-      clearTeamReply();
-      await checkAndFlagContent(text, "team_chat", currentTeamData?.name || activeTeamId);
+      const inp = document.getElementById("teamMsgInput"); const text = inp.value.trim(); if (!text || !activeTeamId) return; inp.value = "";
+      await addDoc(collection(db, "teams", activeTeamId, "messages"), sanitizeForFirestore({ senderId: currentProfile.uid, senderName: currentProfile.username, text, replyTo: teamReplyTarget, reactions: {}, createdAtMs: Date.now() }));
+      clearTeamReply(); await checkAndFlagContent(text, "team_chat", currentTeamData?.name || activeTeamId);
     };
 
     window.openTeamProfileModal = () => {
