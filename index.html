@@ -502,7 +502,6 @@
             </div>
           </div>
 
-          <!-- بطاقة رتبتك الحالية وتقدمها نحو الرتبة التالية (سلم الـ 31 رتبة) -->
           <div class="card" style="cursor:pointer;" onclick="openRanksGuide()">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div>
@@ -529,7 +528,6 @@
           </div>
         </div>
 
-        <!-- شاشة ترتيب أول 100 (اللاعبون / الفرق / الهدايا) -->
         <div id="top100LeaderboardView" class="hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <button class="btn btn-dark" onclick="backToRankingMain()">→ رجوع</button>
@@ -914,7 +912,6 @@
       return { ...current, points: p, pointsToNext, progressPct };
     }
 
-    // ==================== قاعدة البيانات والحالة العامة ====================
     let currentAuthUser = null;
     let currentProfile = null;
     let appSettings = {
@@ -1813,6 +1810,19 @@
 
     const MAFIA_ROLES = ["مافيا", "محقق", "طبيب", "مواطن"];
 
+    function getC4Cell(board, r, c) {
+      if (Array.isArray(board?.[0])) return Number(board[r]?.[c] || 0);
+      return Number(board?.[r * 9 + c] || 0);
+    }
+
+    function setC4Cell(board, r, c, val) {
+      const flat = Array.isArray(board?.[0])
+        ? board.flat().map(x => Number(x || 0))
+        : Array.from({ length: 63 }, (_, i) => Number(board?.[i] || 0));
+      flat[r * 9 + c] = val;
+      return flat;
+    }
+
     function renderGamesCatalog() {
       const box = document.getElementById("gamesCatalogList");
       if (!box) return;
@@ -1894,23 +1904,24 @@
 
     function checkConnect4Win(board) {
       const rows = 7, cols = 9;
-      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const val = board[r][c];
+          const val = getC4Cell(board, r, c);
           if (!val) continue;
           for (const [dr, dc] of dirs) {
             let count = 1;
             for (let k = 1; k < 4; k++) {
               const nr = r + dr * k, nc = c + dc * k;
-              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc] === val) count++;
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && getC4Cell(board, nr, nc) === val) count++;
               else break;
             }
             if (count >= 4) return val;
           }
         }
       }
-      const full = board.every(row => row.every(cell => Boolean(cell)));
+      const flat = Array.isArray(board?.[0]) ? board.flat() : (board || []);
+      const full = flat.length === 63 && flat.every(cell => Boolean(cell));
       return full ? "draw" : null;
     }
 
@@ -1942,7 +1953,7 @@
             createdAtMs: nowMs, turnSeat: 0, turnDirection: 1, turnStartedAtMs: nowMs, lastDice: 1,
             topCard: { color: "red", val: "5" }, winnerSeat: null, prizeDistributed: false,
             ...payload,
-            c4Board: Array.from({ length: 7 }, () => Array(9).fill(0)),
+            c4Board: Array(63).fill(0),
             c4AutoDrops: [0, 0],
             seats: Array.from({ length: seatCount }, (_, i) => ({
               seatIndex: i, uid: i === 0 ? currentProfile.uid : null,
@@ -2072,10 +2083,16 @@
     }
 
     async function applyConnect4Move(roomId, room, seats, seatIdx, colIdx, isAuto = false) {
-      const board = (room.c4Board || Array.from({ length: 7 }, () => Array(9).fill(0))).map(r => [...r]);
+      let board = Array.isArray(room.c4Board?.[0])
+        ? room.c4Board.flat().map(x => Number(x || 0))
+        : Array.from({ length: 63 }, (_, i) => Number(room.c4Board?.[i] || 0));
       let placedRow = -1;
       for (let r = 6; r >= 0; r--) {
-        if (!board[r][colIdx]) { board[r][colIdx] = seatIdx + 1; placedRow = r; break; }
+        if (!getC4Cell(board, r, colIdx)) {
+          board = setC4Cell(board, r, colIdx, seatIdx + 1);
+          placedRow = r;
+          break;
+        }
       }
       if (placedRow === -1) return;
       const autoDrops = [...(room.c4AutoDrops || [0, 0])];
@@ -2133,7 +2150,7 @@
         try {
           if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
           else if (room.gameType === "connect4") {
-            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !(room.c4Board || [])[0]?.[c]);
+            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !getC4Cell(room.c4Board, 0, c));
             if (availCols.length) await applyConnect4Move(roomId, room, seats, turnSeat, availCols[Math.floor(Math.random() * availCols.length)], false);
           } else if (room.gameType === "uno" || room.gameType === "last_card") {
             await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
@@ -2144,10 +2161,10 @@
               const k = `${cIdx}_${tIdx}`;
               if (!used.has(k)) freeKeys.push({ k, pts: t.pts });
             }));
+            const scores = [...(room.scores || Array(seats.length).fill(0))];
             if (freeKeys.length) {
               const pick = freeKeys[Math.floor(Math.random() * freeKeys.length)];
               used.add(pick.k);
-              const scores = [...(room.scores || Array(seats.length).fill(0))];
               scores[turnSeat] = (scores[turnSeat] || 0) + pick.pts;
               await updateDoc(doc(db, "rooms", roomId), { usedTiles: Array.from(used), scores, turnSeat: getNextSeatIndex(turnSeat, 1, seats.length), turnStartedAtMs: Date.now() });
             } else {
@@ -2177,7 +2194,7 @@
         botStepBusy = true;
         try {
           if (room.gameType === "connect4") {
-            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !(room.c4Board || [])[0]?.[c]);
+            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !getC4Cell(room.c4Board, 0, c));
             if (availCols.length) await applyConnect4Move(roomId, room, seats, turnSeat, availCols[Math.floor(Math.random() * availCols.length)], true);
           } else {
             if (curSeat && !curSeat.isBot && curSeat.uid) {
@@ -2239,9 +2256,14 @@
       if (room.gameType === "ludo") {
         board.innerHTML = `${botHelperBtn}<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
       } else if (room.gameType === "connect4") {
-        const c4b = room.c4Board || Array.from({ length: 7 }, () => Array(9).fill(0));
+        const c4b = room.c4Board || Array(63).fill(0);
         const colButtons = [0,1,2,3,4,5,6,7,8].map(c => `<button class="btn btn-dark" style="padding:5px 2px; font-size:11px;" ${!isMyTurn ? "disabled" : ""} onclick="dropConnect4Col('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${c})">▼${c+1}</button>`).join("");
-        const cellsHtml = c4b.map(row => row.map(cell => `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`).join("")).join("");
+        const cellsHtml = Array.from({ length: 7 }, (_, r) =>
+          Array.from({ length: 9 }, (_, c) => {
+            const cell = getC4Cell(c4b, r, c);
+            return `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`;
+          }).join("")
+        ).join("");
         board.innerHTML = `${botHelperBtn}<div style="display:grid; grid-template-columns:repeat(9,1fr); gap:4px;">${colButtons}</div><div class="c4-grid">${cellsHtml}</div>`;
       } else if (room.gameType === "uno" || room.gameType === "last_card") {
         const top = room.topCard || { color: "red", val: "5" };
