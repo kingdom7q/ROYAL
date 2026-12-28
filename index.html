@@ -184,7 +184,47 @@
     }
     .ranking-box-card:active { transform: scale(0.985); }
 
-    .jawab-scoreboard {
+    .rank-progress-wrap {
+      width: 100%;
+      height: 9px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .rank-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.25s ease;
+    }
+
+    .category-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    @media (min-width: 600px) {
+      .category-picker-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .cat-select-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cat-select-chip.selected {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    .soal-scoreboard {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
@@ -206,13 +246,13 @@
       border-color: var(--accent);
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
     }
-    .jawab-board-grid {
+    .soal-board-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     @media (min-width: 600px) {
-      .jawab-board-grid { grid-template-columns: repeat(4, 1fr); }
+      .soal-board-grid { grid-template-columns: repeat(3, 1fr); }
     }
     .category-tile {
       background: var(--bg-card);
@@ -247,6 +287,52 @@
       opacity: 0.32;
       text-decoration: line-through;
       cursor: not-allowed;
+    }
+
+    .filter-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .filter-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .filter-pill-btn.active-crimson {
+      background: #be123c;
+      border-color: #fb7185;
+      color: #fff;
+    }
+    .filter-pill-btn.active-gold {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      border-color: #fde68a;
+      color: #111;
+    }
+    .timer-banner-strip {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fde68a;
     }
 
     .podium-box-card {
@@ -329,8 +415,6 @@
     .reply-quote { font-size: 12px; padding: 5px 8px; border-radius: 8px; background: rgba(128,128,128,0.18); margin-bottom: 6px; border-right: 3px solid var(--accent); }
     .reactions-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
     .react-chip { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
-    .reaction-picker { display: inline-flex; gap: 8px; background: #1e263b; border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 6px 12px; margin-top: 4px; font-size: 18px; }
-    .reaction-picker span { cursor: pointer; }
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 16px; }
@@ -342,6 +426,34 @@
     .uno-hand { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; }
     .uno-card { min-width: 66px; height: 96px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: #fff; cursor: pointer; border: 2px solid rgba(255,255,255,0.45); flex-shrink: 0; }
     .leaderboard-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 11px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 8px; }
+    .game-catalog-card {
+      background: linear-gradient(145deg, rgba(27,34,54,0.95), rgba(19,24,38,0.98));
+      border: 1px solid rgba(251,191,36,0.24);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .c4-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      background: #172554;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(96,165,250,0.45);
+      margin-top: 10px;
+    }
+    .c4-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: #0b0e17;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
   </style>
 </head>
 <body>
@@ -357,7 +469,7 @@
         <span id="headerCoinSvg"></span>
         <span id="headerCoinsVal">0</span>
       </div>
-      <button class="btn btn-dark" style="padding:7px 10px; font-size:12px;" onclick="openRanksGuide()">الرتب</button>
+      <button class="btn btn-dark" style="padding:7px 10px; font-size:12px;" onclick="openRanksGuide()">الرتب (31)</button>
     </div>
   </header>
 
@@ -375,7 +487,7 @@
       <div style="display:flex; justify-content:center; margin-bottom:12px;" id="authLogoBox"></div>
       <h2 style="margin:6px 0;">مرحباً بك في سؤال</h2>
       <p style="color:var(--text-muted); font-size:13px; line-height:1.6;">
-        سجّل دخولك بحساب Google للمنافسة في نظام سؤال (جواب)، التصنيف، الألعاب، المحادثات، والفرق.
+        سجّل دخولك بحساب Google للمنافسة في تحديات الفئات والأسئلة، سلم الرتب الـ 31، الألعاب، المحادثات، والفرق.
       </p>
       <div id="authErrorBox" style="color:#fca5a5; font-size:13px; margin:10px 0;"></div>
       <button class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="signInWithGoogle()">
@@ -421,48 +533,58 @@
   <div id="appShell" class="hidden">
     <main class="page-container">
 
-      <!-- Tab 1: نظام سؤال (جواب) + التصنيف والخصوم -->
+      <!-- Tab 1: تحديات الفئات والأسئلة + التصنيف والخصوم + بطاقة الرتبة -->
       <section id="tab-ranking" class="app-tab">
         <div id="antiCheatStatusBanner" class="anti-cheat-alert hidden"></div>
 
         <div id="rankingMainView">
           <div class="card" style="border-color:rgba(251,191,36,0.45);">
-            <h3 style="margin-top:0;">🎯 وضع «سؤال» (مطابق لنظام جواب)</h3>
+            <h3 style="margin-top:0;">🎯 تحدي الفئات والأسئلة</h3>
             <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
-              8 فئات متنوعة، اختيار النقاط، أدوار الفريقين/اللاعبين، ووسائل المساعدة.
+              اختر حتى 6 فئات للمباراة (أو استخدم جميع الفئات)، بنقاط 200، 400، و600، مع إمكانية سرقة السؤال من الخصم عند الإجابة الخطأ ووسائل مساعدة كاملة.
             </p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
               <input type="text" id="teamANameInput" value="الفريق الأول" maxlength="20" />
               <input type="text" id="teamBNameInput" value="الفريق الثاني" maxlength="20" />
             </div>
-            <button class="btn btn-gold" style="width:100%;" onclick="startNewJawabMatch()">بدء تحدي الفئات الثماني</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+              <span id="selectedCatsCounter" style="font-size:12px; font-weight:800; color:#fbbf24;">الفئات المختارة: 6 / 6</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="selectPresetSixCategories()">6 فئات</button>
+                <button type="button" class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="selectAllCategories()">كل الفئات (8)</button>
+              </div>
+            </div>
+            <div id="categoryPickerGrid" class="category-picker-grid"></div>
+            <button class="btn btn-gold" style="width:100%;" onclick="startNewBoardMatch()">بدء تحدي الفئات</button>
           </div>
 
-          <div id="jawabGameArea" class="card hidden">
-            <div class="jawab-scoreboard">
+          <div id="boardGameArea" class="card hidden">
+            <div class="soal-scoreboard">
               <div id="scoreBoxA" class="team-score-box active-turn">
                 <div id="labelTeamA" style="font-weight:800; font-size:13px;">الفريق الأول</div>
                 <div id="scoreTeamA" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
-                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center;">
+                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
                   <button id="helpSkipA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','skip')">تغيير</button>
                   <button id="helpDoubleA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','double')">x2</button>
+                  <button id="helpAskTeamA" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('A','ask')">شورى</button>
                 </div>
               </div>
               <div style="text-align:center;">
                 <div style="font-size:11px; color:var(--text-muted);">الدور الحالي</div>
                 <div id="currentTurnLabel" style="font-weight:900; color:#60a5fa; font-size:13px; margin:4px 0;">-</div>
-                <button class="btn btn-dark" style="padding:5px 9px; font-size:11px;" onclick="resetJawabMatch()">إعادة</button>
+                <button class="btn btn-dark" style="padding:5px 9px; font-size:11px;" onclick="resetBoardMatch()">إعادة</button>
               </div>
               <div id="scoreBoxB" class="team-score-box">
                 <div id="labelTeamB" style="font-weight:800; font-size:13px;">الفريق الثاني</div>
                 <div id="scoreTeamB" style="font-size:24px; font-weight:900; color:#fbbf24;">0</div>
-                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center;">
+                <div style="margin-top:6px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
                   <button id="helpSkipB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','skip')">تغيير</button>
                   <button id="helpDoubleB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','double')">x2</button>
+                  <button id="helpAskTeamB" class="btn btn-dark" style="padding:3px 7px; font-size:10px;" onclick="useHelper('B','ask')">شورى</button>
                 </div>
               </div>
             </div>
-            <div id="jawabBoardGrid" class="jawab-board-grid"></div>
+            <div id="soalBoardGrid" class="soal-board-grid"></div>
           </div>
 
           <div class="ranking-box-card" onclick="openTop100LeaderboardScreen()">
@@ -470,8 +592,8 @@
               <div style="display:flex; align-items:center; gap:12px;">
                 <div style="width:48px; height:48px; border-radius:14px; background:rgba(251,191,36,0.2); display:flex; align-items:center; justify-content:center; font-size:24px;">🏅</div>
                 <div>
-                  <div style="font-size:18px; font-weight:900; color:#fde68a;">التصنيف</div>
-                  <div style="font-size:12px; color:var(--text-muted);">منصة التتويج للثلاثة الأوائل وأول 100 لاعب</div>
+                  <div style="font-size:18px; font-weight:900; color:#fde68a;">التصنيف (أول 100)</div>
+                  <div style="font-size:12px; color:var(--text-muted);">اللاعبون • الفرق • الهدايا — العالم وبلدك</div>
                 </div>
               </div>
               <span style="font-size:18px; color:#fbbf24;">←</span>
@@ -491,6 +613,23 @@
             </div>
           </div>
 
+          <!-- بطاقة رتبتك الحالية وتقدمها نحو الرتبة التالية (سلم الـ 31 رتبة) -->
+          <div class="card" style="cursor:pointer;" onclick="openRanksGuide()">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:12px; color:var(--text-muted);">رتبتك الحالية</div>
+                <div id="myCurrentRankTitle" style="font-size:18px; font-weight:900; color:#fbbf24; margin-top:2px;">حديدي 1</div>
+              </div>
+              <div style="text-align:left;">
+                <div id="myRankPointsSummary" style="font-size:13px; font-weight:800;">0 تصنيف</div>
+                <div id="myNextRankHint" style="font-size:11px; color:var(--text-muted);">150 إلى حديدي 2</div>
+              </div>
+            </div>
+            <div class="rank-progress-wrap">
+              <div id="myRankProgressFill" class="rank-progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+
           <div id="rankedMatchStatusNote" style="font-size:12px; color:#fca5a5; margin-bottom:8px;"></div>
 
           <div id="searchingOpponentBox" class="card hidden" style="text-align:center; padding:20px 14px;">
@@ -500,12 +639,42 @@
           </div>
         </div>
 
+        <!-- شاشة ترتيب أول 100 (اللاعبون / الفرق / الهدايا) -->
         <div id="top100LeaderboardView" class="hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <button class="btn btn-dark" onclick="backToRankingMain()">→ رجوع</button>
-            <h3 style="margin:0;">التصنيف (أول 100 لاعب)</h3>
+            <h3 style="margin:0;" id="leaderboardScreenTitle">ترتيب أول 100</h3>
             <button class="btn btn-dark" style="padding:6px 10px; font-size:12px; font-weight:900;" onclick="openRanksGuide()">؟</button>
           </div>
+
+          <div class="filter-row-3">
+            <button id="lbModePlayers" class="filter-pill-btn active-crimson" onclick="setLeaderboardMode('players')">اللاعبون</button>
+            <button id="lbModeTeams" class="filter-pill-btn" onclick="setLeaderboardMode('teams')">الفرق</button>
+            <button id="lbModeGifts" class="filter-pill-btn" onclick="setLeaderboardMode('gifts')">الهدايا</button>
+          </div>
+
+          <div id="scopeFilterRow" class="filter-row-2">
+            <button id="lbScopeWorld" class="filter-pill-btn active-gold" onclick="setLeaderboardScope('world')">العالم</button>
+            <button id="lbScopeCountry" class="filter-pill-btn" onclick="setLeaderboardScope('country')">بلدك</button>
+          </div>
+
+          <div id="giftsSubModeRow" class="filter-row-2 hidden">
+            <button id="lbGiftLove" class="filter-pill-btn active-gold" onclick="setGiftsSubMode('love')">الأكثر حباً</button>
+            <button id="lbGiftGenerosity" class="filter-pill-btn" onclick="setGiftsSubMode('generosity')">الأكثر كرماً</button>
+          </div>
+
+          <div class="filter-row-2">
+            <button id="lbPeriodCurrent" class="filter-pill-btn active-crimson" onclick="setLeaderboardPeriod('current')">هذا الأسبوع</button>
+            <button id="lbPeriodLast" class="filter-pill-btn" onclick="setLeaderboardPeriod('last')">الأسبوع الماضي</button>
+          </div>
+
+          <div class="timer-banner-strip">
+            <span id="leaderboardTimerText">🏆 جوائز الأسبوع بعد 4 أيام</span>
+            <button id="leaderboardPrizesBtn" class="btn btn-gold" style="padding:4px 10px; font-size:11px;" onclick="openLeaderboardPrizesModal()">الجوائز</button>
+          </div>
+
+          <div id="myGiftStandingBanner" class="card hidden" style="padding:10px 12px; font-size:12px; font-weight:800; color:#fde68a;"></div>
+
           <div class="podium-box-card"><div class="podium-grid" id="top3PodiumGrid"></div></div>
           <div class="card"><div id="ranks4To100List"></div></div>
         </div>
@@ -528,21 +697,15 @@
         </div>
       </section>
 
-      <!-- Tab 2: المسابقات (أونو ولودو) -->
+      <!-- Tab 2: المسابقات (جميع الألعاب المعتمدة) -->
       <section id="tab-contests" class="app-tab hidden">
         <div id="contestsGamesMainView">
           <div class="card">
-            <h3 style="margin-top:0;">المسابقات (الألعاب)</h3>
-            <div class="grid-2">
-              <div class="card" style="text-align:center; cursor:pointer; margin:0;" onclick="openGameIntro('uno')">
-                <div style="font-size:36px;">🃏</div>
-                <div style="font-weight:900; margin-top:6px;">أونو (UNO)</div>
-              </div>
-              <div class="card" style="text-align:center; cursor:pointer; margin:0;" onclick="openGameIntro('ludo')">
-                <div style="font-size:36px;">🎲</div>
-                <div style="font-weight:900; margin-top:6px;">لودو (Ludo)</div>
-              </div>
-            </div>
+            <h3 style="margin-top:0;">المسابقات والألعاب</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+              ألعاب تلعبها مع فريقك أو مع الآخرين بقواعد وجوائز واضحة، بالإضافة إلى غرف أونو ولودو التفاعلية.
+            </p>
+            <div id="gamesCatalogList"></div>
           </div>
         </div>
 
@@ -553,7 +716,7 @@
             <div id="introGameRules" style="font-size:13px; line-height:1.75; color:#d1d5db; white-space:pre-line;"></div>
             <div class="card" style="background:var(--bg-soft); margin-top:12px;">
               <div>رسوم الدخول / إنشاء الغرفة: <strong id="introEntryFee" style="color:#fbbf24;">50</strong> عملة</div>
-              <div>جائزة الفائز: <strong id="introWinPrize" style="color:#34d399;">100</strong> عملة</div>
+              <div>جائزة الفائز / التفاصيل المالية: <strong id="introWinPrize" style="color:#34d399;">100</strong></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-gold" onclick="createGameRoom()">إنشاء غرفة (خصم الرسوم)</button>
@@ -795,6 +958,73 @@
     const googleProvider = new GoogleAuthProvider();
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
+    // ==================== سلم الرتب الكامل (31 رتبة من حديدي 1 إلى عنقاء) ====================
+    const RANKS_31 = [
+      { id: "iron_1", name: "حديدي 1", minPoints: 0, borderColor: "#64748b", nameColor: "#cbd5e1" },
+      { id: "iron_2", name: "حديدي 2", minPoints: 150, borderColor: "#64748b", nameColor: "#cbd5e1" },
+      { id: "iron_3", name: "حديدي 3", minPoints: 300, borderColor: "#64748b", nameColor: "#e2e8f0" },
+      { id: "bronze_1", name: "برونز 1", minPoints: 450, borderColor: "#b45309", nameColor: "#cd7f32" },
+      { id: "bronze_2", name: "برونز 2", minPoints: 650, borderColor: "#b45309", nameColor: "#d97706" },
+      { id: "bronze_3", name: "برونز 3", minPoints: 850, borderColor: "#b45309", nameColor: "#f59e0b" },
+      { id: "silver_1", name: "فضي 1", minPoints: 1050, borderColor: "#cbd5e1", nameColor: "#e2e8f0" },
+      { id: "silver_2", name: "فضي 2", minPoints: 1350, borderColor: "#cbd5e1", nameColor: "#f1f5f9" },
+      { id: "silver_3", name: "فضي 3", minPoints: 1650, borderColor: "#cbd5e1", nameColor: "#f8fafc" },
+      { id: "gold_1", name: "ذهبي 1", minPoints: 1950, borderColor: "#eab308", nameColor: "#facc15" },
+      { id: "gold_2", name: "ذهبي 2", minPoints: 2350, borderColor: "#eab308", nameColor: "#fde047" },
+      { id: "gold_3", name: "ذهبي 3", minPoints: 2750, borderColor: "#eab308", nameColor: "#fef08a" },
+      { id: "platinum_1", name: "بلاتيني 1", minPoints: 3150, borderColor: "#38bdf8", nameColor: "#7dd3fc" },
+      { id: "platinum_2", name: "بلاتيني 2", minPoints: 3650, borderColor: "#38bdf8", nameColor: "#bae6fd" },
+      { id: "platinum_3", name: "بلاتيني 3", minPoints: 4150, borderColor: "#38bdf8", nameColor: "#e0f2fe" },
+      { id: "diamond_1", name: "ماسي 1", minPoints: 4650, borderColor: "#60a5fa", nameColor: "#93c5fd" },
+      { id: "diamond_2", name: "ماسي 2", minPoints: 5300, borderColor: "#60a5fa", nameColor: "#bfdbfe" },
+      { id: "diamond_3", name: "ماسي 3", minPoints: 5950, borderColor: "#60a5fa", nameColor: "#dbeafe" },
+      { id: "elite_1", name: "نخبة 1", minPoints: 6600, borderColor: "#a855f7", nameColor: "#d8b4fe" },
+      { id: "elite_2", name: "نخبة 2", minPoints: 7450, borderColor: "#a855f7", nameColor: "#e9d5ff" },
+      { id: "elite_3", name: "نخبة 3", minPoints: 8300, borderColor: "#a855f7", nameColor: "#f3e8ff" },
+      { id: "hero", name: "بطل", minPoints: 9150, borderColor: "#007fff", nameColor: "#38bdf8" },
+      { id: "legendary", name: "أسطوري", minPoints: 12000, borderColor: "#f97316", nameColor: "#fdba74" },
+      { id: "genius", name: "عبقري", minPoints: 15000, borderColor: "#10b981", nameColor: "#6ee7b7" },
+      { id: "colossus", name: "عملاق", minPoints: 20000, borderColor: "#ef4444", nameColor: "#fca5a5" },
+      { id: "lunar", name: "قمري", minPoints: 27000, borderColor: "#2563eb", nameColor: "#dbeafe" },
+      { id: "emperor", name: "إمبراطور", minPoints: 35000, borderColor: "#eab308", nameColor: "#fde047" },
+      { id: "solar", name: "شمسي", minPoints: 45000, borderColor: "#f59e0b", nameColor: "#fef08a" },
+      { id: "eternal", name: "أبدي", minPoints: 60000, borderColor: "#ec4899", nameColor: "#f9a8d4" },
+      { id: "falcon", name: "صقر", minPoints: 80000, borderColor: "#14b8a6", nameColor: "#5eead4" },
+      { id: "phoenix", name: "عنقاء", minPoints: 100000, borderColor: "#fbbf24", nameColor: "#fde68a" }
+    ];
+
+    function buildRanksWithRanges(baseList = RANKS_31) {
+      const sorted = [...baseList].sort((a, b) => Number(a.minPoints || 0) - Number(b.minPoints || 0));
+      return sorted.map((r, idx) => {
+        const nextRank = sorted[idx + 1] || null;
+        return {
+          ...r,
+          index: idx,
+          nextRankName: nextRank ? nextRank.name : null,
+          nextRankMin: nextRank ? Number(nextRank.minPoints) : null
+        };
+      });
+    }
+
+    function getUserRankInfo(points = 0) {
+      const p = Math.max(0, Number(points || 0));
+      const list = buildRanksWithRanges(appSettings.ranks || RANKS_31);
+      let current = list[0];
+      for (const r of list) {
+        if (p >= Number(r.minPoints || 0)) current = r;
+        else break;
+      }
+      const nextMin = current.nextRankMin;
+      const pointsToNext = nextMin !== null ? Math.max(0, nextMin - p) : 0;
+      let progressPct = 100;
+      if (nextMin !== null) {
+        const span = Math.max(1, nextMin - Number(current.minPoints || 0));
+        progressPct = Math.min(100, Math.max(0, Math.round(((p - Number(current.minPoints || 0)) / span) * 100)));
+      }
+      return { ...current, points: p, pointsToNext, progressPct };
+    }
+
+    // ==================== نظام الفئات والأسئلة الكامل ====================
     const CATEGORIES_8 = [
       "معلومات عامة",
       "ثقافة عربية",
@@ -806,7 +1036,7 @@
       "كرة قدم"
     ];
 
-    const JAWAB_BANK = {
+    const BOARD_QUESTION_BANK = {
       "معلومات عامة": [
         { pts: 200, q: "ما هو أسرع حيوان بري؟", opts: ["الفهد", "الغزال", "النمر", "الذئب"], ans: 0 },
         { pts: 400, q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["زحل", "المريخ", "عطارد", "نبتون"], ans: 1 },
@@ -849,153 +1079,219 @@
       ]
     };
 
-    let jawabState = {
+    let selectedBoardCategories = CATEGORIES_8.slice(0, 6);
+
+    function renderCategoryPicker() {
+      const grid = document.getElementById("categoryPickerGrid");
+      const counter = document.getElementById("selectedCatsCounter");
+      if (!grid || !counter) return;
+      counter.textContent = `الفئات المختارة: ${selectedBoardCategories.length} / ${CATEGORIES_8.length}`;
+      grid.innerHTML = CATEGORIES_8.map(cat => {
+        const active = selectedBoardCategories.includes(cat);
+        return `<button type="button" class="cat-select-chip ${active ? "selected" : ""}" onclick="toggleBoardCategory('${cat.replace(/'/g, "\\'")}')">${active ? "✓ " : ""}${cat}</button>`;
+      }).join("");
+    }
+
+    window.toggleBoardCategory = function(cat) {
+      if (selectedBoardCategories.includes(cat)) {
+        if (selectedBoardCategories.length <= 2) return alert("يجب اختيار فئتين على الأقل.");
+        selectedBoardCategories = selectedBoardCategories.filter(c => c !== cat);
+      } else {
+        if (selectedBoardCategories.length >= 6) return alert("الحد الأقصى للاختيار المخصص هو 6 فئات (أو اضغط «كل الفئات (8)»).");
+        selectedBoardCategories = [...selectedBoardCategories, cat];
+      }
+      renderCategoryPicker();
+    };
+
+    window.selectPresetSixCategories = function() {
+      selectedBoardCategories = CATEGORIES_8.slice(0, 6);
+      renderCategoryPicker();
+    };
+
+    window.selectAllCategories = function() {
+      selectedBoardCategories = [...CATEGORIES_8];
+      renderCategoryPicker();
+    };
+
+    renderCategoryPicker();
+
+    let boardState = {
       teamA: "الفريق الأول", teamB: "الفريق الثاني",
+      categories: [...selectedBoardCategories],
       scoreA: 0, scoreB: 0, turn: "A",
       usedKeys: new Set(),
-      helpers: { A: { skip: true, double: true }, B: { skip: true, double: true } },
+      helpers: {
+        A: { skip: true, double: true, ask: true },
+        B: { skip: true, double: true, ask: true }
+      },
       activeDouble: false
     };
 
-    window.startNewJawabMatch = function() {
-      jawabState = {
+    window.startNewBoardMatch = function() {
+      boardState = {
         teamA: (document.getElementById("teamANameInput").value || "").trim() || "الفريق الأول",
         teamB: (document.getElementById("teamBNameInput").value || "").trim() || "الفريق الثاني",
+        categories: [...selectedBoardCategories],
         scoreA: 0, scoreB: 0, turn: "A",
         usedKeys: new Set(),
-        helpers: { A: { skip: true, double: true }, B: { skip: true, double: true } },
+        helpers: {
+          A: { skip: true, double: true, ask: true },
+          B: { skip: true, double: true, ask: true }
+        },
         activeDouble: false
       };
-      document.getElementById("jawabGameArea").classList.remove("hidden");
-      renderJawabBoard();
+      document.getElementById("boardGameArea").classList.remove("hidden");
+      renderBoardGrid();
     };
 
-    window.resetJawabMatch = function() {
-      document.getElementById("jawabGameArea").classList.add("hidden");
+    window.resetBoardMatch = function() {
+      document.getElementById("boardGameArea").classList.add("hidden");
     };
 
-    function renderJawabBoard() {
-      document.getElementById("labelTeamA").textContent = jawabState.teamA;
-      document.getElementById("labelTeamB").textContent = jawabState.teamB;
-      document.getElementById("scoreTeamA").textContent = jawabState.scoreA;
-      document.getElementById("scoreTeamB").textContent = jawabState.scoreB;
-      document.getElementById("scoreBoxA").classList.toggle("active-turn", jawabState.turn === "A");
-      document.getElementById("scoreBoxB").classList.toggle("active-turn", jawabState.turn === "B");
-      document.getElementById("currentTurnLabel").textContent = jawabState.turn === "A" ? jawabState.teamA : jawabState.teamB;
-      document.getElementById("helpSkipA").disabled = !jawabState.helpers.A.skip;
-      document.getElementById("helpDoubleA").disabled = !jawabState.helpers.A.double;
-      document.getElementById("helpSkipB").disabled = !jawabState.helpers.B.skip;
-      document.getElementById("helpDoubleB").disabled = !jawabState.helpers.B.double;
+    function renderBoardGrid() {
+      document.getElementById("labelTeamA").textContent = boardState.teamA;
+      document.getElementById("labelTeamB").textContent = boardState.teamB;
+      document.getElementById("scoreTeamA").textContent = boardState.scoreA;
+      document.getElementById("scoreTeamB").textContent = boardState.scoreB;
+      document.getElementById("scoreBoxA").classList.toggle("active-turn", boardState.turn === "A");
+      document.getElementById("scoreBoxB").classList.toggle("active-turn", boardState.turn === "B");
+      document.getElementById("currentTurnLabel").textContent = boardState.turn === "A" ? boardState.teamA : boardState.teamB;
 
-      document.getElementById("jawabBoardGrid").innerHTML = CATEGORIES_8.map(cat => {
-        const list = JAWAB_BANK[cat] || [];
+      document.getElementById("helpSkipA").disabled = !boardState.helpers.A.skip;
+      document.getElementById("helpDoubleA").disabled = !boardState.helpers.A.double;
+      document.getElementById("helpAskTeamA").disabled = !boardState.helpers.A.ask;
+      document.getElementById("helpSkipB").disabled = !boardState.helpers.B.skip;
+      document.getElementById("helpDoubleB").disabled = !boardState.helpers.B.double;
+      document.getElementById("helpAskTeamB").disabled = !boardState.helpers.B.ask;
+
+      document.getElementById("soalBoardGrid").innerHTML = boardState.categories.map(cat => {
+        const list = BOARD_QUESTION_BANK[cat] || [];
         const btns = list.map((qItem, idx) => {
           const key = `${cat}__${idx}`;
-          return `<button class="point-btn" ${jawabState.usedKeys.has(key) ? "disabled" : ""} onclick="openJawabQuestion('${cat.replace(/'/g, "\\'")}', ${idx})">${qItem.pts} نقطة</button>`;
+          return `<button class="point-btn" ${boardState.usedKeys.has(key) ? "disabled" : ""} onclick="openBoardQuestion('${cat.replace(/'/g, "\\'")}', ${idx})">${qItem.pts} نقطة</button>`;
         }).join("");
         return `<div class="category-tile"><div class="category-head">${cat}</div><div style="display:grid; gap:6px;">${btns}</div></div>`;
       }).join("");
     }
 
     window.useHelper = function(team, type) {
-      if (jawabState.turn !== team || !jawabState.helpers[team][type]) return;
-      jawabState.helpers[team][type] = false;
+      if (boardState.turn !== team || !boardState.helpers[team][type]) return;
+      boardState.helpers[team][type] = false;
       if (type === "double") {
-        jawabState.activeDouble = true;
+        boardState.activeDouble = true;
         alert("تم تفعيل مضاعفة النقاط (x2) لهذا السؤال!");
+      } else if (type === "ask") {
+        alert("تم تفعيل «شورى الفريق»! تشاور مع فريقك قبل اختيار الإجابة.");
       } else {
-        alert("تم تفعيل تغيير السؤال؛ اختر سؤالاً آخر من اللوحة.");
+        alert("تم تفعيل «تغيير السؤال»؛ اختر سؤالاً آخر من اللوحة.");
       }
-      renderJawabBoard();
+      renderBoardGrid();
     };
 
-    let activeJawabQ = null;
-    let jawabTimer = null;
+    let activeBoardQ = null;
+    let boardTimer = null;
 
-    window.openJawabQuestion = function(category, qIndex) {
-      const qObj = (JAWAB_BANK[category] || [])[qIndex];
+    window.openBoardQuestion = function(category, qIndex) {
+      const qObj = (BOARD_QUESTION_BANK[category] || [])[qIndex];
       if (!qObj) return;
-      const finalPts = qObj.pts * (jawabState.activeDouble ? 2 : 1);
-      activeJawabQ = { category, qIndex, qObj, finalPts, attemptTeam: jawabState.turn };
+      const finalPts = qObj.pts * (boardState.activeDouble ? 2 : 1);
+      activeBoardQ = { category, qIndex, qObj, finalPts, attemptTeam: boardState.turn, isStealAttempt: false };
       let sec = 25;
       openModal(
-        `سؤال (${jawabState.turn === "A" ? jawabState.teamA : jawabState.teamB})`,
+        `سؤال (${boardState.turn === "A" ? boardState.teamA : boardState.teamB})`,
         `<div style="display:flex; justify-content:space-between; font-size:12px; color:#fbbf24; font-weight:800; margin-bottom:8px;">
-          <span>الفئة: ${category}</span><span>النقاط: ${finalPts}</span><span id="jqTimer">الوقت: ${sec}ث</span>
+          <span>الفئة: ${category}</span><span>النقاط: ${finalPts}</span><span id="bqTimer">الوقت: ${sec}ث</span>
         </div>
         <div style="font-size:16px; font-weight:800; margin-bottom:12px;">${qObj.q}</div>
         <div style="display:grid; gap:8px;">
-          ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitJawabAnswer(${i})">${opt}</button>`).join("")}
+          ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardAnswer(${i})">${opt}</button>`).join("")}
         </div>
-        <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passJawabQuestion()">إغلاق السؤال</button>`
+        <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passBoardQuestion()">إغلاق السؤال</button>`
       );
-      if (jawabTimer) clearInterval(jawabTimer);
-      jawabTimer = setInterval(() => {
+      if (boardTimer) clearInterval(boardTimer);
+      boardTimer = setInterval(() => {
         sec -= 1;
-        const el = document.getElementById("jqTimer");
+        const el = document.getElementById("bqTimer");
         if (el) el.textContent = `الوقت: ${Math.max(0, sec)}ث`;
-        if (sec <= 0) { clearInterval(jawabTimer); passJawabQuestion(); }
+        if (sec <= 0) { clearInterval(boardTimer); passBoardQuestion(); }
       }, 1000);
     };
 
-    window.submitJawabAnswer = async function(choiceIdx) {
-      if (!activeJawabQ) return;
-      if (jawabTimer) clearInterval(jawabTimer);
-      const { category, qIndex, qObj, finalPts, attemptTeam } = activeJawabQ;
-      jawabState.usedKeys.add(`${category}__${qIndex}`);
-      jawabState.activeDouble = false;
+    window.submitBoardAnswer = function(choiceIdx) {
+      if (!activeBoardQ) return;
+      if (boardTimer) clearInterval(boardTimer);
+      const { category, qIndex, qObj, finalPts, attemptTeam, isStealAttempt } = activeBoardQ;
+      const otherTeam = attemptTeam === "A" ? "B" : "A";
+      const otherTeamName = otherTeam === "A" ? boardState.teamA : boardState.teamB;
+
       if (choiceIdx === qObj.ans) {
-        if (attemptTeam === "A") jawabState.scoreA += finalPts; else jawabState.scoreB += finalPts;
+        boardState.usedKeys.add(`${category}__${qIndex}`);
+        boardState.activeDouble = false;
+        if (attemptTeam === "A") boardState.scoreA += finalPts;
+        else boardState.scoreB += finalPts;
+        boardState.turn = isStealAttempt ? attemptTeam : otherTeam;
+        activeBoardQ = null;
+        closeModal();
+        renderBoardGrid();
         alert(`إجابة صحيحة! +${finalPts} نقطة`);
-      } else {
-        alert(`إجابة خاطئة! الصحيحة: ${qObj.opts[qObj.ans]}`);
+        return;
       }
-      jawabState.turn = attemptTeam === "A" ? "B" : "A";
-      activeJawabQ = null;
-      closeModal();
-      renderJawabBoard();
+
+      if (!isStealAttempt) {
+        activeBoardQ = { category, qIndex, qObj, finalPts, attemptTeam: otherTeam, isStealAttempt: true };
+        let stealSec = 12;
+        openModal(
+          `فرصة سرقة النقاط (${otherTeamName})`,
+          `<div style="display:flex; justify-content:space-between; font-size:12px; color:#34d399; font-weight:800; margin-bottom:8px;">
+            <span>إجابة خاطئة من الفريق الأول — فرصة لـ ${otherTeamName}</span><span id="stealTimer">الوقت: ${stealSec}ث</span>
+          </div>
+          <div style="font-size:15px; font-weight:800; margin-bottom:10px;">${qObj.q}</div>
+          <div style="display:grid; gap:8px;">
+            ${qObj.opts.map((opt, i) => `<button class="btn btn-dark" style="text-align:right;" onclick="submitBoardAnswer(${i})">${opt}</button>`).join("")}
+          </div>
+          <button class="btn btn-dark" style="width:100%; margin-top:10px; font-size:12px;" onclick="passBoardQuestion()">تجاوز الفرصة</button>`
+        );
+        boardTimer = setInterval(() => {
+          stealSec -= 1;
+          const el = document.getElementById("stealTimer");
+          if (el) el.textContent = `الوقت: ${Math.max(0, stealSec)}ث`;
+          if (stealSec <= 0) { clearInterval(boardTimer); passBoardQuestion(); }
+        }, 1000);
+      } else {
+        boardState.usedKeys.add(`${category}__${qIndex}`);
+        boardState.activeDouble = false;
+        boardState.turn = otherTeam;
+        activeBoardQ = null;
+        closeModal();
+        renderBoardGrid();
+        alert(`إجابة خاطئة أيضاً! الإجابة الصحيحة: ${qObj.opts[qObj.ans]}`);
+      }
     };
 
-    window.passJawabQuestion = function() {
-      if (!activeJawabQ) return;
-      if (jawabTimer) clearInterval(jawabTimer);
-      jawabState.usedKeys.add(`${activeJawabQ.category}__${activeJawabQ.qIndex}`);
-      jawabState.activeDouble = false;
-      jawabState.turn = jawabState.turn === "A" ? "B" : "A";
-      activeJawabQ = null;
+    window.passBoardQuestion = function() {
+      if (!activeBoardQ) return;
+      if (boardTimer) clearInterval(boardTimer);
+      const { category, qIndex, attemptTeam } = activeBoardQ;
+      boardState.usedKeys.add(`${category}__${qIndex}`);
+      boardState.activeDouble = false;
+      boardState.turn = attemptTeam === "A" ? "B" : "A";
+      activeBoardQ = null;
       closeModal();
-      renderJawabBoard();
+      renderBoardGrid();
     };
 
-    const DEFAULT_RANKS_15 = [
-      { id: "bronze", name: "برونزي", minPoints: 0, maxPoints: 500, borderColor: "#b45309", nameColor: "#cd7f32" },
-      { id: "silver", name: "فضي", minPoints: 501, maxPoints: 1000, borderColor: "#cbd5e1", nameColor: "#e2e8f0" },
-      { id: "platinum", name: "بلاتيني", minPoints: 1001, maxPoints: 1500, borderColor: "#e5e4e2", nameColor: "#f8fafc" },
-      { id: "gold", name: "ذهبي", minPoints: 1501, maxPoints: 2000, borderColor: "#eab308", nameColor: "#facc15" },
-      { id: "warrior", name: "المحارب", minPoints: 2001, maxPoints: 2500, borderColor: "#15803d", nameColor: "#22c55e" },
-      { id: "fighter", name: "المقاتل", minPoints: 2501, maxPoints: 3000, borderColor: "#800020", nameColor: "#e11d48" },
-      { id: "veteran", name: "المخضرم", minPoints: 3001, maxPoints: 3500, borderColor: "#1d4ed8", nameColor: "#3b82f6" },
-      { id: "thunder", name: "الصاعقة", minPoints: 3501, maxPoints: 4000, borderColor: "#db2777", nameColor: "#f472b6" },
-      { id: "phoenix", name: "العنقاء", minPoints: 4001, maxPoints: 5000, borderColor: "#00ff7f", nameColor: "#67e8f9" },
-      { id: "solar", name: "شمسي", minPoints: 5001, maxPoints: 6000, borderColor: "#fef08a", nameColor: "#fde047" },
-      { id: "lunar", name: "قمري", minPoints: 6001, maxPoints: 7000, borderColor: "#2563eb", nameColor: "#dbeafe" },
-      { id: "genius", name: "عبقري", minPoints: 7001, maxPoints: 8000, borderColor: "#10b981", nameColor: "#fde047" },
-      { id: "supreme", name: "خارق", minPoints: 8001, maxPoints: 9000, borderColor: "#76b09b", nameColor: "#a7f3d0" },
-      { id: "hero", name: "البطل", minPoints: 9001, maxPoints: 10000, borderColor: "#007fff", nameColor: "#38bdf8" },
-      { id: "invincible", name: "لا يقهر", minPoints: 10001, maxPoints: null, borderColor: "#9ca3af", nameColor: "#c084fc" }
-    ];
-
+    // ==================== قاعدة البيانات والحالة العامة ====================
     let currentAuthUser = null;
     let currentProfile = null;
     let appSettings = {
-      entryFee: DEFAULT_GAME_ECONOMY.entryFee,
-      winPrize: DEFAULT_GAME_ECONOMY.winPrize,
-      questionReward: DEFAULT_GAME_ECONOMY.questionReward,
-      quizWinBonus: DEFAULT_GAME_ECONOMY.quizWinBonus,
+      entryFee: DEFAULT_GAME_ECONOMY.entryFee ?? 50,
+      winPrize: DEFAULT_GAME_ECONOMY.winPrize ?? 100,
+      questionReward: DEFAULT_GAME_ECONOMY.questionReward ?? 5,
+      quizWinBonus: DEFAULT_GAME_ECONOMY.quizWinBonus ?? 15,
       appIconSvg: "",
       myMsgColor: "#eab308",
       otherMsgColor: "#111318",
-      ranks: DEFAULT_RANKS_15
+      ranks: RANKS_31
     };
 
     let currentTab = "ranking";
@@ -1014,6 +1310,7 @@
     let lastCheatAlertTime = 0;
 
     let usersCache = {};
+    let teamsCache = [];
     let adminBroadcastsCache = [];
     let incomingRequestsCache = [];
     let outgoingPendingFriendUids = new Set();
@@ -1174,7 +1471,7 @@
 
     const DEFAULT_TERMS_TEXT = `1. التسجيل عبر حساب Google: يرتبط حسابك ببريدك الإلكتروني ويُحفظ تسجيلك تلقائياً. إذا تم تعطيل أو حذف حسابك فلا يمكن إعادة إنشاء حساب فوري قبل مرور ساعة واحدة.
 2. الاحترام والرقابة: يُمنع الغش والشتائم والإساءات الدينية أو الكفر بأي لغة كانت، وتخضع الرسائل لرقابة صارمة مع تنبيه الإدارة.
-3. نظام العملات: رسوم الدخول 50 عملة افتراضياً وجائزة الفوز 100 عملة. في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
+3. نظام العملات والرتب: سلم الرتب يتدرج من حديدي 1 (0 نقطة) حتى عنقاء (100,000 نقطة). في مسابقة التصنيف من 7 أسئلة: +5 عملات لكل إجابة صحيحة و+15 للفائز.
 4. الصداقات والفرق: إضافة الأصدقاء بالـ ID أو اسم المستخدم وطلب صداقة؛ الفرق (حد أقصى 100 عضو و100 رسالة) باسم ثابت وأيقونة جاهزة وتاج للقائد 👑.`;
 
     document.getElementById("obCountry").innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join("");
@@ -1272,7 +1569,7 @@
       const nowMs = Date.now();
       await setDoc(doc(db, "users", currentAuthUser.uid), {
         uid: currentAuthUser.uid, email: emailLower, id8, username: rawName, usernameLower: rawName.toLowerCase(),
-        countryCode, bio, photoDataUrl: "", coins: 100, rankedPoints: 0, friends: [],
+        countryCode, bio, photoDataUrl: "", coins: 100, rankedPoints: 0, lovePoints: 0, generosityCoins: 0, friends: [],
         online: true, lastSeen: serverTimestamp(), lastSeenMs: nowMs, lastNameChangeAt: nowMs,
         termsAccepted: true, verified: currentAuthUser.uid === ADMIN_UID, bluePin: currentAuthUser.uid === ADMIN_UID,
         instagramRewardClaimed: false, accountStatus: "active", suspensionReason: "", createdAt: serverTimestamp()
@@ -1283,7 +1580,7 @@
     onSnapshot(doc(db, "settings", "global"), (snap) => {
       if (snap.exists()) {
         const data = snap.data();
-        appSettings = { ...appSettings, ...data, ranks: Array.isArray(data.ranks) && data.ranks.length ? data.ranks : DEFAULT_RANKS_15 };
+        appSettings = { ...appSettings, ...data, ranks: Array.isArray(data.ranks) && data.ranks.length >= 31 ? data.ranks : RANKS_31 };
       }
       document.documentElement.style.setProperty("--my-msg-bg", appSettings.myMsgColor || "#eab308");
       document.documentElement.style.setProperty("--other-msg-bg", appSettings.otherMsgColor || "#111318");
@@ -1293,6 +1590,7 @@
       document.getElementById("searchingAppIcon").innerHTML = renderAppIcon(52);
       document.getElementById("headerCoinSvg").innerHTML = renderCoinSVG(22);
       document.getElementById("rankedMatchSubText").textContent = `+${appSettings.questionReward ?? 5} عملات لكل إجابة صحيحة • +${appSettings.quizWinBonus ?? 15} عملة للفوز بالجولة`;
+      renderGamesCatalog();
       renderTop100Leaderboard();
       if (currentProfile) renderProfileUI();
     });
@@ -1369,17 +1667,18 @@
       });
     });
 
-    function getUserRank(points = 0) {
-      const p = Number(points || 0);
-      const ranks = appSettings.ranks || DEFAULT_RANKS_15;
-      return ranks.find(r => p >= Number(r.minPoints ?? 0) && (r.maxPoints === null || r.maxPoints === undefined || p <= Number(r.maxPoints))) || ranks[0] || DEFAULT_RANKS_15[0];
-    }
-
     function renderProfileUI() {
       if (!currentProfile) return;
       document.getElementById("headerCoinsVal").textContent = currentProfile.coins ?? 0;
       document.getElementById("profileIdBadge").textContent = `ID: ${currentProfile.id8 || "-"}`;
-      const rank = getUserRank(currentProfile.rankedPoints || 0);
+      const rank = getUserRankInfo(currentProfile.rankedPoints || 0);
+
+      document.getElementById("myCurrentRankTitle").textContent = rank.name;
+      document.getElementById("myCurrentRankTitle").style.color = rank.nameColor || "#fbbf24";
+      document.getElementById("myRankPointsSummary").textContent = `${rank.points} تصنيف`;
+      document.getElementById("myNextRankHint").textContent = rank.nextRankName ? `${rank.pointsToNext} إلى ${rank.nextRankName}` : "أعلى رتبة (100,000)";
+      document.getElementById("myRankProgressFill").style.width = `${rank.progressPct}%`;
+
       document.getElementById("profileAvatarRing").style.background = rank.borderColor || "#cd7f32";
       const avatarBox = document.getElementById("profileAvatarContent");
       avatarBox.innerHTML = currentProfile.photoDataUrl ? `<img src="${currentProfile.photoDataUrl}" alt="avatar" />` : (currentProfile.username || "؟")[0].toUpperCase();
@@ -1397,11 +1696,11 @@
     }
 
     window.openRanksGuide = function() {
-      const list = [...(appSettings.ranks || DEFAULT_RANKS_15)].sort((a, b) => Number(a.minPoints || 0) - Number(b.minPoints || 0)).map(r => {
-        const rangeLabel = r.maxPoints !== null && r.maxPoints !== undefined ? `${r.minPoints} — ${r.maxPoints} نقطة` : `أعلى من ${Number(r.minPoints || 10001) - 1} نقطة`;
-        return `<div class="card" style="border-color:${r.borderColor || '#555'}; display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:900; color:${r.nameColor || '#fff'};">${r.name}</span><span style="font-size:12px; color:var(--text-muted);">${rangeLabel}</span></div>`;
+      const list = buildRanksWithRanges(appSettings.ranks || RANKS_31).map((r, i) => {
+        const nextLabel = r.nextRankName ? `التالي: ${r.nextRankName} (${r.nextRankMin})` : "الرتبة القصوى";
+        return `<div class="card" style="border-color:${r.borderColor || '#555'}; display:flex; justify-content:space-between; align-items:center;"><div><strong style="color:#9aa4bc; margin-left:6px;">${i + 1}.</strong><span style="font-weight:900; color:${r.nameColor || '#fff'};">${r.name}</span><div style="font-size:11px; color:var(--text-muted);">${nextLabel}</div></div><span style="font-size:13px; font-weight:800; color:#fde68a;">${r.minPoints} نقطة</span></div>`;
       }).join("");
-      openModal("نظام الرتب والتصنيف (15 رتبة)", list);
+      openModal("سلم الرتب والتصنيف (31 رتبة)", list);
     };
 
     window.handleAvatarClick = () => { if (currentAuthUser && currentProfile?.uid === currentAuthUser.uid) document.getElementById("avatarFileInput").click(); };
@@ -1452,6 +1751,7 @@
         document.getElementById("rankedQuizArena").classList.add("hidden");
         document.getElementById("rankingMainView").classList.remove("hidden");
       }
+      if (tabName === "contests" && !activeRoomId) renderGamesCatalog();
       if (tabName === "chats") renderFriendsAndChatsList();
       if (tabName === "teams" && !activeTeamId) loadTeamsList();
     };
@@ -1462,6 +1762,12 @@
       document.getElementById("rankingMainView").classList.remove("hidden");
     };
 
+    // ==================== ترتيب أول 100 (اللاعبون / الفرق / الهدايا) ====================
+    let lbMode = "players";
+    let lbScope = "world";
+    let lbPeriod = "current";
+    let giftsSubMode = "love";
+
     window.openTop100LeaderboardScreen = () => {
       document.getElementById("rankingMainView").classList.add("hidden");
       document.getElementById("rankedQuizArena").classList.add("hidden");
@@ -1469,22 +1775,191 @@
       renderTop100Leaderboard();
     };
 
-    function renderPodiumSlot(player, placeNum, pillarClass) {
-      if (!player) return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:12px; color:var(--text-muted);">لا يوجد لاعب</span><span style="font-size:11px; color:var(--text-muted);">0 نقطة</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
-      const rank = getUserRank(player.rankedPoints || 0);
-      return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:13px; font-weight:900; color:${rank.nameColor || '#fff'};">${player.username}</span><span style="font-size:11px; color:var(--text-muted);">${rank.name} • ${Number(player.rankedPoints || 0)}</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
+    window.setLeaderboardMode = (mode) => {
+      lbMode = mode;
+      document.getElementById("lbModePlayers").classList.toggle("active-crimson", mode === "players");
+      document.getElementById("lbModeTeams").classList.toggle("active-crimson", mode === "teams");
+      document.getElementById("lbModeGifts").classList.toggle("active-crimson", mode === "gifts");
+      document.getElementById("scopeFilterRow").classList.toggle("hidden", mode === "gifts");
+      document.getElementById("giftsSubModeRow").classList.toggle("hidden", mode !== "gifts");
+      renderTop100Leaderboard();
+    };
+
+    window.setLeaderboardScope = (scope) => {
+      lbScope = scope;
+      document.getElementById("lbScopeWorld").classList.toggle("active-gold", scope === "world");
+      document.getElementById("lbScopeCountry").classList.toggle("active-gold", scope === "country");
+      renderTop100Leaderboard();
+    };
+
+    window.setLeaderboardPeriod = (period) => {
+      lbPeriod = period;
+      document.getElementById("lbPeriodCurrent").classList.toggle("active-crimson", period === "current");
+      document.getElementById("lbPeriodLast").classList.toggle("active-crimson", period === "last");
+      renderTop100Leaderboard();
+    };
+
+    window.setGiftsSubMode = (subMode) => {
+      giftsSubMode = subMode;
+      document.getElementById("lbGiftLove").classList.toggle("active-gold", subMode === "love");
+      document.getElementById("lbGiftGenerosity").classList.toggle("active-gold", subMode === "generosity");
+      renderTop100Leaderboard();
+    };
+
+    window.openLeaderboardPrizesModal = () => {
+      openModal(
+        "جوائز التصنيف الأسبوعي والحروب",
+        `<div class="card" style="background:var(--bg-soft); line-height:1.75; font-size:13px;">
+          <div>🥇 <strong>المركز الأول:</strong> جوائز كبرى + شارة الصدارة الأسبوعية.</div>
+          <div>🥈 <strong>المركز الثاني:</strong> عملات ذهبية + نقاط تصنيف إضافية.</div>
+          <div>🥉 <strong>المركز الثالث:</strong> عملات ذهبية + إطار تميّز.</div>
+          <div style="margin-top:8px; color:var(--text-muted); font-size:12px;">يتم احتساب الترتيب الأسبوعي لللاعبين، الفرق، والهدايا (الأكثر حباً والأكثر كرماً) حتى أول 100 مركز.</div>
+        </div>`
+      );
+    };
+
+    function renderPodiumSlot(item, placeNum, pillarClass) {
+      if (!item) {
+        return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:12px; color:var(--text-muted);">لا يوجد</span><span style="font-size:11px; color:var(--text-muted);">0</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
+      }
+      return `<div class="podium-slot"><div class="podium-meta-above"><span style="font-size:13px; font-weight:900; color:${item.nameColor || '#fff'};">${item.title}</span><span style="font-size:11px; color:var(--text-muted);">${item.subLabel}</span></div><div class="podium-pillar ${pillarClass}">#${placeNum}</div></div>`;
     }
 
     function renderTop100Leaderboard() {
       const podiumEl = document.getElementById("top3PodiumGrid");
       const restEl = document.getElementById("ranks4To100List");
+      const timerEl = document.getElementById("leaderboardTimerText");
+      const standingBanner = document.getElementById("myGiftStandingBanner");
       if (!podiumEl || !restEl) return;
-      const sorted = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended").sort((a, b) => Number(b.rankedPoints || 0) - Number(a.rankedPoints || 0)).slice(0, 100);
-      podiumEl.innerHTML = renderPodiumSlot(sorted[1] || null, 2, "pillar-2") + renderPodiumSlot(sorted[0] || null, 1, "pillar-1") + renderPodiumSlot(sorted[2] || null, 3, "pillar-3");
-      restEl.innerHTML = sorted.slice(3).map((u, idx) => {
-        const rank = getUserRank(u.rankedPoints || 0);
-        return `<div class="leaderboard-item"><div style="display:flex; align-items:center; gap:8px;"><strong style="color:#fbbf24;">#${idx + 4}</strong><span style="font-weight:800; color:${rank.nameColor || '#fff'};">${u.username}</span><span style="font-size:11px; color:var(--text-muted);">(${rank.name})</span></div><strong>${Number(u.rankedPoints || 0)} نقطة</strong></div>`;
-      }).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
+
+      const periodFactor = lbPeriod === "last" ? 0.72 : 1;
+      const myCountry = currentProfile?.countryCode || "";
+
+      if (lbMode === "teams") {
+        document.getElementById("leaderboardScreenTitle").textContent = "ترتيب الفرق (أول 100)";
+        timerEl.textContent = lbPeriod === "current" ? "🏆 جوائز الحروب بعد 4 أيام" : "📜 نتائج الأسبوع الماضي — الفرق";
+        standingBanner.classList.add("hidden");
+
+        let teamItems = (teamsCache || []).map(t => {
+          const baseScore = Number(t.warPoints ?? ((t.members || []).length * 140 + 100));
+          const score = Math.round(baseScore * periodFactor);
+          const leader = usersCache[t.leaderUid] || {};
+          const rank = getUserRankInfo(score * 10);
+          return {
+            id: t.id,
+            title: `${t.icon || "🛡️"} ${t.name}`,
+            nameColor: "#fde68a",
+            subLabel: `${rank.name} • ${(t.members || []).length} أعضاء`,
+            score,
+            scoreText: `${score} حرب`,
+            countryCode: t.countryCode || leader.countryCode || ""
+          };
+        });
+        if (lbScope === "country" && myCountry) {
+          teamItems = teamItems.filter(x => x.countryCode === myCountry);
+        }
+        teamItems.sort((a, b) => b.score - a.score);
+        const top100 = teamItems.slice(0, 100);
+        podiumEl.innerHTML = renderPodiumSlot(top100[1] || null, 2, "pillar-2") + renderPodiumSlot(top100[0] || null, 1, "pillar-1") + renderPodiumSlot(top100[2] || null, 3, "pillar-3");
+        restEl.innerHTML = top100.slice(3).map((item, idx) => `
+          <div class="leaderboard-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="color:#fbbf24;">#${idx + 4}</strong>
+              <div>
+                <div style="font-weight:800; color:${item.nameColor};">${item.title}</div>
+                <div class="status-sub">${item.subLabel}</div>
+              </div>
+            </div>
+            <strong>${item.scoreText}</strong>
+          </div>
+        `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا توجد فرق إضافية في هذا التصنيف حالياً.</div>`;
+        return;
+      }
+
+      if (lbMode === "gifts") {
+        const isLove = giftsSubMode === "love";
+        document.getElementById("leaderboardScreenTitle").textContent = isLove ? "الهدايا — الأكثر حباً (أول 100)" : "الهدايا — الأكثر كرماً (أول 100)";
+        timerEl.textContent = lbPeriod === "current" ? "⏳ أسبوع جديد بعد 4 أيام" : "📜 نتائج الأسبوع الماضي — الهدايا";
+
+        const allUsers = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended");
+        const rankedUsers = allUsers.map(u => {
+          const rawVal = isLove
+            ? Number(u.lovePoints ?? Math.max(0, Math.round((u.rankedPoints || 0) * 0.35)))
+            : Number(u.generosityCoins ?? Math.max(0, Math.round((u.coins || 0) * 1.2)));
+          const score = Math.round(rawVal * periodFactor);
+          return {
+            uid: u.uid,
+            title: u.username,
+            nameColor: isLove ? "#f9a8d4" : "#fde68a",
+            subLabel: isLove ? `${score} ♥` : `${score} عملة`,
+            score,
+            scoreText: isLove ? `${score} ♥` : `${score}`
+          };
+        }).sort((a, b) => b.score - a.score);
+
+        if (currentProfile) {
+          const myIdx = rankedUsers.findIndex(x => x.uid === currentProfile.uid);
+          const myRankNum = myIdx >= 0 ? myIdx + 1 : rankedUsers.length + 1;
+          const myScore = myIdx >= 0 ? rankedUsers[myIdx].score : 0;
+          const targetIdx = Math.max(0, Math.min(rankedUsers.length - 1, myRankNum - 51));
+          const targetItem = rankedUsers[targetIdx];
+          const diffPts = targetItem ? Math.max(0, targetItem.score - myScore + 1) : 0;
+          standingBanner.classList.remove("hidden");
+          standingBanner.textContent = `أنت #${myRankNum} — تحتاج ${diffPts} ${isLove ? "نقطة حب" : "عملة"} للتقدم نحو المراكز الأولى`;
+        } else {
+          standingBanner.classList.add("hidden");
+        }
+
+        const top100 = rankedUsers.slice(0, 100);
+        podiumEl.innerHTML = renderPodiumSlot(top100[1] || null, 2, "pillar-2") + renderPodiumSlot(top100[0] || null, 1, "pillar-1") + renderPodiumSlot(top100[2] || null, 3, "pillar-3");
+        restEl.innerHTML = top100.slice(3).map((item, idx) => `
+          <div class="leaderboard-item">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="color:#fbbf24;">#${idx + 4}</strong>
+              <span style="font-weight:800; color:${item.nameColor};">${item.title}</span>
+            </div>
+            <strong>${item.scoreText}</strong>
+          </div>
+        `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
+        return;
+      }
+
+      document.getElementById("leaderboardScreenTitle").textContent = lbScope === "country" ? "ترتيب اللاعبين — بلدك (أول 100)" : "ترتيب اللاعبين — العالم (أول 100)";
+      timerEl.textContent = lbPeriod === "current" ? "🏆 جوائز الأسبوع بعد 4 أيام" : "📜 نتائج الأسبوع الماضي — اللاعبون";
+      standingBanner.classList.add("hidden");
+
+      let playerPool = Object.values(usersCache || {}).filter(u => u && u.username && u.accountStatus !== "suspended");
+      if (lbScope === "country" && myCountry) {
+        playerPool = playerPool.filter(u => u.countryCode === myCountry);
+      }
+
+      const sortedPlayers = playerPool.map(u => {
+        const pts = Math.round(Number(u.rankedPoints || 0) * periodFactor);
+        const rank = getUserRankInfo(pts);
+        const cObj = WORLD_COUNTRIES.find(c => c.code === u.countryCode);
+        return {
+          uid: u.uid,
+          title: `${u.username} ${cObj ? cObj.flag : ""}`.trim(),
+          nameColor: rank.nameColor || "#fff",
+          subLabel: `${rank.name} • ${pts}`,
+          score: pts,
+          scoreText: `${pts} نقطة`
+        };
+      }).sort((a, b) => b.score - a.score).slice(0, 100);
+
+      podiumEl.innerHTML = renderPodiumSlot(sortedPlayers[1] || null, 2, "pillar-2") + renderPodiumSlot(sortedPlayers[0] || null, 1, "pillar-1") + renderPodiumSlot(sortedPlayers[2] || null, 3, "pillar-3");
+      restEl.innerHTML = sortedPlayers.slice(3).map((item, idx) => `
+        <div class="leaderboard-item">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="color:#fbbf24;">#${idx + 4}</strong>
+            <div>
+              <div style="font-weight:800; color:${item.nameColor};">${item.title}</div>
+              <div class="status-sub">${item.subLabel}</div>
+            </div>
+          </div>
+          <strong>${item.scoreText}</strong>
+        </div>
+      `).join("") || `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:12px;">لا يوجد لاعبون إضافيون بعد الرابع حالياً.</div>`;
     }
 
     const ALL_7_QUESTIONS_POOL = [
@@ -1503,7 +1978,7 @@
     window.startRanked7QuestionsMatch = async function() {
       if (isScreenRecordingDetected) { await reportCheatDetection("تسجيل أو مشاركة الشاشة أثناء البحث عن خصم", "مسابقة التصنيف (7 أسئلة)"); refreshQuestionLockUI(); return; }
       document.getElementById("searchingOpponentBox").classList.remove("hidden");
-      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0, mode: "ranked_7q", status: "searching", matchedWith: null, updatedAtMs: Date.now() });
+      await setDoc(doc(db, "matchmaking_queue", currentProfile.uid), { uid: currentProfile.uid, username: currentProfile.username, rankedPoints: currentProfile.rankedPoints || 0, mode: "challenge_7q", status: "searching", matchedWith: null, updatedAtMs: Date.now() });
       if (matchmakingUnsub) matchmakingUnsub();
       matchmakingUnsub = onSnapshot(collection(db, "matchmaking_queue"), async (snap) => {
         const seekers = snap.docs.map(d => d.data()).filter(item => item.status === "searching" && (Date.now() - (item.updatedAtMs || 0) < 60000));
@@ -1575,7 +2050,7 @@
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const snap = await tx.get(uRef);
-          tx.update(uRef, { coins: Number(snap.data()?.coins || 0) + deltaCoins, rankedPoints: Math.max(0, Number(snap.data()?.rankedPoints || 0) + (finished ? (wonRound ? 25 : -10) : 0)) });
+          tx.update(uRef, { coins: Number(snap.data()?.coins || 0) + deltaCoins, rankedPoints: Math.max(0, Number(snap.data()?.rankedPoints || 0) + (finished ? (wonRound ? 35 : -15) : 0)) });
         });
         quizState.earnedCoins += deltaCoins;
       }
@@ -1592,7 +2067,83 @@
       }, 800);
     };
 
-    // ==================== أونو (UNO) ولودو (Ludo) ====================
+    // ==================== المسابقات والألعاب (الكتالوج الكامل + غرف اللعب) ====================
+    const GAMES_CATALOG = [
+      {
+        id: "challenge_board", icon: "🧩", title: "لوحة التحدي",
+        subtitle: "مجموعتك ضد المجموعة الأخرى، مربعاً بمربع (2 ضد 2)",
+        entryFee: 50, prizeText: "85 عملة (أو حسب الغرفة)",
+        rules: "• عمود لكل موضوع فيه 3 مربعات: 200، 400، و600 نقطة.\n• تبدأ مجموعة بمربع واحد ثم تتناوب المجموعتان بمربعين لكل منهما.\n• كل مربع يُفتح مرة واحدة ويُقفل للمجموعتين، ويفوز صاحب أعلى نقاط."
+      },
+      {
+        id: "imposter", icon: "🕵️", title: "امبوستر",
+        subtitle: "5 لاعبين — واحد لا يعرف الكلمة، اكتشفوه!",
+        entryFee: 50, prizeText: "حتى 200 للامبوستر أو 60/40 لباقي اللاعبين",
+        rules: "• 5 لاعبين: الكل يعرف الموضوع والكل عدا الامبوستر يعرف الكلمة (3 أسئلة لكل لاعب).\n• يُمنع ذكر الكلمة صراحة أو السؤال عن عدد حروفها/نقاطها/كلماتها.\n• الجوائز (الدخول 50): خروج الامبوستر مع الخطأ (60 للباقي)، خروجه وتخمينه (40 للجميع)، نجاته وتخمينه (200 له)، نجاته وخطؤه (100 له و20 للباقي). الخروج أثناء اللعب يخسّرك الدخول."
+      },
+      {
+        id: "trix_complex", icon: "♠️", title: "تركس كومبلكس",
+        subtitle: "شراكة أو فردي، 4 لاعبين على الطاولة (4 ممالك)",
+        entryFee: 50, prizeText: "85 لكل فائز (170 لغياب الشريك > جولتين وفوزك) • تعادل 42",
+        rules: "• شراكة (2 ضد 2) أو فردي عبر 4 ممالك و15 ثانية لكل دور.\n• كومبلكس: ملك الكبة -75، بنت -25، ديناري -10، أكلة -15 (ومع التدبيل الضعف وتُخصم/تُضاف للمدبّل).\n• تركس: ابدأ بالولد أو بجانب ورق الطاولة (الأول 200، الثاني 150، الثالث 100، الرابع 50).\n• الخروج قبل اكتمال الغرفة يرجّع 75% وبعد البدء لا يُرجّع."
+      },
+      {
+        id: "tarneeb", icon: "🃏", title: "طرنيب",
+        subtitle: "زايد واختر الطرنيب واسبق مع شريكك إلى 31!",
+        entryFee: 50, prizeText: "85 لكل لاعب (170 إذا غاب الشريك > جولتين وفاز فريقك)",
+        rules: "• 4 لاعبين في فريقين (15 ثانية لكل دور؛ انتهاء الوقت في المزايدة = باس).\n• المزايدة من 7 إلى 13 (أو باس؛ إذا قال الأربعة باس يُعاد التوزيع).\n• أول فريق يصل 31 أو أكثر يفوز.\n• الخروج قبل اكتمال الغرفة يرجّع 75% وبعد البدء لا يُرجّع."
+      },
+      {
+        id: "mafia", icon: "🎭", title: "مافيا",
+        subtitle: "9 أو 12 لاعباً وأدوار سرية — ليل، نهار، وتصويت",
+        entryFee: 50, prizeText: "9 لاعبين: مواطن 60 / مافيا 180 / مخادع 100 • 12 لاعباً: مواطن 60 / مافيا 160 / مخادع 100",
+        rules: "• غرف 9 أو 12 لاعباً (مافيا + طبيب، محقق، سجان، مراقب، وفي 12: منوّم، سائق، وريث، ومخادع).\n• إذا فاز المخادع تُقتطع جائزته من حصة الفائزين.\n• الخروج قبل اكتمال الغرفة يرجّع 75%؛ يُمنع عدم المشاركة أو الحلف."
+      },
+      {
+        id: "ludo", icon: "🎲", title: "لودو",
+        subtitle: "ارم النرد وسابق أحجارك الأربعة إلى البيت (4 لاعبين)",
+        entryFee: 50, prizeText: "170 للفائز (أو 100 في الغرف القياسية)",
+        rules: "• 4 لاعبين، 20 ثانية لكل دور، ودخول بوت بعد 5 دقائق من عدم اكتمال الغرفة.\n• إذا لعب بديل بوت وفاز، تُقسّم الجائزة بالتساوي على اللاعبين البشريين الباقين."
+      },
+      {
+        id: "connect4", icon: "🔴", title: "أربعة على التوالي",
+        subtitle: "لاعب ضد لاعب على لوحة 9 × 7 — 4 أقراص متتالية",
+        entryFee: 50, prizeText: "85 للفائز • تعادل: استرجاع 50",
+        rules: "• لوحة 9 × 7؛ صف 4 أقراص أفقياً أو عمودياً أو قطرياً (15ث للدور، 30ث للقرص الأول).\n• 3 أقراص عشوائية أو المغادرة/الاستسلام = خسارة؛ امتلاء اللوحة بلا فائز = تعادل واسترجاع الدخول؛ الخروج قبل البدء يرجّع 75%."
+      },
+      {
+        id: "last_card", icon: "🎴", title: "آخر ورقة",
+        subtitle: "4 لاعبين — تخلّص من 7 أوراق قبل الجميع واضغط «آخر ورقة»",
+        entryFee: 50, prizeText: "170 للفائز",
+        rules: "• كل لاعب يبدأ بـ 7 أوراق (15ث لكل دور؛ فوات الدور 3 مرات متتالية يُدخل بوتاً).\n• طابق اللون أو الرقم أو الحركة (تخطي، عكس، +2، +4، جوكر).\n• عند البقاء بورقة أخيرة اضغط «آخر ورقة» وإلا سحبت ورقتين عند إمساكك. الخروج قبل البدء يرجّع 75% وأثناء اللعب خسارة."
+      },
+      {
+        id: "uno", icon: "🃏", title: "أونو السريعة (UNO)",
+        subtitle: "غرفة 4 لاعبين بمؤقت 15ث وبوتات فورية",
+        entryFee: 50, prizeText: "100 للفائز",
+        rules: "• 7 أوراق لكل لاعب، 15 ثانية لكل دور، ودخول بوت تلقائياً عند التأخر."
+      }
+    ];
+
+    function renderGamesCatalog() {
+      const box = document.getElementById("gamesCatalogList");
+      if (!box) return;
+      box.innerHTML = GAMES_CATALOG.map(g => `
+        <div class="game-catalog-card" onclick="openGameIntro('${g.id}')">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:28px;">${g.icon}</span>
+            <div>
+              <div style="font-weight:900; font-size:15px; color:#fde68a;">${g.title}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${g.subtitle}</div>
+              <div style="font-size:11px; color:#34d399; margin-top:4px; font-weight:700;">الدخول: ${g.entryFee} • الجائزة: ${g.prizeText}</div>
+            </div>
+          </div>
+          <span style="color:#fbbf24; font-size:18px;">←</span>
+        </div>
+      `).join("");
+    }
+    renderGamesCatalog();
+
     let pendingGameType = null, roomUnsub = null, gameTimerInterval = null, botStepBusy = false, roomActionBusy = false;
     const UNO_COLORS = ["red", "green", "yellow", "blue"];
     const UNO_VALUES = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "skip", "rev", "+2"];
@@ -1602,34 +2153,60 @@
     const getNextSeatIndex = (cur, dir = 1) => (((cur + dir) % 4) + 4) % 4;
     const setGameStatusNote = (msg) => { const el = document.getElementById("gameActionStatus"); if (el) el.textContent = msg || ""; };
 
+    function getGameMeta(id) {
+      return GAMES_CATALOG.find(g => g.id === id) || GAMES_CATALOG[0];
+    }
+
     window.openGameIntro = function(type) {
       pendingGameType = type;
+      const meta = getGameMeta(type);
       document.getElementById("gameLobbyMsg").textContent = "";
       document.getElementById("contestsGamesMainView").classList.add("hidden");
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("gameIntroView").classList.remove("hidden");
-      const fee = Number(appSettings.entryFee ?? 50);
-      const prize = Number(appSettings.winPrize ?? 100);
-      document.getElementById("introEntryFee").textContent = fee;
-      document.getElementById("introWinPrize").textContent = prize;
-      document.getElementById("introGameTitle").textContent = type === "uno" ? "🃏 أونو (UNO) — 4 لاعبين" : "🎲 لودو (Ludo) — 4 ألوان";
-      document.getElementById("introGameRules").textContent = `• رسوم الدخول: ${fee} عملة • جائزة الفائز: ${prize} عملة.\n• مؤقت أونو 15ث ولودو 20ث، وإذا تأخر اكتمال اللاعبين 5 دقائق يدخل بوت.\n• إذا غادر لاعب بعد الدفع ولعب بدله بوت وفاز، تُقسّم الجائزة بالتساوي على الثلاثة الباقين.`;
+      document.getElementById("introEntryFee").textContent = meta.entryFee;
+      document.getElementById("introWinPrize").textContent = meta.prizeText;
+      document.getElementById("introGameTitle").textContent = `${meta.icon} ${meta.title}`;
+      document.getElementById("introGameRules").textContent = meta.rules;
     };
 
     window.backToGamesCatalog = () => { document.getElementById("gameIntroView").classList.add("hidden"); document.getElementById("contestsGamesMainView").classList.remove("hidden"); };
 
+    function checkConnect4Win(board) {
+      const rows = 7, cols = 9;
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const val = board[r][c];
+          if (!val) continue;
+          for (const [dr, dc] of dirs) {
+            let count = 1;
+            for (let k = 1; k < 4; k++) {
+              const nr = r + dr * k, nc = c + dc * k;
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc] === val) count++;
+              else break;
+            }
+            if (count >= 4) return val;
+          }
+        }
+      }
+      const full = board.every(row => row.every(cell => Boolean(cell)));
+      return full ? "draw" : null;
+    }
+
     window.createGameRoom = async function() {
       if (!currentProfile) return;
-      const fee = Number(appSettings.entryFee ?? 50);
-      const prize = Number(appSettings.winPrize ?? 100);
       const gType = pendingGameType || "uno";
+      const meta = getGameMeta(gType);
+      const fee = Number(meta.entryFee ?? 50);
+      const prize = gType === "connect4" ? 85 : (gType === "ludo" || gType === "last_card" ? 170 : 100);
       try {
         const roomRef = doc(collection(db, "rooms"));
         await runTransaction(db, async (tx) => {
           const uRef = doc(db, "users", currentProfile.uid);
           const uSnap = await tx.get(uRef);
           const coins = Number(uSnap.data()?.coins ?? 0);
-          if (coins < fee) throw new Error("عملاتك غير كافية");
+          if (coins < fee) throw new Error("عملاتك غير كافية لدخول هذه اللعبة");
           const nowMs = Date.now();
           const colors = ["red", "green", "yellow", "blue"];
           tx.update(uRef, { coins: coins - fee });
@@ -1637,7 +2214,14 @@
             gameType: gType, hostUid: currentProfile.uid, entryFee: fee, winPrize: prize, status: "active",
             createdAtMs: nowMs, turnSeat: 0, turnDirection: 1, turnStartedAtMs: nowMs, lastDice: 1,
             topCard: { color: "red", val: "5" }, winnerSeat: null, prizeDistributed: false,
-            seats: [0, 1, 2, 3].map(i => ({ seatIndex: i, uid: i === 0 ? currentProfile.uid : null, username: i === 0 ? currentProfile.username : "مقعد فارغ", isBot: false, leftAfterPay: false, idleTurns: 0, color: colors[i], ludoPos: 0, unoHand: generateUnoHand(7) }))
+            c4Board: Array.from({ length: 7 }, () => Array(9).fill(0)),
+            c4AutoDrops: [0, 0],
+            seats: [0, 1, 2, 3].map(i => ({
+              seatIndex: i, uid: i === 0 ? currentProfile.uid : null,
+              username: i === 0 ? currentProfile.username : "مقعد فارغ",
+              isBot: false, leftAfterPay: false, idleTurns: 0,
+              color: colors[i], ludoPos: 0, unoHand: generateUnoHand(7)
+            }))
           });
         });
         subscribeToRoom(roomRef.id);
@@ -1653,7 +2237,7 @@
       if (!roomIdToJoin) {
         const snap = await getDocs(query(collection(db, "rooms"), where("status", "==", "active")));
         const found = snap.docs.map(d => ({ id: d.id, ...d.data() })).find(r => r.gameType === gType && (r.seats || []).some(s => !s.uid || s.isBot || s.uid === currentProfile.uid));
-        if (!found) { document.getElementById("gameLobbyMsg").textContent = "لا توجد غرف متاحة حالياً."; return; }
+        if (!found) { document.getElementById("gameLobbyMsg").textContent = "لا توجد غرف متاحة حالياً؛ أنشئ غرفة جديدة."; return; }
         roomIdToJoin = found.id;
       }
       try {
@@ -1671,7 +2255,10 @@
             tx.update(rRef, { seats }); return;
           }
           if (coins < fee) throw new Error("عملاتك غير كافية");
-          const seatIdx = (preferredSeat !== null && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot)) ? preferredSeat : seats.findIndex(s => !s.uid || s.isBot);
+          const maxSeats = room.gameType === "connect4" ? 2 : 4;
+          const seatIdx = (preferredSeat !== null && preferredSeat < maxSeats && seats[preferredSeat] && (!seats[preferredSeat].uid || seats[preferredSeat].isBot))
+            ? preferredSeat
+            : seats.slice(0, maxSeats).findIndex(s => !s.uid || s.isBot);
           if (seatIdx === -1) throw new Error("لا توجد مقاعد متاحة");
           tx.update(uRef, { coins: coins - fee });
           seats[seatIdx] = { ...seats[seatIdx], seatIndex: seatIdx, uid: currentProfile.uid, username: currentProfile.username, isBot: false, leftAfterPay: false, idleTurns: 0 };
@@ -1728,6 +2315,48 @@
       await updateDoc(doc(db, "rooms", roomId), { seats, lastDice: dice, turnSeat: dice === 6 ? seatIdx : getNextSeatIndex(seatIdx, 1), turnStartedAtMs: Date.now() });
     }
 
+    async function applyConnect4Move(roomId, room, seats, seatIdx, colIdx, isAuto = false) {
+      const board = (room.c4Board || Array.from({ length: 7 }, () => Array(9).fill(0))).map(r => [...r]);
+      let placedRow = -1;
+      for (let r = 6; r >= 0; r--) {
+        if (!board[r][colIdx]) { board[r][colIdx] = seatIdx + 1; placedRow = r; break; }
+      }
+      if (placedRow === -1) return;
+      const autoDrops = [...(room.c4AutoDrops || [0, 0])];
+      if (isAuto) autoDrops[seatIdx] = (autoDrops[seatIdx] || 0) + 1;
+      if (autoDrops[seatIdx] >= 3) {
+        const winnerSeat = seatIdx === 0 ? 1 : 0;
+        await finishGameWithWinner(roomId, room, seats, winnerSeat);
+        return;
+      }
+      const res = checkConnect4Win(board);
+      if (res === "draw") {
+        await runTransaction(db, async (tx) => {
+          const rRef = doc(db, "rooms", roomId);
+          const rSnap = await tx.get(rRef);
+          if (!rSnap.exists() || rSnap.data().prizeDistributed) return;
+          tx.update(rRef, { c4Board: board, c4AutoDrops: autoDrops, status: "finished", prizeDistributed: true });
+          for (const s of seats) {
+            if (s && !s.isBot && s.uid) {
+              const uRef = doc(db, "users", s.uid);
+              const uSnap = await tx.get(uRef);
+              if (uSnap.exists()) tx.update(uRef, { coins: Number(uSnap.data().coins || 0) + Number(room.entryFee ?? 50) });
+            }
+          }
+        });
+        return;
+      }
+      if (res === 1 || res === 2) {
+        await updateDoc(doc(db, "rooms", roomId), { c4Board: board, c4AutoDrops: autoDrops });
+        await finishGameWithWinner(roomId, room, seats, res - 1);
+        return;
+      }
+      await updateDoc(doc(db, "rooms", roomId), {
+        c4Board: board, c4AutoDrops: autoDrops,
+        turnSeat: seatIdx === 0 ? 1 : 0, turnStartedAtMs: Date.now()
+      });
+    }
+
     async function enforceRoomTimers(roomId) {
       if (botStepBusy || !currentProfile) return;
       const rRef = doc(db, "rooms", roomId);
@@ -1736,10 +2365,10 @@
       const room = rSnap.data();
       const now = Date.now();
       const seats = [...(room.seats || [])];
-      if (now - (room.createdAtMs || now) >= 5 * 60 * 1000) {
+      if (room.gameType !== "connect4" && now - (room.createdAtMs || now) >= 5 * 60 * 1000) {
         seats.forEach((s, i) => { if (!s.uid) seats[i] = { ...s, uid: `bot_${i}`, username: `بوت ${i + 1}`, isBot: true, leftAfterPay: false }; });
       }
-      const limitMs = room.gameType === "uno" ? 15000 : 20000;
+      const limitMs = room.gameType === "ludo" ? 20000 : 15000;
       const turnSeat = room.turnSeat || 0;
       const curSeat = seats[turnSeat];
       const isHost = room.hostUid === currentProfile.uid;
@@ -1747,17 +2376,25 @@
         botStepBusy = true;
         try {
           if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
-          else await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
+          else if (room.gameType === "connect4") {
+            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !(room.c4Board || [])[0]?.[c]);
+            if (availCols.length) await applyConnect4Move(roomId, room, seats, turnSeat, availCols[Math.floor(Math.random() * availCols.length)], false);
+          } else await applyUnoTurnMove(roomId, room, seats, turnSeat, (curSeat.unoHand || []).findIndex(c => canPlayUnoCard(c, room.topCard)));
         } finally { botStepBusy = false; }
       } else if (now - (room.turnStartedAtMs || now) >= limitMs && (isHost || curSeat?.uid === currentProfile.uid)) {
         botStepBusy = true;
         try {
-          if (curSeat && !curSeat.isBot && curSeat.uid) {
-            curSeat.idleTurns = (curSeat.idleTurns || 0) + 1;
-            if (curSeat.idleTurns >= 2) { curSeat.isBot = true; curSeat.leftAfterPay = true; curSeat.username = `${curSeat.username} (بوت)`; }
+          if (room.gameType === "connect4") {
+            const availCols = [0,1,2,3,4,5,6,7,8].filter(c => !(room.c4Board || [])[0]?.[c]);
+            if (availCols.length) await applyConnect4Move(roomId, room, seats, turnSeat, availCols[Math.floor(Math.random() * availCols.length)], true);
+          } else {
+            if (curSeat && !curSeat.isBot && curSeat.uid) {
+              curSeat.idleTurns = (curSeat.idleTurns || 0) + 1;
+              if (curSeat.idleTurns >= 2) { curSeat.isBot = true; curSeat.leftAfterPay = true; curSeat.username = `${curSeat.username} (بوت)`; }
+            }
+            if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
+            else await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
           }
-          if (room.gameType === "ludo") await applyLudoTurnMove(roomId, room, seats, turnSeat);
-          else await applyUnoTurnMove(roomId, room, seats, turnSeat, null);
         } finally { botStepBusy = false; }
       }
     }
@@ -1786,23 +2423,33 @@
     }
 
     function renderActiveRoom(roomId, room) {
-      const limitSec = room.gameType === "uno" ? 15 : 20;
+      const meta = getGameMeta(room.gameType);
+      const limitSec = room.gameType === "ludo" ? 20 : 15;
       const remSec = Math.max(0, limitSec - Math.floor((Date.now() - (room.turnStartedAtMs || Date.now())) / 1000));
-      document.getElementById("roomGameBadge").textContent = room.gameType === "uno" ? "🃏 أونو" : "🎲 لودو";
+      document.getElementById("roomGameBadge").textContent = `${meta.icon} ${meta.title}`;
       document.getElementById("roomTimerText").textContent = room.status === "finished" ? `انتهت المباراة — الفائز مقعد #${(room.winnerSeat ?? 0) + 1}` : `الدور للمقعد #${(room.turnSeat || 0) + 1} • الوقت: ${remSec}ث`;
-      const seats = room.seats || [];
+      const seats = room.gameType === "connect4" ? (room.seats || []).slice(0, 2) : (room.seats || []);
       document.getElementById("roomSeatsGrid").innerHTML = seats.map((s, idx) => `<div class="card" style="margin:0; border-color:${room.turnSeat === idx && room.status === "active" ? '#fbbf24' : 'var(--border)'};"><div style="font-weight:800;">مقعد ${idx + 1} (${s.color})</div><div style="font-size:13px; margin-top:3px;">${s.username}</div></div>`).join("");
       const board = document.getElementById("liveGameBoard");
       const mySeat = seats.find(s => s.uid === currentProfile?.uid && !s.isBot);
       const isMyTurn = Boolean(mySeat && mySeat.seatIndex === room.turnSeat && room.status === "active");
-      if (room.gameType === "uno") {
+      if (room.gameType === "ludo") {
+        board.innerHTML = `<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
+      } else if (room.gameType === "connect4") {
+        const c4b = room.c4Board || Array.from({ length: 7 }, () => Array(9).fill(0));
+        const colButtons = [0,1,2,3,4,5,6,7,8].map(c => `<button class="btn btn-dark" style="padding:5px 2px; font-size:11px;" ${!isMyTurn ? "disabled" : ""} onclick="dropConnect4Col('${roomId}', ${mySeat ? mySeat.seatIndex : 0}, ${c})">▼${c+1}</button>`).join("");
+        const cellsHtml = c4b.map(row => row.map(cell => `<div class="c4-cell" style="background:${cell === 1 ? '#ef4444' : (cell === 2 ? '#eab308' : '#0b0e17')};"></div>`).join("")).join("");
+        board.innerHTML = `<div style="display:grid; grid-template-columns:repeat(9,1fr); gap:4px;">${colButtons}</div><div class="c4-grid">${cellsHtml}</div>`;
+      } else {
         const top = room.topCard || { color: "red", val: "5" };
         board.innerHTML = `<div style="text-align:center; margin-bottom:10px;"><span class="uno-card" style="display:inline-flex; background:${top.color};">${top.val}</span></div>` + (mySeat ? `<div style="margin-bottom:6px;"><button class="btn btn-blue" style="padding:6px 10px; font-size:12px;" ${!isMyTurn ? "disabled" : ""} onclick="drawUnoCard('${roomId}', ${mySeat.seatIndex})">+ سحب ورقة</button></div><div class="uno-hand">${(mySeat.unoHand || []).map((c, cIdx) => `<div class="uno-card" style="background:${c.color};" onclick="playUnoCard('${roomId}', ${mySeat.seatIndex}, ${cIdx})">${c.val}</div>`).join("")}</div>` : "");
-      } else {
-        board.innerHTML = `<div class="ludo-board">${seats.map(s => `<div class="ludo-home" style="background:${s.color}22;"><strong>${s.username}</strong> (${s.ludoPos || 0}/56)<div class="ludo-track"><div class="ludo-fill" style="width:${Math.min(100, Math.round(((s.ludoPos || 0) / 56) * 100))}%;"></div></div></div>`).join("")}</div><button class="btn btn-gold" style="width:100%;" ${!isMyTurn ? "disabled" : ""} onclick="rollLudoDice('${roomId}', ${mySeat ? mySeat.seatIndex : 0})">🎲 رمي النرد (${room.lastDice || 1})</button>`;
       }
     }
 
+    window.dropConnect4Col = async (roomId, seatIdx, colIdx) => {
+      if (roomActionBusy) return; roomActionBusy = true;
+      try { const rSnap = await getDoc(doc(db, "rooms", roomId)); if (rSnap.exists() && rSnap.data().turnSeat === seatIdx) await applyConnect4Move(roomId, rSnap.data(), [...(rSnap.data().seats || [])], seatIdx, colIdx, false); } finally { roomActionBusy = false; }
+    };
     window.drawUnoCard = async (roomId, seatIdx) => {
       if (roomActionBusy) return; roomActionBusy = true;
       try { const rSnap = await getDoc(doc(db, "rooms", roomId)); if (rSnap.exists() && rSnap.data().turnSeat === seatIdx) await applyUnoTurnMove(roomId, rSnap.data(), [...(rSnap.data().seats || [])], seatIdx, null); } finally { roomActionBusy = false; }
@@ -1828,7 +2475,16 @@
       document.getElementById("activeGameRoomView").classList.add("hidden");
       document.getElementById("contestsGamesMainView").classList.remove("hidden");
       const rSnap = await getDoc(doc(db, "rooms", rid));
-      if (rSnap.exists()) await updateDoc(doc(db, "rooms", rid), { seats: (rSnap.data().seats || []).map(s => s.uid === currentProfile.uid ? { ...s, isBot: true, leftAfterPay: true, username: `${s.username} (بوت)` } : s) }).catch(() => {});
+      if (rSnap.exists()) {
+        const room = rSnap.data();
+        const seats = (room.seats || []).map(s => s.uid === currentProfile.uid ? { ...s, isBot: true, leftAfterPay: true, username: `${s.username} (بوت)` } : s);
+        const updates = { seats };
+        if (room.gameType === "connect4" && room.status === "active") {
+          const myIdx = (room.seats || []).findIndex(s => s.uid === currentProfile.uid);
+          if (myIdx !== -1) { updates.status = "finished"; updates.winnerSeat = myIdx === 0 ? 1 : 0; }
+        }
+        await updateDoc(doc(db, "rooms", rid), updates).catch(() => {});
+      }
     };
 
     // ==================== المحادثات والفرق ====================
@@ -1837,6 +2493,10 @@
         usersCache = {}; snap.forEach(d => { usersCache[d.id] = { id: d.id, ...d.data() }; });
         if (currentProfile && usersCache[currentProfile.uid]) { currentProfile = { ...currentProfile, ...usersCache[currentProfile.uid] }; renderProfileUI(); }
         renderTop100Leaderboard(); renderFriendsAndChatsList();
+      });
+      onSnapshot(collection(db, "teams"), (snap) => {
+        teamsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTop100Leaderboard();
       });
       onSnapshot(query(collection(db, "friend_requests"), where("toUid", "==", currentProfile.uid)), (snap) => {
         incomingRequestsCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.status === "pending");
@@ -1973,6 +2633,7 @@
       if (teamsListUnsub) teamsListUnsub();
       teamsListUnsub = onSnapshot(collection(db, "teams"), (snap) => {
         const teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        teamsCache = teams;
         const joined = teams.find(t => (t.members || []).includes(currentProfile?.uid));
         if (joined && !activeTeamId) { openTeam(joined.id); return; }
         document.getElementById("allTeamsList").innerHTML = teams.map(t => `<div class="card" style="display:flex; justify-content:space-between; align-items:center;"><div><strong>${t.icon || "🛡️"} ${t.name}</strong> (${(t.members || []).length}/100)</div><button class="btn btn-blue" style="padding:7px 12px; font-size:12px;" onclick="joinTeam('${t.id}')">انضمام</button></div>`).join("") || `<div class="status-sub">لا توجد فرق بعد.</div>`;
@@ -1982,7 +2643,7 @@
     window.createTeam = async () => {
       const name = document.getElementById("newTeamName").value.trim();
       if (!name || !currentProfile) return;
-      const ref = await addDoc(collection(db, "teams"), { name, icon: selectedTeamIcon, leaderUid: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() });
+      const ref = await addDoc(collection(db, "teams"), { name, icon: selectedTeamIcon, countryCode: currentProfile.countryCode || "", leaderUid: currentProfile.uid, members: [currentProfile.uid], createdAt: serverTimestamp() });
       document.getElementById("newTeamName").value = "";
       openTeam(ref.id);
     };
